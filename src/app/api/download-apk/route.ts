@@ -1,8 +1,8 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   try {
     const filePath = path.join(
       process.cwd(),
@@ -12,9 +12,9 @@ export async function GET(req: NextRequest) {
     );
 
     if (!fs.existsSync(filePath)) {
-      return NextResponse.redirect(
-        new URL("/downloads/desi-muchads-v2.4.apk", req.url),
-        { status: 307 }
+      return NextResponse.json(
+        { error: "Android APK package not found on server" },
+        { status: 404 }
       );
     }
 
@@ -24,11 +24,12 @@ export async function GET(req: NextRequest) {
       status: 200,
       headers: {
         "Content-Type": "application/vnd.android.package-archive",
-        "Content-Disposition": 'attachment; filename="desi-muchads-v2.4.apk"',
+        "Content-Disposition": 'attachment; filename="DesiMuchads-App-v2.5.apk"',
         "Content-Length": fileBuffer.length.toString(),
+        "X-Content-Type-Options": "nosniff",
         "Cache-Control": "no-cache, no-store, must-revalidate",
-        "Pragma": "no-cache",
-        "Expires": "0",
+        Pragma: "no-cache",
+        Expires: "0",
       },
     });
   } catch (error) {
@@ -37,6 +38,6 @@ export async function GET(req: NextRequest) {
   }
 }
 
-export async function HEAD(req: NextRequest) {
-  return GET(req);
+export async function HEAD() {
+  return GET();
 }

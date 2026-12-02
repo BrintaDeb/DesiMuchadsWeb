@@ -28,17 +28,211 @@ interface ServicesSlideCarouselProps {
 }
 
 export const SERVICE_HERO_IMAGES: Record<string, string> = {
-  "meta-google-ads": "/projects/snacknation-hero.jpg",
-  "social-media": "/projects/streetthreads-handloom-hero.jpg",
-  "web-development": "/projects/you-and-me-hero.webp",
-  branding: "/projects/saffron-sage-hero.webp",
-  "ecommerce-services": "/projects/urbandrift-ev-hero.jpg",
-  "quick-commerce": "/projects/chaichaska-tea-hero.jpg",
-  "packaging-label": "/projects/currycraft-hero.png",
+  "meta-google-ads": "/services/meta-google-ads.jpg",
+  "social-media": "/services/social-media.jpg",
+  "web-development": "/services/web-development.jpg",
+  branding: "/services/branding.jpg",
+  "ecommerce-services": "/services/ecommerce-services.jpg",
+  "quick-commerce": "/services/quick-commerce.jpg",
+  "packaging-label": "/services/packaging-label.jpg",
 };
 
+function ServiceInteractiveOverlay({
+  serviceId,
+  isCenter,
+}: {
+  serviceId: string;
+  isCenter: boolean;
+}) {
+  const baseClass = `pointer-events-none absolute inset-0 z-10 transition-opacity duration-500 ${isCenter ? "opacity-65 group-hover:opacity-100" : "opacity-25"
+    }`;
+
+  switch (serviceId) {
+    case "meta-google-ads":
+      return (
+        <svg viewBox="0 0 320 440" className={baseClass} aria-hidden="true">
+          <defs>
+            <linearGradient id="dm-ads-curve" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="rgba(212,175,55,0)" />
+              <stop offset="55%" stopColor="rgba(243,229,171,0.55)" />
+              <stop offset="100%" stopColor="rgba(255,255,255,0.85)" />
+            </linearGradient>
+          </defs>
+          <circle
+            cx="160"
+            cy="148"
+            r="74"
+            fill="none"
+            stroke="rgba(212,175,55,0.22)"
+            strokeWidth="0.8"
+            strokeDasharray="3 5"
+          />
+          <circle
+            cx="160"
+            cy="148"
+            r="102"
+            fill="none"
+            stroke="rgba(255,255,255,0.12)"
+            strokeWidth="0.7"
+          />
+          <path
+            d="M 52 248 C 110 242, 138 192, 168 148 S 226 88, 266 74"
+            fill="none"
+            stroke="url(#dm-ads-curve)"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+          <circle
+            cx="266"
+            cy="74"
+            r="3.5"
+            fill="#F3E5AB"
+            className="transition-transform duration-300 group-hover:scale-150 origin-center"
+          />
+        </svg>
+      );
+    case "social-media":
+      return (
+        <svg viewBox="0 0 320 440" className={baseClass} aria-hidden="true">
+          {/* Precision viewfinder corner brackets */}
+          <path
+            d="M 46 86 L 46 66 L 66 66 M 274 86 L 274 66 L 254 66 M 46 218 L 46 238 L 66 238 M 274 218 L 274 238 L 254 238"
+            fill="none"
+            stroke="rgba(243,229,171,0.45)"
+            strokeWidth="1"
+          />
+          {/* Minimalist kinetic audio bars */}
+          <g stroke="rgba(255,255,255,0.4)" strokeWidth="1.5" strokeLinecap="round">
+            <line x1="128" y1="226" x2="128" y2="214" />
+            <line x1="138" y1="226" x2="138" y2="204" stroke="rgba(212,175,55,0.75)" />
+            <line x1="148" y1="226" x2="148" y2="209" />
+            <line x1="158" y1="226" x2="158" y2="196" stroke="rgba(243,229,171,0.9)" />
+            <line x1="168" y1="226" x2="168" y2="208" />
+            <line x1="178" y1="226" x2="178" y2="202" stroke="rgba(212,175,55,0.75)" />
+            <line x1="188" y1="226" x2="188" y2="216" />
+          </g>
+        </svg>
+      );
+    case "web-development":
+      return (
+        <svg viewBox="0 0 320 440" className={baseClass} aria-hidden="true">
+          <g stroke="rgba(255,255,255,0.14)" strokeWidth="0.6" strokeDasharray="2 6">
+            <line x1="160" y1="54" x2="160" y2="254" />
+            <line x1="56" y1="152" x2="264" y2="152" />
+          </g>
+          <polygon
+            points="160,64 246,114 246,192 160,242 74,192 74,114"
+            fill="none"
+            stroke="rgba(212,175,55,0.28)"
+            strokeWidth="0.9"
+          />
+          <circle cx="160" cy="64" r="2.5" fill="#F3E5AB" />
+          <circle cx="246" cy="114" r="2.5" fill="rgba(255,255,255,0.7)" />
+          <circle cx="74" cy="192" r="2.5" fill="rgba(255,255,255,0.7)" />
+        </svg>
+      );
+    case "branding":
+      return (
+        <svg viewBox="0 0 320 440" className={baseClass} aria-hidden="true">
+          <circle
+            cx="160"
+            cy="148"
+            r="92"
+            fill="none"
+            stroke="rgba(212,175,55,0.3)"
+            strokeWidth="0.9"
+          />
+          <rect
+            x="95"
+            y="83"
+            width="130"
+            height="130"
+            fill="none"
+            stroke="rgba(255,255,255,0.16)"
+            strokeWidth="0.7"
+            transform="rotate(45 160 148)"
+          />
+          {/* Anchor node ticks */}
+          <rect x="157" y="53" width="6" height="6" fill="#F3E5AB" />
+          <rect x="249" y="145" width="6" height="6" fill="#F3E5AB" />
+          <rect x="65" y="145" width="6" height="6" fill="#F3E5AB" />
+        </svg>
+      );
+    case "ecommerce-services":
+      return (
+        <svg viewBox="0 0 320 440" className={baseClass} aria-hidden="true">
+          <ellipse
+            cx="160"
+            cy="228"
+            rx="106"
+            ry="22"
+            fill="none"
+            stroke="rgba(212,175,55,0.34)"
+            strokeWidth="0.9"
+          />
+          <ellipse
+            cx="160"
+            cy="228"
+            rx="72"
+            ry="14"
+            fill="none"
+            stroke="rgba(255,255,255,0.22)"
+            strokeWidth="0.7"
+            strokeDasharray="4 4"
+          />
+          <line
+            x1="160"
+            y1="72"
+            x2="160"
+            y2="210"
+            stroke="rgba(255,255,255,0.14)"
+            strokeWidth="0.7"
+            strokeDasharray="3 5"
+          />
+        </svg>
+      );
+    case "quick-commerce":
+      return (
+        <svg viewBox="0 0 320 440" className={baseClass} aria-hidden="true">
+          <path
+            d="M 48 214 L 122 178 L 194 196 L 274 114"
+            fill="none"
+            stroke="rgba(212,175,55,0.45)"
+            strokeWidth="1.2"
+            strokeDasharray="4 4"
+          />
+          <circle cx="48" cy="214" r="3" fill="rgba(255,255,255,0.75)" />
+          <circle cx="122" cy="178" r="3.5" fill="#F3E5AB" />
+          <circle cx="194" cy="196" r="3" fill="rgba(255,255,255,0.75)" />
+          <circle cx="274" cy="114" r="4" fill="#F3E5AB" />
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 320 440" className={baseClass} aria-hidden="true">
+          {/* Packaging architectural dieline folds */}
+          <path
+            d="M 54 96 L 160 56 L 266 96 L 266 206 L 160 246 L 54 206 Z"
+            fill="none"
+            stroke="rgba(212,175,55,0.28)"
+            strokeWidth="0.9"
+            strokeDasharray="5 4"
+          />
+          <line
+            x1="160"
+            y1="56"
+            x2="160"
+            y2="246"
+            stroke="rgba(255,255,255,0.15)"
+            strokeWidth="0.7"
+          />
+        </svg>
+      );
+  }
+}
+
 const subscribeViewport = (callback: () => void) => {
-  if (typeof window === "undefined") return () => {};
+  if (typeof window === "undefined") return () => { };
   window.addEventListener("resize", callback);
   return () => window.removeEventListener("resize", callback);
 };
@@ -164,7 +358,7 @@ export function ServicesSlideCarousel({
     <div className="w-full max-w-full relative flex flex-col items-center overflow-x-clip">
       {/* 1. Calm 3D Monograph Gallery Stage */}
       <div
-        className="relative w-full h-[410px] sm:h-[470px] md:h-[500px] flex items-center justify-center overflow-hidden sm:overflow-visible select-none touch-pan-y my-2"
+        className="relative w-full h-[375px] xs:h-[405px] sm:h-[470px] md:h-[500px] flex items-center justify-center overflow-hidden sm:overflow-visible select-none touch-pan-y my-2"
         style={{ perspective: isMobile ? "900px" : "1400px" }}
         onMouseEnter={() => setIsHoverPaused(true)}
         onMouseLeave={() => setIsHoverPaused(false)}
@@ -180,7 +374,7 @@ export function ServicesSlideCarousel({
           const isCenter = offset === 0;
           const absOffset = Math.abs(offset);
 
-          const xDistance = isMobile ? 190 : 315;
+          const xDistance = isMobile ? 174 : 315;
           const translateX = offset * xDistance;
           const rotateY = isCenter ? 0 : Math.max(-26, Math.min(26, offset * (isMobile ? -8 : -14)));
           const translateZ = isCenter ? (isMobile ? 18 : 40) : -absOffset * (isMobile ? 42 : 68);
@@ -214,7 +408,31 @@ export function ServicesSlideCarousel({
 
           const heroImage =
             SERVICE_HERO_IMAGES[service.id] ||
-            "/projects/vedaroots-ayurveda-hero.jpg";
+            "/services/meta-google-ads.jpg";
+
+          const handleCardPointerMove = (e: React.MouseEvent<HTMLDivElement>) => {
+            if (!isCenter || isMobile) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const px = (e.clientX - rect.left) / rect.width;
+            const py = (e.clientY - rect.top) / rect.height;
+            const normX = (px - 0.5) * 2;
+            const normY = (py - 0.5) * 2;
+            e.currentTarget.style.setProperty("--card-x", `${(px * 100).toFixed(1)}%`);
+            e.currentTarget.style.setProperty("--card-y", `${(py * 100).toFixed(1)}%`);
+            e.currentTarget.style.setProperty("--img-x", `${(-normX * 8).toFixed(1)}px`);
+            e.currentTarget.style.setProperty("--img-y", `${(-normY * 8).toFixed(1)}px`);
+            e.currentTarget.style.setProperty("--svg-x", `${(normX * 10).toFixed(1)}px`);
+            e.currentTarget.style.setProperty("--svg-y", `${(normY * 10).toFixed(1)}px`);
+          };
+
+          const handleCardPointerLeave = (e: React.MouseEvent<HTMLDivElement>) => {
+            e.currentTarget.style.setProperty("--card-x", "50%");
+            e.currentTarget.style.setProperty("--card-y", "35%");
+            e.currentTarget.style.setProperty("--img-x", "0px");
+            e.currentTarget.style.setProperty("--img-y", "0px");
+            e.currentTarget.style.setProperty("--svg-x", "0px");
+            e.currentTarget.style.setProperty("--svg-y", "0px");
+          };
 
           return (
             <div
@@ -231,8 +449,8 @@ export function ServicesSlideCarousel({
               className={`absolute top-1/2 left-1/2 block rounded-3xl overflow-hidden cursor-pointer group focus:outline-none ${isCenter ? "shadow-[0_24px_64px_-16px_rgba(0,0,0,0.92)]" : ""
                 }`}
               style={{
-                width: isMobile ? "260px" : "336px",
-                height: isMobile ? "385px" : "456px",
+                width: isMobile ? "min(74vw, 274px)" : "336px",
+                height: isMobile ? "clamp(345px, 54svh, 390px)" : "456px",
                 zIndex,
                 opacity,
                 filter,
@@ -243,25 +461,61 @@ export function ServicesSlideCarousel({
               }}
             >
               <div
-                className={`relative w-full h-full bg-[#0a0a0d] rounded-3xl overflow-hidden transition-colors ${isCenter
-                  ? "border border-white/20 hover:border-white/35"
+                onMouseMove={handleCardPointerMove}
+                onMouseLeave={handleCardPointerLeave}
+                className={`relative w-full h-full bg-[#070709] rounded-3xl overflow-hidden transition-colors ${isCenter
+                  ? "border border-white/20 hover:border-[#D4AF37]/45"
                   : "border border-white/[0.06]"
                   }`}
               >
-                <img
-                  src={heroImage}
-                  alt={service.title}
-                  draggable={false}
-                  className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105 opacity-75"
-                  loading="lazy"
-                />
+                {/* Parallax Depth Artwork Layer */}
+                <div
+                  className="absolute -inset-2 transition-transform duration-300 ease-out will-change-transform"
+                  style={{
+                    transform: isCenter
+                      ? "translate3d(var(--img-x, 0px), var(--img-y, 0px), 0) scale(1.04)"
+                      : "scale(1.02)",
+                  }}
+                >
+                  <img
+                    src={heroImage}
+                    alt={service.title}
+                    draggable={false}
+                    className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105 opacity-90"
+                    loading={isCenter || absOffset <= 1 ? "eager" : "lazy"}
+                  />
+                </div>
 
-                <div className="absolute inset-0 bg-gradient-to-t from-[#08080a] via-[#08080a]/50 to-transparent pointer-events-none" />
+                {/* Pointer-Reactive Ambient Studio Rim Spotlight */}
+                {isCenter && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-300 opacity-0 group-hover:opacity-100"
+                    style={{
+                      background:
+                        "radial-gradient(240px circle at var(--card-x, 50%) var(--card-y, 35%), rgba(212,175,55,0.18), transparent 72%)",
+                    }}
+                  />
+                )}
+
+                {/* Interactive Floating Geometric Illustration Layer */}
+                <div
+                  className="pointer-events-none absolute inset-0 z-10 transition-transform duration-300 ease-out will-change-transform"
+                  style={{
+                    transform: isCenter
+                      ? "translate3d(var(--svg-x, 0px), var(--svg-y, 0px), 0)"
+                      : "none",
+                  }}
+                >
+                  <ServiceInteractiveOverlay serviceId={service.id} isCenter={isCenter} />
+                </div>
+
+                <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#060608] via-[#060608]/55 to-transparent pointer-events-none" />
 
                 {isCenter && (
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent dm-shimmer-sweep"
+                    className="pointer-events-none absolute inset-y-0 z-10 w-1/2 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent dm-shimmer-sweep"
                   />
                 )}
 
@@ -270,21 +524,16 @@ export function ServicesSlideCarousel({
                   <span className="font-mono text-[11px] text-zinc-300/90 tabular-nums tracking-widest">
                     0{i + 1}
                   </span>
-                  <span className="w-7 h-7 rounded-full bg-black/45 backdrop-blur-md border border-white/10 flex items-center justify-center">
+                  <span className="w-7 h-7 rounded-full bg-black/50 backdrop-blur-md border border-white/15 flex items-center justify-center group-hover:border-[#D4AF37]/50 transition-colors">
                     {getServiceIcon(service.iconName)}
                   </span>
                 </div>
 
-                {/* Minimal Editorial Monograph Caption */}
+                {/* Minimal Editorial Monograph Caption (No Metric Clutter) */}
                 <div className="absolute bottom-6 inset-x-6 z-20 text-left space-y-2.5">
-                  <div className="space-y-1">
-                    <span className="font-mono text-[10px] tracking-wider text-[#F3E5AB]/85 uppercase block">
-                      {service.metric}
-                    </span>
-                    <h3 className="font-display font-bold text-xl sm:text-2xl text-white uppercase tracking-tight leading-tight">
-                      {service.title}
-                    </h3>
-                  </div>
+                  <h3 className="font-display font-bold text-xl sm:text-2xl text-white uppercase tracking-tight leading-tight">
+                    {service.title}
+                  </h3>
 
                   <p className="font-sans text-xs text-zinc-300/90 font-light leading-relaxed line-clamp-2">
                     {service.shortDesc}
@@ -300,7 +549,7 @@ export function ServicesSlideCarousel({
                           navigateTo(i);
                         }
                       }}
-                      className="inline-flex items-center gap-2 px-4 py-2 min-h-[38px] rounded-full bg-white/[0.1] hover:bg-white text-white hover:text-black border border-white/20 backdrop-blur-md text-[11px] font-mono uppercase tracking-wider transition-all"
+                      className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-full bg-white/[0.1] hover:bg-white text-white hover:text-black border border-white/20 backdrop-blur-md text-[11px] font-mono uppercase tracking-wider transition-all touch-manipulation"
                     >
                       <span>Explore</span>
                       <ArrowRight className="w-3.5 h-3.5" />

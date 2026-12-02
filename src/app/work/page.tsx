@@ -26,15 +26,38 @@ import { WorkAutoCarousel } from "@/components/work/WorkAutoCarousel";
 import { AGENCY_PROJECTS, ProjectItem } from "@/data/projectsData";
 import { sound } from "@/lib/sound";
 
+const isDemoWork = (p: ProjectItem) =>
+  p.liveUrl.startsWith("/demos/") ||
+  p.serviceId === "ecommerce-services" ||
+  p.serviceId === "quick-commerce";
+
 const FILTER_PILLS = [
-  { id: "all", label: "All Works (50)" },
-  { id: "graphic-design", label: "Graphic Design (10)" },
-  { id: "illustrations-art", label: "Illustrations & Sketches (10)" },
-  { id: "web-development", label: "Fullstack Web & Apps (11)" },
-  { id: "social-media", label: "Social Media & Video (7)" },
-  { id: "demos", label: "High-Velocity Demos (16)" },
-  { id: "meta-google-ads", label: "Meta & Google Growth (4)" },
-];
+  { id: "all", label: `All Works (${AGENCY_PROJECTS.length})` },
+  {
+    id: "graphic-design",
+    label: `Graphic Design (${AGENCY_PROJECTS.filter((p) => p.serviceId === "graphic-design").length})`,
+  },
+  {
+    id: "illustrations-art",
+    label: `Illustrations & Sketches (${AGENCY_PROJECTS.filter((p) => p.serviceId === "illustrations-art").length})`,
+  },
+  {
+    id: "web-development",
+    label: `Fullstack Web & Apps (${AGENCY_PROJECTS.filter((p) => p.serviceId === "web-development").length})`,
+  },
+  {
+    id: "social-media",
+    label: `Social Media & Video (${AGENCY_PROJECTS.filter((p) => p.serviceId === "social-media").length})`,
+  },
+  {
+    id: "demos",
+    label: `Interactive Demos (${AGENCY_PROJECTS.filter(isDemoWork).length})`,
+  },
+  {
+    id: "meta-google-ads",
+    label: `Meta & Google Growth (${AGENCY_PROJECTS.filter((p) => ["meta-google-ads", "performance-marketing", "seo-sem"].includes(p.serviceId)).length})`,
+  },
+].filter((pill) => pill.id === "all" || !pill.label.endsWith("(0)"));
 
 function WorkThumbnailMedia({
   project,
@@ -86,10 +109,7 @@ export default function WorkPage() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const isDemoProject = (p: ProjectItem) =>
-    p.liveUrl.startsWith("/demos/") ||
-    p.serviceId === "ecommerce-services" ||
-    p.serviceId === "quick-commerce";
+  const isDemoProject = (p: ProjectItem) => isDemoWork(p);
 
   const filteredProjects = useMemo(() => {
     return AGENCY_PROJECTS.filter((proj) => {
@@ -167,7 +187,7 @@ export default function WorkPage() {
                     sound.playPluck(150);
                     setSelectedCategory(pill.id);
                   }}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-mono uppercase tracking-wider transition-all whitespace-nowrap shrink-0 cursor-pointer ${selectedCategory === pill.id
+                  className={`px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-mono uppercase tracking-wider transition-all whitespace-nowrap shrink-0 cursor-pointer touch-manipulation ${selectedCategory === pill.id
                     ? "bg-white text-black font-bold shadow-md"
                     : "text-zinc-400 hover:text-white bg-white/[0.02] border border-white/5 hover:border-white/15"
                     }`}
@@ -178,8 +198,8 @@ export default function WorkPage() {
             </div>
 
             {/* Right Tools: View Mode Toggle & Instant Search */}
-            <div className="flex items-center gap-3 shrink-0">
-              {/* View Mode Toggle Switcher */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+              {/* View Mode Toggle Switcher (Clear mobile labels & full-width ergonomics) */}
               <div className="flex items-center p-1 rounded-xl bg-black/60 border border-white/10 shrink-0">
                 <button
                   type="button"
@@ -187,13 +207,14 @@ export default function WorkPage() {
                     sound.playPluck(140);
                     setViewMode("carousel");
                   }}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 cursor-pointer ${viewMode === "carousel"
+                  className={`flex-1 sm:flex-initial px-3 py-2 min-h-[40px] rounded-lg text-[11px] sm:text-xs font-mono font-bold uppercase transition-all flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation ${viewMode === "carousel"
                     ? "bg-white text-black shadow"
                     : "text-zinc-400 hover:text-white"
                     }`}
                   title="Interactive 3D Auto-Slider"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" />
+                  <span className="sm:hidden">Slider</span>
                   <span className="hidden sm:inline">Auto-Slider</span>
                 </button>
                 <button
@@ -202,14 +223,14 @@ export default function WorkPage() {
                     sound.playPluck(150);
                     setViewMode("grid");
                   }}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 cursor-pointer ${viewMode === "grid"
+                  className={`flex-1 sm:flex-initial px-3 py-2 min-h-[40px] rounded-lg text-[11px] sm:text-xs font-mono font-bold uppercase transition-all flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation ${viewMode === "grid"
                     ? "bg-white text-black shadow"
                     : "text-zinc-400 hover:text-white"
                     }`}
                   title="Grid Bento View"
                 >
                   <LayoutGrid className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Grid</span>
+                  <span>Grid</span>
                 </button>
                 <button
                   type="button"
@@ -217,13 +238,14 @@ export default function WorkPage() {
                     sound.playPluck(160);
                     setViewMode("showcase");
                   }}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 cursor-pointer ${viewMode === "showcase"
+                  className={`flex-1 sm:flex-initial px-3 py-2 min-h-[40px] rounded-lg text-[11px] sm:text-xs font-mono font-bold uppercase transition-all flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation ${viewMode === "showcase"
                     ? "bg-white text-black shadow"
                     : "text-zinc-400 hover:text-white"
                     }`}
                   title="Cinematic Showcase View"
                 >
                   <ListFilter className="w-3.5 h-3.5" />
+                  <span className="sm:hidden">Cards</span>
                   <span className="hidden sm:inline">Showcase</span>
                 </button>
               </div>
@@ -568,12 +590,12 @@ export default function WorkPage() {
             className="relative w-full max-w-7xl h-[100dvh] sm:h-[90vh] flex flex-col rounded-none sm:rounded-3xl ios-glass-panel text-white overflow-hidden shadow-[0_35px_100px_rgba(0,0,0,0.98)] border-0 sm:border sm:border-white/20 cursor-default"
           >
             {/* Modal Header Bar with Dual Tabs */}
-            <div className="px-4 py-3 border-b border-white/15 bg-white/[0.04] backdrop-blur-md flex items-center justify-between gap-3 shrink-0">
-              <div className="flex items-center gap-2.5 min-w-0">
+            <div className="px-3.5 sm:px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3 border-b border-white/15 bg-white/[0.04] backdrop-blur-md flex flex-wrap items-center justify-between gap-2 sm:gap-3 shrink-0">
+              <div className="flex items-center gap-2 min-w-0 max-w-[60vw] sm:max-w-none">
                 <button
                   type="button"
                   onClick={() => setActiveProject(null)}
-                  className="w-6 h-6 -m-1.5 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+                  className="w-8 h-8 -m-1.5 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors cursor-pointer shrink-0 touch-manipulation"
                   aria-label="Close Preview"
                   title="Close Preview"
                 >
@@ -582,13 +604,13 @@ export default function WorkPage() {
                 <span className="font-display font-black text-xs sm:text-sm uppercase tracking-wider text-white truncate">
                   {activeProject.client}
                 </span>
-                <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-mono text-zinc-400">
+                <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-mono text-zinc-400 shrink-0">
                   {activeProject.category}
                 </span>
               </div>
 
               {/* View Mode Switcher: Live View vs Design Theory Dossier */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2 ml-auto">
                 <div className="flex items-center p-0.5 rounded-xl bg-black/60 border border-white/15">
                   <button
                     type="button"
@@ -596,13 +618,14 @@ export default function WorkPage() {
                       sound.playPluck(140);
                       setActiveModalTab("preview");
                     }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 cursor-pointer ${activeModalTab === "preview"
+                    className={`px-2.5 sm:px-3 py-1.5 min-h-[36px] rounded-lg text-[11px] sm:text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 cursor-pointer touch-manipulation ${activeModalTab === "preview"
                       ? "bg-white text-black shadow"
                       : "text-zinc-400 hover:text-white"
                       }`}
                   >
                     <Eye className="w-3.5 h-3.5" />
-                    <span>Live View</span>
+                    <span className="sm:hidden">View</span>
+                    <span className="hidden sm:inline">Live View</span>
                   </button>
                   <button
                     type="button"
@@ -610,22 +633,24 @@ export default function WorkPage() {
                       sound.playPluck(160);
                       setActiveModalTab("theory");
                     }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 cursor-pointer ${activeModalTab === "theory"
+                    className={`px-2.5 sm:px-3 py-1.5 min-h-[36px] rounded-lg text-[11px] sm:text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 cursor-pointer touch-manipulation ${activeModalTab === "theory"
                       ? "bg-white text-black shadow"
                       : "text-zinc-400 hover:text-white"
                       }`}
                   >
                     <Compass className="w-3.5 h-3.5" />
-                    <span>Strategic Dossier</span>
+                    <span className="sm:hidden">Dossier</span>
+                    <span className="hidden sm:inline">Strategic Dossier</span>
                   </button>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setActiveProject(null)}
-                  className="p-1.5 px-3 rounded-lg bg-white/10 hover:bg-white hover:text-black transition-all text-xs font-mono cursor-pointer"
+                  className="p-2 px-3 min-h-[36px] rounded-lg bg-white/10 hover:bg-white hover:text-black transition-all text-xs font-mono cursor-pointer touch-manipulation"
                 >
-                  CLOSE ✕
+                  ✕
+                  <span className="hidden sm:inline ml-1">CLOSE</span>
                 </button>
               </div>
             </div>

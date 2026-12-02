@@ -63,15 +63,15 @@ export default function ServicesPage() {
       ? AGENCY_SERVICES
       : activeTab === "performance"
         ? AGENCY_SERVICES.filter((s) =>
-            ["meta-google-ads", "social-media"].includes(s.id)
-          )
+          ["meta-google-ads", "social-media"].includes(s.id)
+        )
         : activeTab === "creative"
           ? AGENCY_SERVICES.filter((s) =>
-              ["branding", "packaging-label"].includes(s.id)
-            )
+            ["branding", "packaging-label"].includes(s.id)
+          )
           : AGENCY_SERVICES.filter((s) =>
-              ["ecommerce-services", "quick-commerce", "web-development"].includes(s.id)
-            );
+            ["ecommerce-services", "quick-commerce", "web-development"].includes(s.id)
+          );
 
   return (
     <div className="min-h-screen bg-transparent text-white selection:bg-white selection:text-black relative overflow-x-hidden">
@@ -121,11 +121,10 @@ export default function ServicesPage() {
                       sound.playPluck(150);
                       setActiveTab(tab.id);
                     }}
-                    className={`relative px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-mono uppercase tracking-wider transition-colors whitespace-nowrap shrink-0 cursor-pointer touch-manipulation ${
-                      isTabActive
+                    className={`relative px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-mono uppercase tracking-wider transition-colors whitespace-nowrap shrink-0 cursor-pointer touch-manipulation ${isTabActive
                         ? "text-black font-semibold"
                         : "text-zinc-400 hover:text-white bg-white/[0.02] border border-white/[0.08]"
-                    }`}
+                      }`}
                   >
                     {isTabActive && (
                       <motion.span
@@ -147,11 +146,10 @@ export default function ServicesPage() {
                   sound.playPluck(170);
                   setViewMode("carousel");
                 }}
-                className={`relative px-3.5 py-1.5 min-h-[36px] rounded-lg text-xs font-mono uppercase transition-colors flex items-center gap-2 cursor-pointer touch-manipulation ${
-                  viewMode === "carousel"
+                className={`relative px-3.5 py-1.5 min-h-[36px] rounded-lg text-xs font-mono uppercase transition-colors flex items-center gap-2 cursor-pointer touch-manipulation ${viewMode === "carousel"
                     ? "text-black font-semibold"
                     : "text-zinc-400 hover:text-white"
-                }`}
+                  }`}
               >
                 {viewMode === "carousel" && (
                   <motion.span
@@ -170,11 +168,10 @@ export default function ServicesPage() {
                   sound.playPluck(175);
                   setViewMode("grid");
                 }}
-                className={`relative px-3.5 py-1.5 min-h-[36px] rounded-lg text-xs font-mono uppercase transition-colors flex items-center gap-2 cursor-pointer touch-manipulation ${
-                  viewMode === "grid"
+                className={`relative px-3.5 py-1.5 min-h-[36px] rounded-lg text-xs font-mono uppercase transition-colors flex items-center gap-2 cursor-pointer touch-manipulation ${viewMode === "grid"
                     ? "text-black font-semibold"
                     : "text-zinc-400 hover:text-white"
-                }`}
+                  }`}
               >
                 {viewMode === "grid" && (
                   <motion.span
@@ -204,7 +201,7 @@ export default function ServicesPage() {
                 const heroImg =
                   SERVICE_HERO_IMAGES[service.slug] ||
                   SERVICE_HERO_IMAGES[service.id] ||
-                  "/projects/snacknation-hero.jpg";
+                  "/services/meta-google-ads.jpg";
 
                 return (
                   <SpotlightCard

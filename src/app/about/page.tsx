@@ -119,7 +119,7 @@ export default function AboutPage() {
             </div>
             <div className="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.08]">
               <span className="text-zinc-500 text-[10.5px] font-mono uppercase block mb-1">Works</span>
-              <div className="font-display font-bold text-3xl sm:text-4xl text-white tabular-nums">50+</div>
+              <div className="font-display font-bold text-3xl sm:text-4xl text-white tabular-nums">30+</div>
             </div>
             <div className="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.08]">
               <span className="text-zinc-500 text-[10.5px] font-mono uppercase block mb-1">Craft</span>

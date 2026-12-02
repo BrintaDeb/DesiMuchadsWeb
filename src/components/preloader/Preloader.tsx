@@ -1,55 +1,23 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  RoyalLotusMandala,
-  RoyalPaisleyCorner,
-  RoyalJharokhaArch,
-  RoyalToranDivider,
-  IndianFloralFlourish,
-  RoyalPalatialJaaliTapestry,
-} from "../common/IndianArtPatterns";
+import { motion } from "framer-motion";
 import { sound } from "@/lib/sound";
 import { haptics } from "@/lib/haptics";
-import { Sparkles } from "lucide-react";
 
 interface PreloaderProps {
   onComplete: () => void;
 }
 
-const CULTURAL_STAGES = [
-  {
-    threshold: 25,
-    title: "LIGHTING THE SACRED LAMPS OF HERITAGE",
-    sanskrit: "दीप प्रज्वलन · दीपज्योतिर्नमोऽस्तुते",
-    description: "Invoking timeless Indian artistic traditions and classical aesthetic mastery...",
-  },
-  {
-    threshold: 50,
-    title: "WEAVING ROYAL MOTIFS & ARTISANAL CRAFT",
-    sanskrit: "शिल्प एवं सृजन · कला संस्कृति",
-    description: "Curating bespoke vector craftsmanship and regal Indian visual identities...",
-  },
-  {
-    threshold: 75,
-    title: "HARMONIZING TIMELESS DESIGN & MODERN SCALE",
-    sanskrit: "सौन्दर्य एवं उत्कृष्टता · विजयते",
-    description: "Uniting classical heritage artistry with contemporary digital presence...",
-  },
-  {
-    threshold: 100,
-    title: "PRESENTING DESI MUCHADS DIGITAL ATELIER",
-    sanskrit: "शुभ स्वागतम् · आनंदम्",
-    description: "Welcome to the digital headquarters of Desi Muchads...",
-  },
-];
-
+/**
+ * Kinetic Logo-Only Sanctuary Loader:
+ * Features the official Desi Muchads handlebar moustache logo with organic motion,
+ * metallic sheen sweep, and bespoke rotating Indian astrolabe/lotus line artistry,
+ * followed by the smooth bitwip-style vertical curtain wipe into Hero.
+ */
 export function Preloader({ onComplete }: PreloaderProps) {
-  const [progress, setProgress] = useState(0);
-  const [isDone, setIsDone] = useState(false);
+  const [curtainExit, setCurtainExit] = useState(false);
   const [hasSkipped, setHasSkipped] = useState(false);
-  const audioMilestoneRef = useRef<number>(0);
   const onCompleteRef = useRef(onComplete);
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -57,25 +25,25 @@ export function Preloader({ onComplete }: PreloaderProps) {
     onCompleteRef.current = onComplete;
   }, [onComplete]);
 
-  // Fast-Forward to 100% instantly on click, tap, or Space key
+  const finishIntro = useCallback(() => {
+    setCurtainExit(true);
+    const doneTimer = setTimeout(() => {
+      onCompleteRef.current();
+    }, 620);
+    timersRef.current.push(doneTimer);
+  }, []);
+
   const fastForward = useCallback(() => {
-    if (isDone || hasSkipped) return;
+    if (curtainExit || hasSkipped) return;
     setHasSkipped(true);
-    setProgress(100);
     sound.playChime();
     haptics.success();
-    const t1 = setTimeout(() => {
-      setIsDone(true);
-      const t2 = setTimeout(() => onCompleteRef.current(), 650);
-      timersRef.current.push(t2);
-    }, 150);
-    timersRef.current.push(t1);
-  }, [isDone, hasSkipped]);
+    finishIntro();
+  }, [curtainExit, hasSkipped, finishIntro]);
 
-  // Keyboard shortcut listener (Space, Enter, Escape) — active only while visible
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (isDone || hasSkipped) return;
+      if (curtainExit || hasSkipped) return;
       if (e.key === " " || e.key === "Enter" || e.key === "Escape") {
         e.preventDefault();
         fastForward();
@@ -83,317 +51,219 @@ export function Preloader({ onComplete }: PreloaderProps) {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [fastForward, isDone, hasSkipped]);
+  }, [fastForward, curtainExit, hasSkipped]);
 
-  // Main calibration simulation loop (respects reduced motion cleanly)
   useEffect(() => {
     const prefersReducedMotion =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const startTime = Date.now();
-    const duration = prefersReducedMotion ? 700 : 2400;
-
-    const interval = setInterval(() => {
-      const elapsed = Date.now() - startTime;
-      const currentProgress = Math.min(100, Math.floor((elapsed / duration) * 100));
-      setProgress(currentProgress);
-
-      // Acoustic milestone chimes at 25%, 50%, 75% (sound skips haptics automatically before user tap)
-      if (!prefersReducedMotion) {
-        if (currentProgress >= 25 && audioMilestoneRef.current < 1) {
-          audioMilestoneRef.current = 1;
-          sound.playPluck(180);
-        } else if (currentProgress >= 50 && audioMilestoneRef.current < 2) {
-          audioMilestoneRef.current = 2;
-          sound.playPluck(220);
-        } else if (currentProgress >= 75 && audioMilestoneRef.current < 3) {
-          audioMilestoneRef.current = 3;
-          sound.playPluck(260);
-        }
-      }
-
-      if (currentProgress >= 100) {
-        clearInterval(interval);
-        sound.playChime();
-        const t1 = setTimeout(() => {
-          setIsDone(true);
-          const t2 = setTimeout(() => onCompleteRef.current(), prefersReducedMotion ? 150 : 650);
-          timersRef.current.push(t2);
-        }, prefersReducedMotion ? 100 : 280);
-        timersRef.current.push(t1);
-      }
-    }, 24);
+    const holdDuration = prefersReducedMotion ? 450 : 1450;
+    const t = setTimeout(() => {
+      sound.playChime();
+      finishIntro();
+    }, holdDuration);
+    timersRef.current.push(t);
 
     return () => {
-      clearInterval(interval);
       timersRef.current.forEach(clearTimeout);
       timersRef.current = [];
     };
-  }, []);
-
-  // Current cultural stage
-  const currentStage =
-    CULTURAL_STAGES.find((s) => progress <= s.threshold) || CULTURAL_STAGES[CULTURAL_STAGES.length - 1];
+  }, [finishIntro]);
 
   return (
-    <AnimatePresence>
-      {!isDone ? (
+    <motion.div
+      key="dm-logo-rideau"
+      onClick={fastForward}
+      initial={{ y: "0%" }}
+      animate={curtainExit ? { y: "105%" } : { y: "0%" }}
+      transition={{ duration: 0.62, ease: [0.76, 0, 0.24, 1] }}
+      className="fixed inset-0 z-[999] bg-[#09090b] overflow-hidden select-none min-h-[100dvh] cursor-pointer"
+      aria-label="Loading screen"
+    >
+      <motion.div
+        animate={curtainExit ? { y: "-100%" } : { y: "0%" }}
+        transition={{ duration: 0.62, ease: [0.76, 0, 0.24, 1] }}
+        className="absolute inset-0 flex items-center justify-center px-4 sm:px-6"
+      >
+        {/* Outer Delicate Sanctum Corner Flourishes (No text, pure geometry) */}
         <div
-          onClick={fastForward}
-          className="fixed inset-0 z-[999] flex flex-col justify-between pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] px-6 sm:px-12 pointer-events-auto bg-[#070709] overflow-hidden select-none min-h-[100dvh] cursor-pointer"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-4 sm:inset-8"
         >
-          {/* Layer 1: Palatial Jaali Latticework Tapestry (Matte Gold & Ivory Latticework) */}
-          <div className="absolute inset-0 pointer-events-none">
-            <RoyalPalatialJaaliTapestry className="absolute inset-0 w-full h-full text-[#c5a059]" />
-            {/* Subtle Vignette Gradient to focus center */}
-            <div className="absolute inset-0 bg-radial from-transparent via-[#070709]/60 to-[#070709]/95" />
-          </div>
+          {(
+            [
+              "top-0 left-0",
+              "top-0 right-0 -scale-x-100",
+              "bottom-0 left-0 -scale-y-100",
+              "bottom-0 right-0 scale-x-[-1] scale-y-[-1]",
+            ] as const
+          ).map((pos, idx) => (
+            <motion.svg
+              key={idx}
+              viewBox="0 0 64 64"
+              fill="none"
+              initial={{ opacity: 0, scale: 0.85 }}
+              animate={{ opacity: 0.55, scale: 1 }}
+              transition={{ duration: 0.7, delay: 0.08 * idx }}
+              className={`absolute ${pos} w-10 h-10 sm:w-14 sm:h-14 text-[#D4AF37]`}
+            >
+              <path
+                d="M 2 28 L 2 8 Q 2 2 8 2 L 28 2"
+                stroke="currentColor"
+                strokeWidth="1"
+                strokeLinecap="round"
+                opacity="0.7"
+              />
+              <path
+                d="M 8 20 C 10 11, 11 10, 20 8"
+                stroke="currentColor"
+                strokeWidth="0.75"
+                strokeDasharray="1.5 2.5"
+                opacity="0.65"
+              />
+              <circle cx="6" cy="6" r="1.6" fill="#EE5520" opacity="0.9" />
+            </motion.svg>
+          ))}
+        </div>
 
-          {/* Layer 2: Ambient Matte Gold & Ivory Radiance Halos */}
-          <div className="absolute inset-0 pointer-events-none">
-            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 rounded-full bg-[#c5a059]/[0.05] blur-[140px]" />
-            <div className="absolute bottom-1/4 left-1/3 w-80 h-80 rounded-full bg-[#dfb76c]/[0.035] blur-[150px]" />
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full bg-white/[0.025] blur-[160px]" />
-          </div>
+        {/* Soft Ambient Golden Glow */}
+        <motion.div
+          aria-hidden="true"
+          initial={{ opacity: 0, scale: 0.7 }}
+          animate={{ opacity: [0.4, 0.85, 0.6], scale: [0.92, 1.08, 1] }}
+          transition={{ duration: 2.2, repeat: Infinity, repeatType: "mirror" }}
+          className="pointer-events-none absolute w-64 h-64 sm:w-96 sm:h-96 rounded-full bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.16)_0%,rgba(238,85,32,0.05)_42%,transparent_72%)] blur-2xl"
+        />
 
-          {/* Layer 3: Floating Golden Stardust (Echoing Homepage Constellations) */}
-          <div className="absolute inset-0 pointer-events-none overflow-hidden">
-            {[
-              { top: "15%", left: "12%", size: 3, delay: 0 },
-              { top: "25%", left: "84%", size: 2, delay: 1.2 },
-              { top: "72%", left: "18%", size: 2.5, delay: 0.8 },
-              { top: "68%", left: "80%", size: 3, delay: 2.1 },
-              { top: "45%", left: "8%", size: 2, delay: 1.7 },
-              { top: "52%", left: "92%", size: 2.5, delay: 0.4 },
-              { top: "82%", left: "48%", size: 2, delay: 2.5 },
-            ].map((star, i) => (
-              <motion.div
-                key={i}
-                animate={{
-                  opacity: [0.2, 0.8, 0.2],
-                  scale: [0.8, 1.2, 0.8],
-                  y: [-4, 4, -4],
-                }}
-                transition={{
-                  duration: 3 + i * 0.5,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                  delay: star.delay,
-                }}
-                className="absolute rounded-full bg-[#dfb76c] shadow-[0_0_8px_#dfb76c]"
-                style={{
-                  top: star.top,
-                  left: star.left,
-                  width: `${star.size}px`,
-                  height: `${star.size}px`,
-                }}
+        {/* Rotating Bespoke Sacred Astrolabe & Lotus Petal Ring behind Logo */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none relative flex items-center justify-center w-64 h-64 xs:w-72 xs:h-72 sm:w-96 sm:h-96"
+        >
+          {/* Outer Dotted Stipple Orbital */}
+          <motion.svg
+            viewBox="0 0 360 360"
+            fill="none"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 26, repeat: Infinity, ease: "linear" }}
+            className="absolute inset-0 w-full h-full text-[#D4AF37]"
+          >
+            <motion.circle
+              cx="180"
+              cy="180"
+              r="164"
+              stroke="currentColor"
+              strokeWidth="0.85"
+              strokeDasharray="2 7"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.45 }}
+              transition={{ duration: 0.6 }}
+            />
+            {/* 4 Stylized Lotus Crown Buds along Perimeter */}
+            {[0, 90, 180, 270].map((deg) => (
+              <g key={deg} transform={`rotate(${deg} 180 180)`}>
+                <motion.path
+                  d="M 180 6 C 175 16, 173 24, 180 31 C 187 24, 185 16, 180 6 Z"
+                  stroke="currentColor"
+                  strokeWidth="0.9"
+                  fill="currentColor"
+                  fillOpacity="0.1"
+                  initial={{ pathLength: 0, opacity: 0 }}
+                  animate={{ pathLength: 1, opacity: 0.85 }}
+                  transition={{ duration: 0.85, delay: 0.15 }}
+                />
+                <circle cx="180" cy="4" r="2" fill="#EE5520" opacity="0.9" />
+              </g>
+            ))}
+          </motion.svg>
+
+          {/* Inner Counter-Rotating Jaali Octagram Frame */}
+          <motion.svg
+            viewBox="0 0 360 360"
+            fill="none"
+            animate={{ rotate: -360 }}
+            transition={{ duration: 34, repeat: Infinity, ease: "linear" }}
+            className="absolute inset-[11%] w-[78%] h-[78%] text-[#F3E5AB]"
+          >
+            <motion.circle
+              cx="180"
+              cy="180"
+              r="142"
+              stroke="currentColor"
+              strokeWidth="0.7"
+              strokeOpacity="0.3"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 0.9, ease: "easeOut" }}
+            />
+            {[45, 135].map((deg) => (
+              <rect
+                key={deg}
+                x="78"
+                y="78"
+                width="204"
+                height="204"
+                rx="18"
+                transform={`rotate(${deg} 180 180)`}
+                stroke="#D4AF37"
+                strokeWidth="0.7"
+                strokeOpacity="0.28"
               />
             ))}
-          </div>
-
-          {/* Layer 4: Authentic Handcrafted Indian Paisley Corners in Matte Gold */}
-          <div className="pointer-events-none absolute inset-3 sm:inset-5">
-            <div className="absolute top-0 left-0 text-[#dfb76c]/40">
-              <RoyalPaisleyCorner position="top-left" className="w-14 h-14 sm:w-20 sm:h-20" />
-            </div>
-            <div className="absolute top-0 right-0 text-[#dfb76c]/40">
-              <RoyalPaisleyCorner position="top-right" className="w-14 h-14 sm:w-20 sm:h-20" />
-            </div>
-            <div className="absolute bottom-0 left-0 text-[#dfb76c]/40">
-              <RoyalPaisleyCorner position="bottom-left" className="w-14 h-14 sm:w-20 sm:h-20" />
-            </div>
-            <div className="absolute bottom-0 right-0 text-[#dfb76c]/40">
-              <RoyalPaisleyCorner position="bottom-right" className="w-14 h-14 sm:w-20 sm:h-20" />
-            </div>
-          </div>
-
-          {/* Top Bar: Royal Inscription & Discreet Skip Pill */}
-          <header className="relative z-10 flex items-center justify-between text-xs tracking-wider">
-            {/* Brand Title in Matte Gold & White */}
-            <div className="flex items-center gap-2.5 text-white">
-              <span className="w-2 h-2 rounded-full bg-[#dfb76c] shadow-[0_0_10px_rgba(223,183,108,0.9)] animate-pulse" />
-              <span className="font-display font-black tracking-[0.25em] text-sm uppercase text-[#faf9f5]">
-                DESI MUCHADS
-              </span>
-            </div>
-
-            {/* Cultural Sanskrit Invocation (Center - Desktop) */}
-            <div className="hidden md:flex items-center gap-2 text-[#dfb76c]/70 text-xs font-serif tracking-widest">
-              <span>✦</span>
-              <span className="text-[11px] uppercase tracking-[0.22em] text-[#faf9f5]/85">
-                कला · शौर्य · सृजन
-              </span>
-              <span>✦</span>
-            </div>
-
-            {/* Elegant Skip Button in Matte Gold Border */}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                fastForward();
-              }}
-              className="px-3.5 py-1.5 rounded-full bg-[#c5a059]/10 hover:bg-[#c5a059]/20 border border-[#dfb76c]/35 text-[11px] text-[#faf9f5] hover:text-[#dfb76c] flex items-center gap-2 transition-all shadow-[0_0_14px_rgba(197,160,89,0.2)] cursor-pointer"
-              title="Enter directly"
-            >
-              <Sparkles className="w-3 h-3 text-[#dfb76c]" />
-              <span className="tracking-wider uppercase font-medium">SKIP INTRO</span>
-              <kbd className="hidden sm:inline px-1 py-0.2 rounded bg-white/10 text-[9px] font-mono text-[#dfb76c]/90">
-                SPACE
-              </kbd>
-            </button>
-          </header>
-
-          {/* Centerpiece: Handcrafted Royal Indian Jharokha, Lotus Mandala, Floral Arabesque & Illuminated Logo */}
-          <div className="relative z-10 flex flex-col items-center justify-center text-center my-auto px-4 max-w-xl mx-auto">
-            {/* Royal Jharokha Scalloped Arch Accent (Matte Gold & Ivory) */}
-            <div className="w-64 sm:w-80 text-[#dfb76c]/35 mb-2 pointer-events-none">
-              <RoyalJharokhaArch />
-            </div>
-
-            {/* Sacred Concentric Rotating Lotus Mandala */}
-            <div className="relative mb-3 sm:mb-4 flex flex-col items-center justify-center">
-              {/* Outer 16-Petal Lotus Mandala (Clockwise Serene Spin) in Matte Gold */}
-              <div className="absolute -z-10 w-72 h-72 sm:w-[380px] sm:h-[380px] text-[#dfb76c]/20 animate-spin-slow pointer-events-none flex items-center justify-center">
-                <RoyalLotusMandala className="w-full h-full" />
-              </div>
-
-              {/* Inner Counter-Rotating Beaded Star Ring in Ivory White */}
-              <motion.div
-                animate={{ rotate: -360 }}
-                transition={{ duration: 44, ease: "linear", repeat: Infinity }}
-                className="absolute -z-10 w-52 h-52 sm:w-72 sm:h-72 rounded-full border border-dashed border-white/20 pointer-events-none flex items-center justify-center"
-              >
-                <span className="absolute top-1 text-[7px] text-[#dfb76c]/50">✦</span>
-                <span className="absolute right-1 text-[7px] text-[#dfb76c]/50">✦</span>
-                <span className="absolute bottom-1 text-[7px] text-[#dfb76c]/50">✦</span>
-                <span className="absolute left-1 text-[7px] text-[#dfb76c]/50">✦</span>
-              </motion.div>
-
-              {/* Warm Volumetric Matte Gold & White Diya Halo */}
-              <div className="absolute inset-0 bg-[#c5a059]/15 blur-3xl rounded-full scale-125 pointer-events-none animate-pulse" />
-              <div className="absolute inset-0 bg-white/15 blur-2xl rounded-full scale-110 pointer-events-none" />
-
-              {/* The Iconic White Moustache Brand Logo */}
-              <motion.img
-                src="/desi-muchads-cropped-logo.png"
-                srcSet="/desi-muchads-cropped-logo.png 1x, /desi-muchads-cropped-logo@2x.png 2x"
-                alt="Desi Muchads Official Brand Mark"
-                animate={{ scale: [0.985, 1.015, 0.985] }}
-                transition={{ duration: 2.6, ease: "easeInOut", repeat: Infinity }}
-                className="relative z-10 w-44 sm:w-56 h-auto max-w-full object-contain filter drop-shadow-[0_0_24px_rgba(255,255,255,0.95)] drop-shadow-[0_0_48px_rgba(223,183,108,0.5)]"
+            {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+              <circle
+                key={deg}
+                cx="180"
+                cy="38"
+                r="1.8"
+                transform={`rotate(${deg} 180 180)`}
+                fill="#D4AF37"
+                opacity="0.65"
               />
-            </div>
+            ))}
+          </motion.svg>
 
-            {/* Handcrafted Indian Floral Arabesque Flourish Under Logo */}
-            <div className="w-48 sm:w-56 text-[#dfb76c]/40 mb-3 pointer-events-none">
-              <IndianFloralFlourish className="w-full h-8" />
-            </div>
-
-            {/* Brand Title & Royal Identity */}
-            <div className="space-y-1.5 mb-4 sm:mb-5">
-              <div className="font-display font-black text-2xl sm:text-3xl tracking-[0.35em] uppercase text-[#faf9f5] drop-shadow-[0_2px_14px_rgba(0,0,0,0.8)]">
-                DESI MUCHADS
-              </div>
-              <p className="text-[11px] sm:text-xs font-serif tracking-[0.25em] text-[#dfb76c] uppercase font-semibold">
-                ARTISANAL CREATIVE AGENCY &bull; BENGALURU
-              </p>
-            </div>
-
-            {/* Cultural Stage Progression Text */}
-            <div className="min-h-[56px] flex flex-col items-center justify-center max-w-md">
-              <motion.div
-                key={currentStage.title}
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -5 }}
-                transition={{ duration: 0.3 }}
-                className="space-y-1"
-              >
-                <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-medium tracking-wider text-[#faf9f5]">
-                  <span className="text-[#dfb76c]">✦</span>
-                  <span className="font-serif tracking-widest">{currentStage.title}</span>
-                  <span className="text-[#dfb76c]">✦</span>
-                </div>
-                <p className="text-[11px] sm:text-xs text-[#d1d0c5] font-sans tracking-wide">
-                  {currentStage.description}
-                </p>
-              </motion.div>
-            </div>
-          </div>
-
-          {/* Bottom Bar: Royal Toran Pattern & Artisanal Progress Gauge */}
-          <footer className="relative z-10 space-y-3 max-w-xl mx-auto w-full">
-            {/* Auspicious Toran Pattern Garland Accent */}
-            <div className="w-full text-[#dfb76c]/30 pointer-events-none flex justify-center">
-              <RoyalToranDivider className="w-full max-w-md h-5" />
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs tracking-wider">
-                <span className="text-[11px] text-[#dfb76c]/80 font-serif tracking-widest uppercase flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#dfb76c]" />
-                  <span>CRAFTED WITH PRIDE &bull; EST. 2024</span>
-                </span>
-
-                {/* Elegant Numerical Counter in Matte Gold & White */}
-                <div className="flex items-baseline gap-1 font-serif">
-                  <span className="text-2xl sm:text-3xl font-bold text-[#faf9f5] drop-shadow-[0_0_12px_rgba(223,183,108,0.35)]">
-                    {progress}
-                  </span>
-                  <span className="text-xs text-[#dfb76c] font-medium">%</span>
-                </div>
-              </div>
-
-              {/* Artisanal Matte Gold Foil Progress Track */}
-              <div className="w-full h-1 sm:h-1.5 bg-[#1b1710] rounded-full overflow-hidden border border-[#dfb76c]/25 relative p-[1px]">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#96742a] via-[#f7e8ba] to-[#c5a059] transition-all duration-75 relative shadow-[0_0_12px_rgba(223,183,108,0.7)]"
-                  style={{ width: `${progress}%` }}
-                >
-                  {/* Leading Ivory Pearl Bead */}
-                  <div className="absolute right-0 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-white shadow-[0_0_8px_#ffffff]" />
-                </div>
-              </div>
-            </div>
-          </footer>
-        </div>
-      ) : (
-        /* Royal Palace Door Curtain Parting in Matte Gold */
-        <div className="fixed inset-0 z-[999] pointer-events-none flex">
-          {/* Subtle Warm Matte Gold Light Seam */}
+          {/* Kinetic Metallic Handlebar Moustache Logo (No Text, Alive Motion + Light Glint) */}
           <motion.div
-            initial={{ opacity: 1, scaleY: 1 }}
-            animate={{ opacity: 0, scaleY: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-            className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1 bg-gradient-to-r from-transparent via-[#f7e8ba] to-transparent shadow-[0_0_30px_rgba(223,183,108,1)] z-50 pointer-events-none"
-          />
-
-          {/* Left Palace Door Curtain */}
-          <motion.div
-            initial={{ x: "0%" }}
-            animate={{ x: "-100%" }}
-            transition={{ duration: 0.85, ease: [0.77, 0, 0.175, 1] }}
-            className="w-1/2 h-full bg-[#070709] border-r-2 border-[#dfb76c]/40 relative shadow-[20px_0_60px_rgba(0,0,0,0.95)]"
+            initial={{ opacity: 0, scale: 0.42, y: 26, rotate: -10 }}
+            animate={{
+              opacity: 1,
+              scale: [0.42, 1.06, 1],
+              y: [26, -3, 0],
+              rotate: [-10, 2.5, 0],
+            }}
+            transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 flex items-center justify-center"
           >
-            <div className="absolute right-4 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full border border-[#dfb76c]/50 flex items-center justify-center">
-              <div className="w-2 h-2 rounded-full bg-[#f7e8ba] shadow-[0_0_8px_#dfb76c]" />
-            </div>
-          </motion.div>
-
-          {/* Right Palace Door Curtain */}
-          <motion.div
-            initial={{ x: "0%" }}
-            animate={{ x: "100%" }}
-            transition={{ duration: 0.85, ease: [0.77, 0, 0.175, 1] }}
-            className="w-1/2 h-full bg-[#070709] border-l-2 border-[#dfb76c]/40 relative shadow-[-20px_0_60px_rgba(0,0,0,0.95)]"
-          >
-            <div className="absolute left-4 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full border border-[#dfb76c]/50 flex items-center justify-center">
-              <div className="w-2 h-2 rounded-full bg-[#f7e8ba] shadow-[0_0_8px_#dfb76c]" />
-            </div>
+            <motion.div
+              animate={{ y: [0, -4, 0], scale: [1, 1.025, 1] }}
+              transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+              className="relative overflow-hidden rounded-full px-2 py-2"
+            >
+              <img
+                src="/desi-muchads-cropped-logo@2x.png"
+                srcSet="/desi-muchads-cropped-logo.png 1x, /desi-muchads-cropped-logo@2x.png 2x"
+                alt="Desi Muchads"
+                className="relative z-10 w-40 xs:w-48 sm:w-56 md:w-64 h-auto object-contain filter drop-shadow-[0_0_24px_rgba(255,255,255,0.88)] drop-shadow-[0_0_48px_rgba(212,175,55,0.4)]"
+              />
+              {/* Specular Glint Sweep Across Metallic Chrome Logo */}
+              <motion.span
+                aria-hidden="true"
+                initial={{ x: "-130%" }}
+                animate={{ x: "220%" }}
+                transition={{
+                  duration: 1.05,
+                  delay: 0.25,
+                  repeat: Infinity,
+                  repeatDelay: 1.4,
+                  ease: [0.4, 0, 0.2, 1],
+                }}
+                className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/2 z-20 skew-x-[-24deg] bg-gradient-to-r from-transparent via-white/35 to-transparent mix-blend-screen"
+              />
+            </motion.div>
           </motion.div>
         </div>
-      )}
-    </AnimatePresence>
+      </motion.div>
+    </motion.div>
   );
 }

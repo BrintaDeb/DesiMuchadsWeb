@@ -109,7 +109,7 @@ export function ProjectPreviewShowcase({
         className={isMobileFrame ? "w-full h-full object-cover" : "max-w-full max-h-full object-contain"}
       />
       <div
-        className={`absolute ${isMobileFrame ? "bottom-3 inset-x-3 p-2.5 rounded-xl border-white/20" : "bottom-4 inset-x-4 p-3 rounded-2xl border-white/15 gap-3 text-xs"
+        className={`absolute ${isMobileFrame ? "bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 p-2.5 rounded-xl border-white/20" : "bottom-4 inset-x-4 p-3 rounded-2xl border-white/15 gap-3 text-xs"
           } bg-black/80 backdrop-blur-md border flex items-center justify-between font-mono z-20`}
       >
         <div className="flex items-center gap-2">
@@ -552,6 +552,9 @@ export function ProjectPreviewShowcase({
             {/* Simulated iPhone Home Indicator Bar */}
             {!isRealMobile && (
               <div className="w-32 h-1 bg-white/40 rounded-full mx-auto my-1.5 shrink-0" />
+            )}
+            {isRealMobile && (
+              <div className="h-[env(safe-area-inset-bottom,0px)] w-full shrink-0 bg-black" />
             )}
           </div>
         )}

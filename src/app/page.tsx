@@ -12,7 +12,6 @@ import { Footer } from "@/components/footer/Footer";
 import { BrandKundliModal } from "@/components/kundli/BrandKundliModal";
 import { ProposalFloatingBar } from "@/components/proposal/ProposalFloatingBar";
 import { SectionDivider } from "@/components/common/SectionDivider";
-import { PricingSection } from "@/components/pricing/PricingSection";
 import { ProjectPreviewShowcase } from "@/components/casestudies/ProjectPreviewShowcase";
 import { StardustCursorTrail } from "@/components/common/StardustCursorTrail";
 import { BreydaqsButton } from "@/components/common/BreydaqsButton";
@@ -39,6 +38,24 @@ export default function Home() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
+  // Ensure cross-page navigation to section hashes like #work lands immediately without waiting on Preloader
+  useEffect(() => {
+    const hash = window.location.hash?.replace("#", "");
+    if (!hash) return;
+    const raf = requestAnimationFrame(() => {
+      if (!preloaderDone) {
+        setPreloaderDone(true);
+      }
+    });
+    const timer = setTimeout(() => {
+      document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 180);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+    };
+  }, [preloaderDone]);
+
   // 10 Curated Flagship Projects for Interactive Auto-Slider
   const flagshipProjects = AGENCY_PROJECTS.slice(0, 10);
 
@@ -64,8 +81,15 @@ export default function Home() {
         <Navbar onOpenKundli={() => setIsKundliOpen(true)} />
 
         <main className="relative flex flex-col w-full">
-          {/* Section 1: Monumental Hero with Three.js 3D Centerpiece */}
-          <HeroSection onOpenKundli={() => setIsKundliOpen(true)} />
+          {/* Section 1: Bitwip-Inspired Kinetic Lockup + Moustache Drop Centerpiece */}
+          <HeroSection
+            onOpenKundli={() => setIsKundliOpen(true)}
+            onSelectProject={(proj) => {
+              sound.playChime();
+              setActiveProject(proj);
+            }}
+            heroReady={preloaderDone}
+          />
 
           {/* Section 2: Services Showcase */}
           <section id="services" className="relative w-full px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-16 sm:py-22 scroll-mt-24 overflow-hidden">
@@ -125,12 +149,9 @@ export default function Home() {
             </div>
           </section>
 
-          {/* Section 4: Request Custom Quote & Book Strategy Session */}
-          <PricingSection variant="home" onOpenKundli={() => setIsKundliOpen(true)} />
-
           <SectionDivider />
 
-          {/* Section 5: Scroll-Drawn White Services Ribbon Showcase */}
+          {/* Section 4: Scroll-Drawn White Services Ribbon Showcase */}
           <Two26ServicesRibbonSection />
 
           <SectionDivider />
@@ -171,20 +192,20 @@ export default function Home() {
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-7xl h-[100dvh] sm:h-[90vh] flex flex-col rounded-none sm:rounded-2xl ios-glass-panel text-white overflow-hidden shadow-[0_35px_100px_rgba(0,0,0,0.98)] border-0 sm:border sm:border-white/20 cursor-default"
           >
-            <div className="px-4 py-3 border-b border-white/15 bg-white/[0.04] backdrop-blur-md flex items-center justify-between font-mono shrink-0">
-              <div className="flex items-center gap-2">
-                <span aria-hidden="true" className="w-3 h-3 rounded-full bg-[#FF5F56]" />
-                <span id="home-preview-title" className="font-display font-black text-xs uppercase tracking-wider text-white ml-2">
+            <div className="px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3 border-b border-white/15 bg-white/[0.04] backdrop-blur-md flex items-center justify-between font-mono shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <span aria-hidden="true" className="w-3 h-3 rounded-full bg-[#FF5F56] shrink-0" />
+                <span id="home-preview-title" className="font-display font-black text-xs uppercase tracking-wider text-white ml-1 truncate">
                   {activeProject.client}
                 </span>
-                <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/10 text-[10px] text-zinc-400">
+                <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/10 text-[10px] text-zinc-400 shrink-0">
                   {activeProject.category}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveProject(null)}
-                className="p-1.5 px-3 min-h-[36px] min-w-[44px] rounded-lg bg-white/10 hover:bg-white hover:text-black transition-all text-xs font-mono cursor-pointer"
+                className="p-2 px-3 min-h-[40px] min-w-[44px] rounded-lg bg-white/10 hover:bg-white hover:text-black transition-all text-xs font-mono cursor-pointer shrink-0 touch-manipulation"
               >
                 CLOSE ✕
               </button>

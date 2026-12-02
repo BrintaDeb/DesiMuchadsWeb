@@ -43,7 +43,6 @@ export function WorkAutoCarousel({
       projects.map((p) => ({
         id: p.id,
         title: p.client,
-        subtitle: p.category,
         badge: p.year || "2026",
         image: p.thumbnail,
         accentHex: "#F3E5AB",
@@ -88,8 +87,6 @@ export function WorkAutoCarousel({
   }
 
   const activeProject = projects[safeActiveIndex] || projects[0];
-  // Quick selector bar (up to 6 visible pills around or curated labels like Weichie)
-  const labelProjects = projects.slice(0, 6);
 
   return (
     <div
@@ -119,40 +116,12 @@ export function WorkAutoCarousel({
         carouselRadius={4.3}
         carouselTiltDeg={-13}
         autoRotateSpeed={-0.04}
-        heightClassName="h-[275px] sm:h-[400px] md:h-[505px]"
+        heightClassName="h-[255px] xs:h-[290px] sm:h-[400px] md:h-[505px]"
         ariaLabel="3D Curved Showcase of Desi Muchads Client Work"
       />
 
-      {/* 2. Weichie-style Synchronized Project Selector Labels + Prev/Next Controls */}
+      {/* 2. Arrow & Counter Scrubber */}
       <div className="w-full max-w-5xl px-4 mt-1 mb-5 flex flex-col items-center gap-4">
-        {/* Interactive Quick Pills */}
-        <div className="flex items-center justify-start sm:justify-center flex-nowrap sm:flex-wrap overflow-x-auto sm:overflow-visible scrollbar-none gap-2.5 sm:gap-x-5 sm:gap-y-2 w-full pb-1 sm:pb-0">
-          {labelProjects.map((proj, pIdx) => {
-            const isActive = safeActiveIndex === pIdx;
-            return (
-              <button
-                key={proj.id}
-                type="button"
-                onClick={() => navigateTo(pIdx)}
-                className={`inline-flex items-center gap-1.5 font-mono text-[11px] sm:text-xs uppercase tracking-wider transition-all cursor-pointer py-1.5 px-2.5 sm:px-0 rounded-full sm:rounded-none border sm:border-0 whitespace-nowrap shrink-0 ${isActive
-                  ? "text-white font-bold bg-white/10 sm:bg-transparent border-white/30"
-                  : "text-zinc-300 hover:text-white bg-white/[0.04] sm:bg-transparent border-white/15"
-                  }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`w-2 h-2 rounded-full transition-transform duration-300 ${isActive
-                    ? "bg-[#D4AF37] scale-125 shadow-[0_0_8px_rgba(212,175,55,0.85)]"
-                    : "bg-white/25 scale-90"
-                    }`}
-                />
-                <span>{proj.client}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Arrow & Counter Scrubber */}
         <div className="flex items-center justify-between w-full max-w-sm">
           <button
             type="button"
@@ -247,7 +216,7 @@ export function WorkAutoCarousel({
             <button
               type="button"
               onClick={() => onOpenPreview(activeProject)}
-              className="flex-1 sm:flex-initial py-2 px-4 rounded-full bg-white hover:bg-zinc-200 text-black text-[11px] font-display font-bold tracking-wider uppercase text-center transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer min-h-[38px]"
+              className="flex-1 sm:flex-initial py-2.5 px-4 rounded-full bg-white hover:bg-zinc-200 text-black text-[11px] font-display font-bold tracking-wider uppercase text-center transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer min-h-[44px] touch-manipulation"
             >
               <Eye className="w-3.5 h-3.5" />
               <span>Preview</span>
@@ -255,7 +224,7 @@ export function WorkAutoCarousel({
 
             <Link
               href={`/work/${activeProject.slug}`}
-              className="flex-1 sm:flex-initial py-2 px-4 rounded-full bg-transparent hover:bg-white/[0.05] border border-white/12 text-zinc-300 hover:text-white text-[11px] font-mono uppercase tracking-wider transition-all text-center flex items-center justify-center gap-1.5 min-h-[38px]"
+              className="flex-1 sm:flex-initial py-2.5 px-4 rounded-full bg-transparent hover:bg-white/[0.05] border border-white/12 text-zinc-300 hover:text-white text-[11px] font-mono uppercase tracking-wider transition-all text-center flex items-center justify-center gap-1.5 min-h-[44px] touch-manipulation"
             >
               <span>Details</span>
               <ArrowRight className="w-3.5 h-3.5" />

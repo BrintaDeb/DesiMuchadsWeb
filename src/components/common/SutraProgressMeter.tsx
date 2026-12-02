@@ -26,23 +26,17 @@ const RAIL_SECTIONS: RailSection[] = [
     title: "Selected Works",
     fallbackRoute: "/work",
   },
-  {
-    id: "request-quote",
-    number: "04",
-    title: "Request Quote",
-    fallbackRoute: "/contact",
-  },
-  { id: "clients", number: "05", title: "Trusted Partners" },
+  { id: "clients", number: "04", title: "Trusted Partners" },
   {
     id: "footer",
-    number: "06",
+    number: "05",
     title: "Strategy & Contact",
     fallbackRoute: "/contact",
   },
 ];
 
 /**
- * Right-edge floating circular chapter rail (`01`–`06`) modeled on segmentsix.de's `.chapter-rail`.
+ * Right-edge floating circular chapter rail (`01`–`05`) modeled on segmentsix.de's `.chapter-rail`.
  * Features accessible 36px touch/hit targets, terracotta `#d4a48a` active location pill,
  * 1900ms click-lock released immediately on manual wheel/touch, and ResizeObserver recalibration.
  */

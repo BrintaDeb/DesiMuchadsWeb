@@ -231,8 +231,8 @@ export function MoustacheClock({
           numerals.map(({ num, angle }) => {
             const rad = (angle * Math.PI) / 180;
             const rOffset = 36.5;
-            const x = 50 + rOffset * Math.sin(rad);
-            const y = 50 - rOffset * Math.cos(rad);
+            const x = Number((50 + rOffset * Math.sin(rad)).toFixed(2));
+            const y = Number((50 - rOffset * Math.cos(rad)).toFixed(2));
             const fontSize = Math.max(6, Math.min(8.5, 7.5));
 
             return (

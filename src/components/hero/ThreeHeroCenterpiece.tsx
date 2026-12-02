@@ -46,7 +46,7 @@ export function ThreeHeroCenterpiece() {
     const scene = new THREE.Scene();
     const isMobile = width < 540;
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    camera.position.set(0, 0, isMobile ? 8.2 : 7.2);
+    camera.position.set(0, 0, width < 400 ? 8.9 : isMobile ? 8.2 : 7.2);
 
     const renderer = new THREE.WebGLRenderer({
       alpha: true,
@@ -103,12 +103,6 @@ export function ThreeHeroCenterpiece() {
       roughness: 0.06,
     });
 
-    const obsidianPBR = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(0x27272a), // Matte Obsidian Brushed Titanium
-      metalness: 0.92,
-      roughness: 0.20,
-    });
-
     // 4. Root & Moustache Groups
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
@@ -157,44 +151,7 @@ export function ThreeHeroCenterpiece() {
     moustacheGroup.scale.set(0.88, 0.88, 0.88);
     rootGroup.add(moustacheGroup);
 
-    // 5. Floating Royal Mudras (Indian Brass Coins)
-    const mudras: {
-      mesh: THREE.Mesh;
-      orbitRadius: number;
-      orbitSpeed: number;
-      orbitAngle: number;
-      orbitY: number;
-    }[] = [];
-
-    const coinSegments = isMobile ? 20 : 32;
-    const coinGeo = new THREE.CylinderGeometry(0.52, 0.52, 0.08, coinSegments);
-    coinGeo.rotateX(Math.PI / 2);
-
-    const coinInnerGeo = new THREE.CylinderGeometry(0.40, 0.40, 0.09, coinSegments);
-    coinInnerGeo.rotateX(Math.PI / 2);
-
-    const coinConfigs = [
-      { r: 3.3, y: 1.1, speed: 0.012, initial: 0 },
-      { r: 3.5, y: -0.9, speed: -0.015, initial: Math.PI * 0.75 },
-      { r: 3.7, y: 0.2, speed: 0.016, initial: Math.PI * 1.4 },
-    ];
-
-    coinConfigs.forEach((cfg) => {
-      const coinMesh = new THREE.Mesh(coinGeo, platinumPBR);
-      const innerMesh = new THREE.Mesh(coinInnerGeo, obsidianPBR);
-      coinMesh.add(innerMesh);
-
-      rootGroup.add(coinMesh);
-      mudras.push({
-        mesh: coinMesh,
-        orbitRadius: cfg.r,
-        orbitSpeed: cfg.speed,
-        orbitAngle: cfg.initial,
-        orbitY: cfg.y,
-      });
-    });
-
-    // 6. Mouse Normalized Coordinates and Lerp Physics
+    // 5. Mouse Normalized Coordinates and Lerp Physics
     const targetMouse = { x: 0, y: 0 };
     const currentMouse = { x: 0, y: 0 };
     let spinVelocity = 0;
@@ -280,7 +237,7 @@ export function ThreeHeroCenterpiece() {
       const w = container.clientWidth || 360;
       const h = container.clientHeight || 260;
       camera.aspect = w / h;
-      camera.position.z = w < 540 ? 8.2 : 7.2;
+      camera.position.z = w < 400 ? 8.9 : w < 540 ? 8.2 : 7.2;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
@@ -311,16 +268,6 @@ export function ThreeHeroCenterpiece() {
       // Gentle breathing float on moustache
       moustacheGroup.position.y = Math.sin(elapsed * 1.5) * 0.08;
       moustacheGroup.rotation.z = Math.sin(elapsed * 1.2) * 0.025;
-
-      // Orbit Mudra coins
-      mudras.forEach((m) => {
-        m.orbitAngle += m.orbitSpeed;
-        m.mesh.position.x = Math.cos(m.orbitAngle) * m.orbitRadius;
-        m.mesh.position.z = Math.sin(m.orbitAngle) * (m.orbitRadius * 0.5);
-        m.mesh.position.y = m.orbitY + Math.sin(elapsed * 2 + m.orbitAngle) * 0.15;
-        m.mesh.rotation.x += 0.02;
-        m.mesh.rotation.y += 0.015;
-      });
 
       renderer.render(scene, camera);
       animationFrameId = requestAnimationFrame(animate);
@@ -371,11 +318,8 @@ export function ThreeHeroCenterpiece() {
       bodyGeo.dispose();
       leftQuillGeo.dispose();
       rightQuillGeo.dispose();
-      coinGeo.dispose();
-      coinInnerGeo.dispose();
       platinumPBR.dispose();
       quillChromePBR.dispose();
-      obsidianPBR.dispose();
     };
   }, [webGlSupported]);
 
@@ -392,8 +336,8 @@ export function ThreeHeroCenterpiece() {
   return (
     <div
       ref={mountRef}
-      className="relative w-full max-w-xl h-60 sm:h-80 mx-auto my-1 flex items-center justify-center cursor-grab active:cursor-grabbing select-none touch-pan-y"
-      title="Interactive 3D Moustache & Artifacts (Touch or move to tilt, tap to spin)"
+      className="relative w-full max-w-xl h-[215px] xs:h-[240px] sm:h-80 mx-auto my-1 flex items-center justify-center cursor-grab active:cursor-grabbing select-none touch-pan-y"
+      title="Interactive 3D Moustache (Touch or move to tilt, tap to spin)"
     />
   );
 }

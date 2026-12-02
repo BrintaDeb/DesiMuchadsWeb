@@ -10,7 +10,6 @@ import {
   PhoneCall,
   Sparkles,
   ExternalLink,
-  Layers,
   X,
   Calendar,
   Download,
@@ -83,23 +82,10 @@ export function CommandMenu({ isOpen, onClose, onOpenKundli }: CommandMenuProps)
       },
     },
     {
-      id: "action-quote",
-      category: "Action",
-      title: "Request Custom Quote & Strategy Session",
-      subtitle: "Meta & Google Ads, Social Media, Website Dev & Branding",
-      icon: Layers,
-      onSelect: () => {
-        onClose();
-        const el = document.getElementById("request-quote");
-        if (el) el.scrollIntoView({ behavior: "smooth" });
-        else router.push("/contact");
-      },
-    },
-    {
       id: "action-calendar",
       category: "Action",
       title: "Schedule Live Strategy Session (Calendar)",
-      subtitle: "Select appointment slot & request custom quotation",
+      subtitle: "Select appointment slot with our founders",
       icon: Calendar,
       onSelect: () => {
         onClose();
@@ -162,8 +148,11 @@ export function CommandMenu({ isOpen, onClose, onOpenKundli }: CommandMenuProps)
     },
   }));
 
-  // Map Live Demo Storefronts
-  const demoItems = Object.values(DEMO_PROJECTS_DATABASE).map((d) => ({
+  // Map Live Demo Storefronts (only show demos active in AGENCY_PROJECTS)
+  const activeProjectSlugs = new Set(AGENCY_PROJECTS.map((p) => p.slug));
+  const demoItems = Object.values(DEMO_PROJECTS_DATABASE)
+    .filter((d) => activeProjectSlugs.has(d.slug))
+    .map((d) => ({
     id: `demo-${d.slug}`,
     category: "Live Demo Stores",
     title: `${d.brandName} • Live Storefront`,
@@ -218,7 +207,7 @@ export function CommandMenu({ isOpen, onClose, onOpenKundli }: CommandMenuProps)
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-[100] flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200 overscroll-contain"
+      className="fixed inset-0 z-[120] flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200 overscroll-contain"
     >
       <div
         className="relative w-full max-w-2xl ios-glass-panel rounded-2xl shadow-[0_35px_100px_rgba(0,0,0,0.98)] overflow-hidden flex flex-col max-h-[85dvh] overscroll-contain"

@@ -10,6 +10,7 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     id: "/",
     display: "standalone",
+    display_override: ["standalone", "minimal-ui"],
     orientation: "portrait",
     background_color: "#09090b",
     theme_color: "#09090b",
@@ -48,7 +49,7 @@ export default function manifest(): MetadataRoute.Manifest {
       },
       {
         src: "/app-icon.png",
-        sizes: "1024x1024",
+        sizes: "512x512",
         type: "image/png",
         purpose: "any",
       },

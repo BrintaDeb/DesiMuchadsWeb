@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronDown,
   Menu,
@@ -21,6 +21,8 @@ import {
   Download,
   Crown,
   Calendar,
+  ArrowRight,
+  ArrowUpRight,
 } from "lucide-react";
 import { sound } from "@/lib/sound";
 import { haptics } from "@/lib/haptics";
@@ -42,7 +44,10 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
   const [scrollDir, setScrollDir] = useState<"up" | "down">("up");
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [expandedMobileGroup, setExpandedMobileGroup] = useState<"services" | "demos" | null>("services");
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const [hoveredWorkIdx, setHoveredWorkIdx] = useState<number>(0);
+  const [hoveredServiceIdx, setHoveredServiceIdx] = useState<number>(0);
   const [isCommandOpen, setIsCommandOpen] = useState(false);
   const [headerHeight, setHeaderHeight] = useState<number>(84);
 
@@ -175,6 +180,8 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
 
   // The exact featured works showcased in the homepage auto-slider
   const featuredHomepageWorks = AGENCY_PROJECTS.slice(0, 8);
+  const previewService = AGENCY_SERVICES[hoveredServiceIdx] || AGENCY_SERVICES[0];
+  const previewWork = featuredHomepageWorks[hoveredWorkIdx] || featuredHomepageWorks[0];
 
   const getServiceLucideIcon = (name: string) => {
     const iconStyle = "w-3.5 h-3.5 text-white";
@@ -206,6 +213,7 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
   };
 
   return (
+    <>
     <header
       ref={dropdownRef}
       onMouseMove={handleHeaderPointerMove}
@@ -213,9 +221,9 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
         setHoveredNav(null);
         dropdownRef.current?.style.setProperty("--nav-x", "-500px");
       }}
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 pt-[env(safe-area-inset-top,0px)] ${isScrolled
-        ? "bg-[#080807]/90 backdrop-blur-xl shadow-[0_14px_45px_rgba(0,0,0,0.92)] border-b border-white/15"
-        : "bg-[#080807]/85 backdrop-blur-md border-b border-[rgba(232,232,227,0.12)]"
+      className={`fixed top-0 inset-x-0 z-[100] transition-all duration-300 pt-[env(safe-area-inset-top,0px)] ${isScrolled
+        ? "bg-[#080807]/92 backdrop-blur-xl shadow-[0_14px_45px_rgba(0,0,0,0.92)] border-b border-white/15"
+        : "bg-[#080807]/88 backdrop-blur-md border-b border-[rgba(232,232,227,0.12)]"
         }`}
     >
       {/* Pointer-Reactive Ambient Brass Gold Light Sweep */}
@@ -311,100 +319,170 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
             }}
             onMouseLeave={handleMouseLeave}
           >
-            <Link
-              href="/services"
-              className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-[0.25rem] uppercase tracking-wider transition-colors ${
-                focusedNavKey === "services"
-                  ? "text-white"
-                  : "text-zinc-400 hover:text-[#e8e8e3]"
-              }`}
-            >
-              {focusedNavKey === "services" && (
-                <motion.span
-                  layoutId="dm-nav-pill"
-                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                  className="absolute inset-0 -z-10 rounded-[0.25rem] bg-white/[0.08] border border-white/15"
-                />
-              )}
-              {activeRouteKey === "services" && (
-                <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]" aria-hidden="true" />
-              )}
-              <span>Services</span>
-              <ChevronDown
-                className={`w-3 h-3 transition-transform duration-200 ml-0.5 ${activeDropdown === "services" ? "rotate-180 text-[#F3E5AB]" : "opacity-60"
-                  }`}
-              />
-            </Link>
-
-            {/* Services Dropdown */}
-            {activeDropdown === "services" && (
-              <div
-                onMouseEnter={() => {
-                  if (timeoutRef.current) clearTimeout(timeoutRef.current);
-                }}
-                onMouseLeave={handleMouseLeave}
-                className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[760px] max-w-[90vw] bg-[#0c0c0b] text-[#e8e8e3] rounded-[0.25rem] border border-[rgba(232,232,227,0.18)] p-6 z-50 shadow-[0_30px_90px_rgba(0,0,0,0.98)] animate-in fade-in slide-in-from-top-2 duration-200"
+            <div className="flex items-center">
+              <Link
+                href="/services"
+                className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-[0.25rem] uppercase tracking-wider transition-colors ${
+                  focusedNavKey === "services"
+                    ? "text-white"
+                    : "text-zinc-400 hover:text-[#e8e8e3]"
+                }`}
               >
-                <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-white/10 font-mono text-xs">
-                  <span className="text-[10px] tracking-widest text-zinc-400 uppercase font-bold">
-                    CAPABILITIES &amp; DISCIPLINES [ {String(AGENCY_SERVICES.length).padStart(2, "0")} TOTAL ]
-                  </span>
-                  <Link
-                    href="/services"
-                    onClick={() => setActiveDropdown(null)}
-                    className="text-white hover:underline flex items-center gap-1 font-bold"
-                  >
-                    <span>View All Disciplines ↗</span>
-                  </Link>
-                </div>
+                {focusedNavKey === "services" && (
+                  <motion.span
+                    layoutId="dm-nav-pill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 -z-10 rounded-[0.25rem] bg-white/[0.08] border border-white/15"
+                  />
+                )}
+                {activeRouteKey === "services" && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]" aria-hidden="true" />
+                )}
+                <span>Services</span>
+              </Link>
+              <button
+                type="button"
+                aria-label="Toggle Services Menu"
+                aria-expanded={activeDropdown === "services"}
+                onClick={() => {
+                  sound.playPluck(155);
+                  setActiveDropdown((prev) => (prev === "services" ? null : "services"));
+                }}
+                className="p-1 text-zinc-400 hover:text-[#F3E5AB] transition-colors cursor-pointer"
+              >
+                <ChevronDown
+                  className={`w-3 h-3 transition-transform duration-200 ${activeDropdown === "services" ? "rotate-180 text-[#F3E5AB]" : "opacity-60"}`}
+                />
+              </button>
+            </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  {AGENCY_SERVICES.map((srv) => (
-                    <Link
-                      key={srv.id}
-                      href={`/services/${srv.slug}`}
-                      onClick={() => setActiveDropdown(null)}
-                      className="group/item flex items-start gap-3 p-3 rounded-[0.2rem] bg-[#121211] hover:bg-[#181816] border border-white/5 hover:border-white/20 transition-all"
-                    >
-                      <div className="w-8 h-8 rounded-[0.2rem] bg-white/5 border border-white/10 flex items-center justify-center shrink-0 group-hover/item:border-white/30 transition-all">
-                        {getServiceLucideIcon(srv.iconName)}
-                      </div>
-                      <div className="flex flex-col text-left min-w-0 flex-1">
-                        <span className="font-display font-black text-xs text-white group-hover/item:text-[#e8e8e3] uppercase truncate">
-                          {srv.title}
-                        </span>
-                        <span className="font-sans text-[11px] text-zinc-300 leading-snug mt-1 line-clamp-1">
-                          {srv.specs.deliverables[0]}
-                        </span>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-
-                <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between font-mono text-xs text-zinc-300">
-                  <span>Select any service to inspect scope.</span>
-                  <Link
-                    href="/services"
-                    onClick={() => setActiveDropdown(null)}
-                    className="text-white hover:underline font-bold"
-                  >
-                    All Services ↗
-                  </Link>
-                </div>
-
-                <Link
-                  href="/#request-quote"
-                  onClick={() => setActiveDropdown(null)}
-                  className="mt-3 p-2.5 rounded-[0.2rem] bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 flex items-center justify-between text-xs font-mono transition-all"
+            {/* Interactive Split Services Menu */}
+            <AnimatePresence>
+              {activeDropdown === "services" && (
+                <motion.div
+                  initial={{ opacity: 0, y: 12, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 8, scale: 0.97 }}
+                  transition={{ type: "spring", stiffness: 380, damping: 28 }}
+                  onMouseEnter={() => {
+                    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+                  }}
+                  onMouseLeave={handleMouseLeave}
+                  className="absolute top-full left-1/2 -translate-x-1/2 mt-2.5 w-[780px] max-w-[92vw] bg-[#0b0b0c]/98 backdrop-blur-2xl text-[#e8e8e3] rounded-2xl border border-white/15 p-5 z-50 shadow-[0_32px_96px_rgba(0,0,0,0.98)]"
                 >
-                  <div className="flex items-center gap-2 text-zinc-300">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]" />
-                    <span>Request Custom Quote &amp; Book Strategy Session</span>
+                  <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/10 font-mono text-xs">
+                    <span className="text-[10px] tracking-[0.22em] text-zinc-400 uppercase font-bold">
+                      CAPABILITIES &amp; DISCIPLINES · {String(AGENCY_SERVICES.length).padStart(2, "0")} TRACKS
+                    </span>
+                    <Link
+                      href="/services"
+                      onClick={() => setActiveDropdown(null)}
+                      className="text-white hover:text-[#F3E5AB] inline-flex items-center gap-1 font-bold transition-colors"
+                    >
+                      <span>All Services</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </Link>
                   </div>
-                  <span className="text-white font-bold">Get Quote ↗</span>
-                </Link>
-              </div>
-            )}
+
+                  <div className="grid grid-cols-12 gap-4 items-stretch">
+                    {/* Left Column: Interactive Discipline Index */}
+                    <div className="col-span-7 grid grid-cols-1 gap-1.5">
+                      {AGENCY_SERVICES.map((srv, idx) => {
+                        const isHighlighted = idx === hoveredServiceIdx;
+                        return (
+                          <Link
+                            key={srv.id}
+                            href={`/services/${srv.slug}`}
+                            onMouseEnter={() => {
+                              if (hoveredServiceIdx !== idx) {
+                                sound.playTick();
+                                setHoveredServiceIdx(idx);
+                              }
+                            }}
+                            onFocus={() => setHoveredServiceIdx(idx)}
+                            onClick={() => setActiveDropdown(null)}
+                            className={`relative flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border transition-colors ${
+                              isHighlighted
+                                ? "bg-white/[0.07] border-[#D4AF37]/40 text-white"
+                                : "bg-white/[0.015] border-white/[0.06] text-zinc-300 hover:text-white"
+                            }`}
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <span className="font-mono text-[10px] text-zinc-500 tabular-nums shrink-0">
+                                {String(idx + 1).padStart(2, "0")}
+                              </span>
+                              <div className="w-7 h-7 rounded-lg bg-white/[0.05] border border-white/10 flex items-center justify-center shrink-0">
+                                {getServiceLucideIcon(srv.iconName)}
+                              </div>
+                              <span className="font-display font-bold text-xs uppercase tracking-wide truncate">
+                                {srv.title}
+                              </span>
+                            </div>
+                            <ArrowRight
+                              className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
+                                isHighlighted ? "translate-x-0.5 text-[#F3E5AB]" : "opacity-30"
+                              }`}
+                            />
+                          </Link>
+                        );
+                      })}
+                    </div>
+
+                    {/* Right Column: Live Interactive Service Preview Stage */}
+                    {previewService && (
+                      <div className="col-span-5 rounded-xl bg-[#111114] border border-white/10 p-4 flex flex-col justify-between text-left relative overflow-hidden">
+                        <AnimatePresence mode="wait">
+                          <motion.div
+                            key={previewService.slug}
+                            initial={{ opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -6 }}
+                            transition={{ duration: 0.16 }}
+                            className="space-y-3"
+                          >
+                            <div className="relative h-32 w-full rounded-lg overflow-hidden border border-white/10 bg-black">
+                              <img
+                                src={`/services/${previewService.slug}.jpg`}
+                                alt={previewService.title}
+                                className="w-full h-full object-cover opacity-90"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                            </div>
+
+                            <div>
+                              <h4 className="font-display font-bold text-sm text-white uppercase tracking-tight">
+                                {previewService.title}
+                              </h4>
+                              <p className="font-sans text-[11px] text-zinc-400 leading-relaxed mt-1 line-clamp-2">
+                                {previewService.shortDesc}
+                              </p>
+                            </div>
+
+                            <ul className="space-y-1.5 pt-1 border-t border-white/10">
+                              {previewService.specs.deliverables.slice(0, 2).map((d, i) => (
+                                <li key={i} className="text-[10.5px] font-sans text-zinc-300 leading-snug flex items-start gap-1.5">
+                                  <span className="w-1 h-1 rounded-full bg-[#D4AF37] shrink-0 mt-1.5" />
+                                  <span className="line-clamp-1">{d}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </motion.div>
+                        </AnimatePresence>
+
+                        <Link
+                          href={`/services/${previewService.slug}`}
+                          onClick={() => setActiveDropdown(null)}
+                          className="mt-3 w-full py-2 px-3 rounded-lg bg-white hover:bg-zinc-200 text-black font-display font-bold text-[11px] uppercase tracking-wider flex items-center justify-between transition-colors"
+                        >
+                          <span>Inspect Service</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           {/* Work */}
@@ -416,146 +494,179 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
             }}
             onMouseLeave={handleMouseLeave}
           >
-            <Link
-              href="/work"
-              className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-[0.25rem] uppercase tracking-wider transition-colors ${
-                focusedNavKey === "work"
-                  ? "text-white"
-                  : "text-zinc-400 hover:text-[#e8e8e3]"
-              }`}
-            >
-              {focusedNavKey === "work" && (
-                <motion.span
-                  layoutId="dm-nav-pill"
-                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                  className="absolute inset-0 -z-10 rounded-[0.25rem] bg-white/[0.08] border border-white/15"
-                />
-              )}
-              {activeRouteKey === "work" && (
-                <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]" aria-hidden="true" />
-              )}
-              <span>Work</span>
-              <ChevronDown
-                className={`w-3 h-3 transition-transform duration-200 ml-0.5 ${activeDropdown === "work" ? "rotate-180 text-[#F3E5AB]" : "opacity-60"
-                  }`}
-              />
-            </Link>
-
-            {/* Work Dropdown */}
-            {activeDropdown === "work" && (
-              <div
-                onMouseEnter={() => {
-                  if (timeoutRef.current) clearTimeout(timeoutRef.current);
-                }}
-                onMouseLeave={handleMouseLeave}
-                className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[460px] max-w-[92vw] bg-[#0c0c0b] text-[#e8e8e3] rounded-[0.25rem] border border-[rgba(232,232,227,0.18)] p-5 z-50 shadow-[0_30px_90px_rgba(0,0,0,0.98)] animate-in fade-in slide-in-from-top-2 duration-200"
+            <div className="flex items-center">
+              <Link
+                href="/work"
+                className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-[0.25rem] uppercase tracking-wider transition-colors ${
+                  focusedNavKey === "work"
+                    ? "text-white"
+                    : "text-zinc-400 hover:text-[#e8e8e3]"
+                }`}
               >
-                <div className="pb-3 mb-3 border-b border-white/10 flex items-center justify-between font-mono text-xs">
-                  <div className="flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-white" />
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-white">
-                      HOMEPAGE FEATURED WORK
-                    </span>
-                  </div>
-                  <Link
-                    href="/#work"
-                    onClick={() => setActiveDropdown(null)}
-                    className="text-zinc-400 hover:text-white transition-colors text-[11px] font-bold"
-                  >
-                    View on Home ↗
-                  </Link>
-                </div>
+                {focusedNavKey === "work" && (
+                  <motion.span
+                    layoutId="dm-nav-pill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 -z-10 rounded-[0.25rem] bg-white/[0.08] border border-white/15"
+                  />
+                )}
+                {activeRouteKey === "work" && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]" aria-hidden="true" />
+                )}
+                <span>Work</span>
+              </Link>
+              <button
+                type="button"
+                aria-label="Toggle Work Menu"
+                aria-expanded={activeDropdown === "work"}
+                onClick={() => {
+                  sound.playPluck(155);
+                  setActiveDropdown((prev) => (prev === "work" ? null : "work"));
+                }}
+                className="p-1 text-zinc-400 hover:text-[#F3E5AB] transition-colors cursor-pointer"
+              >
+                <ChevronDown
+                  className={`w-3 h-3 transition-transform duration-200 ${activeDropdown === "work" ? "rotate-180 text-[#F3E5AB]" : "opacity-60"}`}
+                />
+              </button>
+            </div>
 
-                {/* Featured Work Banner Card -> links directly to /#work */}
-                <Link
-                  href="/#work"
-                  onClick={() => setActiveDropdown(null)}
-                  className="group/feat mb-3 p-3 rounded-[0.2rem] bg-gradient-to-r from-white/10 to-white/5 border border-white/20 hover:border-white/40 transition-all flex items-center justify-between"
+            {/* Interactive Split Work Showcase Menu (No HeroStat Clutter) */}
+            <AnimatePresence>
+              {activeDropdown === "work" && (
+                <motion.div
+                  initial={{ opacity: 0, y: 12, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 8, scale: 0.97 }}
+                  transition={{ type: "spring", stiffness: 380, damping: 28 }}
+                  onMouseEnter={() => {
+                    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+                  }}
+                  onMouseLeave={handleMouseLeave}
+                  className="absolute top-full left-1/2 -translate-x-1/2 mt-2.5 w-[700px] max-w-[92vw] bg-[#0b0b0c]/98 backdrop-blur-2xl text-[#e8e8e3] rounded-2xl border border-white/15 p-5 z-50 shadow-[0_32px_96px_rgba(0,0,0,0.98)]"
                 >
-                  <div className="flex flex-col text-left">
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-white/80" />
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
-                        Featured
+                  <div className="pb-3 mb-4 border-b border-white/10 flex items-center justify-between font-mono text-xs">
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
+                      <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-300">
+                        SELECTED PORTFOLIO ARCHIVE
                       </span>
                     </div>
-                    <span className="font-display font-bold text-sm text-white uppercase group-hover/feat:text-zinc-200">
-                      Selected Work
-                    </span>
+                    <div className="flex items-center gap-4">
+                      <Link
+                        href="/#work"
+                        onClick={() => setActiveDropdown(null)}
+                        className="text-zinc-400 hover:text-white transition-colors text-[11px]"
+                      >
+                        Home Slider →
+                      </Link>
+                      <Link
+                        href="/work"
+                        onClick={() => setActiveDropdown(null)}
+                        className="text-white hover:text-[#F3E5AB] transition-colors text-[11px] font-bold inline-flex items-center gap-1"
+                      >
+                        <span>All {AGENCY_PROJECTS.length} Works</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
                   </div>
-                  <span className="text-xs font-mono text-white group-hover/feat:translate-x-1 transition-transform">
-                    Explore →
-                  </span>
-                </Link>
 
-                {/* Featured Projects List: Exact Works from Homepage */}
-                <div className="space-y-1.5 max-h-[360px] overflow-y-auto pr-1 scrollbar-thin">
-                  {featuredHomepageWorks.map((proj) => (
-                    <Link
-                      key={proj.id}
-                      href={`/work/${proj.slug}`}
-                      onClick={() => setActiveDropdown(null)}
-                      className="group/port flex items-center justify-between p-2.5 rounded-[0.2rem] bg-[#121211] hover:bg-[#181816] border border-white/5 hover:border-white/20 transition-all"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                        <div className="w-9 h-7 rounded-[0.15rem] overflow-hidden bg-black/60 shrink-0 border border-white/10">
-                          <img
-                            src={proj.thumbnail}
-                            alt={proj.client}
-                            className="w-full h-full object-cover group-hover/port:scale-105 transition-transform"
-                            loading="lazy"
-                          />
-                        </div>
-                        <div className="flex flex-col text-left min-w-0 flex-1">
-                          <span className="font-display font-black text-xs text-white uppercase group-hover/port:text-zinc-200 truncate">
-                            {proj.client}
-                          </span>
-                          <span className="font-sans text-[10.5px] text-zinc-400 truncate max-w-[220px]">
-                            {proj.tagline}
-                          </span>
-                        </div>
+                  <div className="grid grid-cols-12 gap-4 items-stretch">
+                    {/* Left Column: Clean Index List Without Metric Pills */}
+                    <div className="col-span-6 space-y-1 max-h-[340px] overflow-y-auto pr-1 scrollbar-none">
+                      {featuredHomepageWorks.map((proj, idx) => {
+                        const isHighlighted = idx === hoveredWorkIdx;
+                        return (
+                          <Link
+                            key={proj.id}
+                            href={`/work/${proj.slug}`}
+                            onMouseEnter={() => {
+                              if (hoveredWorkIdx !== idx) {
+                                sound.playTick();
+                                setHoveredWorkIdx(idx);
+                              }
+                            }}
+                            onFocus={() => setHoveredWorkIdx(idx)}
+                            onClick={() => setActiveDropdown(null)}
+                            className={`flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border transition-all ${
+                              isHighlighted
+                                ? "bg-white/[0.08] border-[#D4AF37]/45 text-white"
+                                : "bg-white/[0.015] border-white/[0.05] text-zinc-300 hover:text-white"
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                              <span className="font-mono text-[10px] text-zinc-500 tabular-nums shrink-0">
+                                {String(idx + 1).padStart(2, "0")}
+                              </span>
+                              <div className="flex flex-col text-left min-w-0 flex-1">
+                                <span className="font-display font-bold text-xs uppercase truncate">
+                                  {proj.client}
+                                </span>
+                                <span className="font-sans text-[10.5px] text-zinc-400 truncate">
+                                  {proj.tagline}
+                                </span>
+                              </div>
+                            </div>
+                            <ArrowRight
+                              className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
+                                isHighlighted ? "translate-x-0.5 text-[#F3E5AB]" : "opacity-25"
+                              }`}
+                            />
+                          </Link>
+                        );
+                      })}
+                    </div>
+
+                    {/* Right Column: Live Interactive Visual Preview Card */}
+                    {previewWork && (
+                      <div className="col-span-6 rounded-xl bg-[#111114] border border-white/10 p-3.5 flex flex-col justify-between text-left overflow-hidden">
+                        <AnimatePresence mode="wait">
+                          <motion.div
+                            key={previewWork.slug}
+                            initial={{ opacity: 0, scale: 0.98 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.98 }}
+                            transition={{ duration: 0.18 }}
+                            className="space-y-3"
+                          >
+                            <div className="relative aspect-[16/10] w-full rounded-lg overflow-hidden border border-white/10 bg-black">
+                              <img
+                                src={previewWork.thumbnail}
+                                alt={previewWork.client}
+                                className="w-full h-full object-cover"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+                            </div>
+
+                            <div className="space-y-1">
+                              <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 block truncate">
+                                {previewWork.category}
+                              </span>
+                              <h4 className="font-display font-bold text-sm text-white uppercase tracking-tight truncate">
+                                {previewWork.client}
+                              </h4>
+                              <p className="font-sans text-[11px] text-zinc-400 leading-snug line-clamp-2">
+                                {previewWork.desc}
+                              </p>
+                            </div>
+                          </motion.div>
+                        </AnimatePresence>
+
+                        <Link
+                          href={`/work/${previewWork.slug}`}
+                          onClick={() => setActiveDropdown(null)}
+                          className="mt-3 w-full py-2.5 px-3.5 rounded-lg bg-white hover:bg-zinc-200 text-black font-display font-bold text-[11px] uppercase tracking-wider flex items-center justify-between transition-colors"
+                        >
+                          <span>Open Case Study</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </Link>
                       </div>
-                      <span className="px-2 py-0.5 rounded-[0.2rem] bg-white/10 border border-white/15 text-white font-mono text-[9.5px] font-bold shrink-0 ml-2">
-                        {proj.heroStat ? proj.heroStat.split("·")[0].trim() : proj.category}
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-
-                <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between font-mono text-[11px] text-zinc-400">
-                  <span>Curated Homepage Flagships</span>
-                  <Link
-                    href="/work"
-                    onClick={() => setActiveDropdown(null)}
-                    className="text-white hover:underline font-bold"
-                  >
-                    All 50 Works ↗
-                  </Link>
-                </div>
-              </div>
-            )}
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
-
-          {/* Request Quote */}
-          <Link
-            href="/#request-quote"
-            onMouseEnter={() => {
-              sound.playPluck(130);
-              setHoveredNav("quote");
-            }}
-            className={`relative px-3 py-1.5 rounded-[0.25rem] transition-colors flex items-center gap-1 uppercase tracking-wider ${
-              focusedNavKey === "quote" ? "text-white" : "text-zinc-400 hover:text-[#e8e8e3]"
-            }`}
-          >
-            {focusedNavKey === "quote" && (
-              <motion.span
-                layoutId="dm-nav-pill"
-                transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                className="absolute inset-0 -z-10 rounded-[0.25rem] bg-white/[0.08] border border-white/15"
-              />
-            )}
-            <span>Quote</span>
-          </Link>
 
           {/* Contact */}
           <Link
@@ -580,24 +691,6 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
             )}
             <span>Contact</span>
           </Link>
-
-          {/* Reactive Scroll Depth Quick-Top Pill */}
-          {scrollProgress > 0.04 && (
-            <button
-              type="button"
-              onClick={() => {
-                sound.playPluck(220);
-                haptics.selection();
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
-              title="Back to top"
-              aria-label={`Scroll depth ${Math.round(scrollProgress * 100)}%, click to return to top`}
-              className="inline-flex items-center gap-1 px-2 py-1.5 rounded-full bg-white/[0.04] hover:bg-white hover:text-black border border-white/10 text-[10px] font-mono text-zinc-300 transition-all cursor-pointer tabular-nums"
-            >
-              <span>{String(Math.round(scrollProgress * 100)).padStart(2, "0")}%</span>
-              <span aria-hidden="true">↑</span>
-            </button>
-          )}
 
           {/* Command Palette Shortcut (⌘K) */}
           <button
@@ -642,9 +735,9 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
           </BreydaqsButton>
         </nav>
 
-        {/* Mobile Header Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2 lg:hidden shrink-0">
-          <SonicToggle />
+        {/* Mobile Header Controls (Compact 360px-safe layout keeping all shortcuts intact) */}
+        <div className="flex items-center gap-1 sm:gap-2 lg:hidden shrink-0">
+          <SonicToggle className="w-9 h-9 sm:w-10 sm:h-10" />
 
           <button
             type="button"
@@ -657,7 +750,7 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
               }
             }}
             style={{ minBlockSize: 0 }}
-            className="touch-manipulation p-1.5 sm:p-2 w-9 h-9 sm:w-[40px] sm:h-[40px] rounded-full bg-white/[0.03] border border-white/10 text-zinc-300 hover:text-white flex items-center justify-center active:scale-95 transition-all relative cursor-pointer"
+            className="touch-manipulation w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/[0.04] border border-white/12 text-zinc-300 hover:text-white flex items-center justify-center active:scale-95 transition-all relative cursor-pointer"
             aria-label="Download / Install Mobile App"
             title="Get Mobile App (iOS & Android)"
           >
@@ -673,8 +766,9 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
             }}
             type="button"
             style={{ minBlockSize: 0 }}
-            className="touch-manipulation p-1.5 sm:p-2 w-9 h-9 sm:w-[40px] sm:h-[40px] rounded-full bg-white/[0.03] border border-white/10 text-zinc-300 hover:text-white flex items-center justify-center active:scale-95 transition-all cursor-pointer"
+            className="touch-manipulation w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/[0.04] border border-white/12 text-zinc-200 hover:text-white flex items-center justify-center active:scale-95 transition-all cursor-pointer"
             aria-label="Open Command Search (⌘K)"
+            title="Quick Search (⌘K)"
           >
             <Search className="w-4 h-4" />
           </button>
@@ -683,43 +777,64 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
             onClick={() => {
               sound.playPluck(mobileMenuOpen ? 120 : 170);
               haptics.medium();
-              setMobileMenuOpen(!mobileMenuOpen);
+              setMobileMenuOpen((prev) => !prev);
             }}
+            type="button"
             style={{ minBlockSize: 0 }}
-            className="touch-manipulation p-1.5 sm:p-2 w-9 h-9 sm:w-[40px] sm:h-[40px] flex items-center justify-center rounded-full bg-white/[0.03] border border-white/10 text-white active:scale-95 transition-all cursor-pointer"
+            className="touch-manipulation w-10 h-9 sm:w-11 sm:h-10 flex items-center justify-center rounded-full bg-white/[0.09] border border-white/25 text-white active:scale-95 transition-all cursor-pointer"
             aria-label={mobileMenuOpen ? "Close Menu" : "Open Menu"}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="dm-mobile-nav-drawer"
           >
             {mobileMenuOpen ? <X className="w-5 h-5 text-white" /> : <Menu className="w-5 h-5 text-white" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer Backdrop */}
-      {mobileMenuOpen && (
-        <div
-          onClick={() => {
-            sound.playPluck(120);
-            setMobileMenuOpen(false);
-          }}
-          style={{ top: `${headerHeight}px` }}
-          className="fixed inset-0 bg-black/80 backdrop-blur-md z-40 lg:hidden"
-          aria-hidden="true"
-        />
-      )}
+      {/* Top Scroll-Linked Reading Progress Bar (copied from segmentsix.de) */}
+      <ReadingProgressBar />
+    </header>
 
-      {/* Mobile Structured Drawer (Breydaqs Architectural Styling & 100% English) */}
-      {mobileMenuOpen && (
-        <div
-          style={{
-            top: `${headerHeight}px`,
-            maxHeight: `calc(100dvh - ${headerHeight}px)`,
-          }}
-          className="fixed inset-x-0 bottom-0 z-50 lg:hidden bg-[#0a0a09] border-t border-[rgba(232,232,227,0.15)] flex flex-col overflow-y-auto overscroll-contain animate-in slide-in-from-top-2 duration-200"
-        >
-          <div className="p-4 sm:p-5 space-y-4 max-w-xl mx-auto w-full flex-1 flex flex-col justify-between pb-[calc(2.5rem+env(safe-area-inset-bottom,0px))]">
-            <div className="space-y-3">
-              {/* Quick Navigation Deck */}
-              <div className="grid grid-cols-3 gap-2 font-mono text-xs">
+      {/* Mobile Drawer Backdrop + Animated Interactive Drawer */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            key="dm-mobile-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => {
+              sound.playPluck(120);
+              setMobileMenuOpen(false);
+            }}
+            style={{ top: `${headerHeight}px` }}
+            className="fixed inset-x-0 bottom-0 bg-black/80 backdrop-blur-md z-[90] lg:hidden"
+            aria-hidden="true"
+          />
+        )}
+
+        {mobileMenuOpen && (
+          <motion.div
+            key="dm-mobile-drawer"
+            id="dm-mobile-nav-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile Navigation Menu"
+            initial={{ opacity: 0, y: -16, clipPath: "inset(0% 0% 100% 0%)" }}
+            animate={{ opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0%)" }}
+            exit={{ opacity: 0, y: -12, clipPath: "inset(0% 0% 100% 0%)" }}
+            transition={{ type: "spring", stiffness: 340, damping: 32 }}
+            style={{
+              top: `${headerHeight}px`,
+              height: `calc(100dvh - ${headerHeight}px)`,
+            }}
+            className="fixed inset-x-0 bottom-0 z-[95] lg:hidden bg-[#0a0a09]/98 backdrop-blur-xl border-t border-[rgba(232,232,227,0.15)] flex flex-col overflow-y-auto overscroll-contain"
+          >
+          <div className="p-4 sm:p-5 space-y-4 max-w-xl mx-auto w-full flex-1 flex flex-col justify-between pb-[calc(2rem+env(safe-area-inset-bottom,0px))]">
+            <div className="space-y-3.5">
+              {/* Quick Studio Deck (4-column thumb grid for iOS/Android) */}
+              <div className="grid grid-cols-2 xs:grid-cols-4 gap-2 font-mono text-xs">
                 <Link
                   href="/contact#session"
                   onClick={() => {
@@ -727,10 +842,10 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
                     haptics.selection();
                     setMobileMenuOpen(false);
                   }}
-                  className="p-3 min-h-[60px] rounded-[0.2rem] bg-[#121211] hover:bg-white/10 active:scale-[0.98] border border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all touch-manipulation"
+                  className="p-2.5 min-h-[60px] rounded-xl bg-[#121211] hover:bg-white/10 active:scale-[0.98] border border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all touch-manipulation"
                 >
                   <Calendar className="w-4 h-4 text-[#F3E5AB]" />
-                  <span className="text-[10px] uppercase font-bold text-white">Book Call</span>
+                  <span className="text-[10px] uppercase font-bold text-white leading-none">Book Call</span>
                 </Link>
 
                 <button
@@ -741,10 +856,10 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
                     setMobileMenuOpen(false);
                     onOpenKundli();
                   }}
-                  className="p-3 min-h-[60px] rounded-[0.2rem] bg-[#121211] hover:bg-white/10 active:scale-[0.98] border border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer touch-manipulation"
+                  className="p-2.5 min-h-[60px] rounded-xl bg-[#121211] hover:bg-white/10 active:scale-[0.98] border border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer touch-manipulation"
                 >
                   <ShieldCheck className="w-4 h-4 text-[#F3E5AB]" />
-                  <span className="text-[10px] uppercase font-bold text-white">Growth Audit</span>
+                  <span className="text-[10px] uppercase font-bold text-white leading-none">Audit</span>
                 </button>
 
                 <Link
@@ -754,15 +869,31 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
                     haptics.selection();
                     setMobileMenuOpen(false);
                   }}
-                  className="p-3 min-h-[60px] rounded-[0.2rem] bg-[#121211] hover:bg-white/10 active:scale-[0.98] border border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all touch-manipulation"
+                  className="p-2.5 min-h-[60px] rounded-xl bg-[#121211] hover:bg-white/10 active:scale-[0.98] border border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all touch-manipulation"
                 >
                   <Users className="w-4 h-4 text-[#F3E5AB]" />
-                  <span className="text-[10px] uppercase font-bold text-white">Our Team</span>
+                  <span className="text-[10px] uppercase font-bold text-white leading-none">Team</span>
                 </Link>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playPluck(175);
+                    haptics.selection();
+                    setMobileMenuOpen(false);
+                    if (typeof window !== "undefined") {
+                      window.dispatchEvent(new CustomEvent("dm_open_app_installer"));
+                    }
+                  }}
+                  className="p-2.5 min-h-[60px] rounded-xl bg-[#121211] hover:bg-white/10 active:scale-[0.98] border border-[#D4AF37]/30 flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer touch-manipulation"
+                >
+                  <Download className="w-4 h-4 text-[#D4AF37]" />
+                  <span className="text-[10px] uppercase font-bold text-[#F3E5AB] leading-none">Get App</span>
+                </button>
               </div>
 
-              {/* Dedicated Links */}
-              <div className="space-y-1.5 font-mono text-xs pt-2">
+              {/* Dedicated Links with Active Route Indicator */}
+              <div className="space-y-1.5 font-mono text-xs pt-1">
                 <Link
                   href="/"
                   onClick={() => {
@@ -770,9 +901,15 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
                     haptics.selection();
                     setMobileMenuOpen(false);
                   }}
-                  className="flex items-center justify-between px-3.5 py-3 min-h-[44px] rounded-[0.2rem] bg-[#121211] hover:bg-white/10 active:scale-[0.99] border border-white/10 text-white uppercase transition-all touch-manipulation"
+                  className={`flex items-center justify-between px-4 py-3 min-h-[46px] rounded-xl border uppercase transition-all touch-manipulation ${pathname === "/"
+                    ? "bg-white/[0.08] border-[#D4AF37]/50 text-white font-bold"
+                    : "bg-[#121211] hover:bg-white/10 border-white/10 text-zinc-200"
+                    }`}
                 >
-                  <span>Home</span>
+                  <span className="flex items-center gap-2">
+                    {pathname === "/" && <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]" />}
+                    <span>Home</span>
+                  </span>
                 </Link>
 
                 <Link
@@ -782,63 +919,140 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
                     haptics.selection();
                     setMobileMenuOpen(false);
                   }}
-                  className="flex items-center justify-between px-3.5 py-3 min-h-[44px] rounded-[0.2rem] bg-[#121211] hover:bg-white/10 active:scale-[0.99] border border-white/10 text-white uppercase transition-all touch-manipulation"
+                  className={`flex items-center justify-between px-4 py-3 min-h-[46px] rounded-xl border uppercase transition-all touch-manipulation ${activeRouteKey === "about"
+                    ? "bg-white/[0.08] border-[#D4AF37]/50 text-white font-bold"
+                    : "bg-[#121211] hover:bg-white/10 border-white/10 text-zinc-200"
+                    }`}
                 >
-                  <span>About &amp; Principles</span>
-                </Link>
-
-                <Link
-                  href="/services"
-                  onClick={() => {
-                    sound.playPluck(150);
-                    haptics.selection();
-                    setMobileMenuOpen(false);
-                  }}
-                  className="flex items-center justify-between px-3.5 py-3 min-h-[44px] rounded-[0.2rem] bg-[#121211] hover:bg-white/10 active:scale-[0.99] border border-white/10 text-white uppercase transition-all touch-manipulation"
-                >
-                  <span>Services</span>
-                </Link>
-
-                <Link
-                  href="/work"
-                  onClick={() => {
-                    sound.playPluck(155);
-                    haptics.selection();
-                    setMobileMenuOpen(false);
-                  }}
-                  className="flex items-center justify-between px-3.5 py-3 min-h-[44px] rounded-[0.2rem] bg-[#121211] hover:bg-white/10 active:scale-[0.99] border border-white/10 text-white uppercase transition-all touch-manipulation"
-                >
-                  <span>Work (All 50+ Case Studies)</span>
-                  <span className="text-[10px] font-mono text-zinc-400 shrink-0 ml-2">Archive ↗</span>
-                </Link>
-
-                <Link
-                  href="/#work"
-                  onClick={() => {
-                    sound.playPluck(165);
-                    haptics.selection();
-                    setMobileMenuOpen(false);
-                  }}
-                  className="flex items-center justify-between px-3.5 py-3 min-h-[44px] rounded-[0.2rem] bg-[#161614] hover:bg-white/10 active:scale-[0.99] border border-white/20 text-white uppercase transition-all touch-manipulation"
-                >
-                  <span className="flex items-center gap-2 min-w-0">
-                    <Sparkles className="w-3.5 h-3.5 text-white shrink-0" />
-                    <span className="truncate">Featured Work (Homepage)</span>
+                  <span className="flex items-center gap-2">
+                    {activeRouteKey === "about" && <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]" />}
+                    <span>About &amp; Principles</span>
                   </span>
-                  <span className="text-[10px] font-mono text-white font-bold shrink-0 ml-2">Explore →</span>
                 </Link>
 
-                <Link
-                  href="/#request-quote"
-                  onClick={() => {
-                    sound.playPluck(170);
-                    haptics.selection();
-                    setMobileMenuOpen(false);
-                  }}
-                  className="flex items-center justify-between px-3.5 py-3 min-h-[44px] rounded-[0.2rem] bg-[#121211] hover:bg-white/10 active:scale-[0.99] border border-white/10 text-white uppercase transition-all touch-manipulation"
-                >
-                  <span>Request Quote</span>
-                </Link>
+                {/* Expandable Services Accordion */}
+                <div className={`rounded-xl border transition-colors ${activeRouteKey === "services" ? "bg-white/[0.05] border-[#D4AF37]/45" : "bg-[#121211] border-white/10"}`}>
+                  <div className="flex items-center justify-between px-4 min-h-[46px]">
+                    <Link
+                      href="/services"
+                      onClick={() => {
+                        sound.playPluck(150);
+                        haptics.selection();
+                        setMobileMenuOpen(false);
+                      }}
+                      className="flex-1 py-3 text-white uppercase font-semibold flex items-center gap-2"
+                    >
+                      {activeRouteKey === "services" && <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]" />}
+                      <span>Services ({AGENCY_SERVICES.length})</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playTick();
+                        setExpandedMobileGroup((g) => (g === "services" ? null : "services"));
+                      }}
+                      aria-label="Toggle services quick list"
+                      aria-expanded={expandedMobileGroup === "services"}
+                      className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-zinc-400 hover:text-white cursor-pointer touch-manipulation"
+                    >
+                      <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${expandedMobileGroup === "services" ? "rotate-180 text-[#F3E5AB]" : ""}`} />
+                    </button>
+                  </div>
+
+                  {expandedMobileGroup === "services" && (
+                    <div className="px-3 pb-3 grid grid-cols-1 xs:grid-cols-2 gap-1.5 border-t border-white/10 pt-2.5">
+                      {AGENCY_SERVICES.map((srv) => (
+                        <Link
+                          key={srv.id}
+                          href={`/services/${srv.slug}`}
+                          onClick={() => {
+                            sound.playPluck(155);
+                            setMobileMenuOpen(false);
+                          }}
+                          className="flex items-center gap-2 p-2.5 min-h-[42px] rounded-lg bg-black/45 hover:bg-white/10 border border-white/10 text-[11px] text-zinc-200 touch-manipulation"
+                        >
+                          <span className="shrink-0">{getServiceLucideIcon(srv.iconName)}</span>
+                          <span className="truncate font-sans font-medium">{srv.title}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Expandable Selected Work & Live Demos Accordion */}
+                <div className={`rounded-xl border transition-colors ${activeRouteKey === "work" ? "bg-white/[0.05] border-[#D4AF37]/45" : "bg-[#121211] border-white/10"}`}>
+                  <div className="flex items-center justify-between px-4 min-h-[46px]">
+                    <Link
+                      href="/work"
+                      onClick={() => {
+                        sound.playPluck(155);
+                        haptics.selection();
+                        setMobileMenuOpen(false);
+                      }}
+                      className="flex-1 py-3 text-white uppercase font-semibold flex items-center gap-2"
+                    >
+                      {activeRouteKey === "work" && <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]" />}
+                      <span>Work &amp; Live Demos ({AGENCY_PROJECTS.length})</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playTick();
+                        setExpandedMobileGroup((g) => (g === "demos" ? null : "demos"));
+                      }}
+                      aria-label="Toggle featured work quick list"
+                      aria-expanded={expandedMobileGroup === "demos"}
+                      className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-zinc-400 hover:text-white cursor-pointer touch-manipulation"
+                    >
+                      <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${expandedMobileGroup === "demos" ? "rotate-180 text-[#F3E5AB]" : ""}`} />
+                    </button>
+                  </div>
+
+                  {expandedMobileGroup === "demos" && (
+                    <div className="px-3 pb-3 space-y-2 border-t border-white/10 pt-2.5">
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <Link
+                          href="/work"
+                          onClick={() => {
+                            sound.playPluck(155);
+                            setMobileMenuOpen(false);
+                          }}
+                          className="p-2.5 min-h-[40px] rounded-lg bg-white/10 hover:bg-white/15 border border-white/20 flex items-center justify-between text-[10.5px] font-mono text-white font-bold touch-manipulation"
+                        >
+                          <span>All {AGENCY_PROJECTS.length} Works</span>
+                          <span>↗</span>
+                        </Link>
+                        <Link
+                          href="/#work"
+                          onClick={() => {
+                            sound.playPluck(165);
+                            setMobileMenuOpen(false);
+                          }}
+                          className="p-2.5 min-h-[40px] rounded-lg bg-white/5 hover:bg-white/15 border border-white/15 flex items-center justify-between text-[10.5px] font-mono text-[#F3E5AB] font-bold touch-manipulation"
+                        >
+                          <span>Home Slider</span>
+                          <span>→</span>
+                        </Link>
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {featuredHomepageWorks.slice(0, 6).map((proj) => (
+                          <Link
+                            key={proj.id}
+                            href={`/work/${proj.slug}`}
+                            onClick={() => {
+                              sound.playPluck(160);
+                              setMobileMenuOpen(false);
+                            }}
+                            className="p-2.5 min-h-[42px] rounded-lg bg-black/45 hover:bg-white/10 border border-white/10 flex items-center gap-2 text-[11px] text-zinc-200 touch-manipulation"
+                          >
+                            <Sparkles className="w-3 h-3 text-[#D4AF37] shrink-0" />
+                            <span className="truncate font-sans font-medium">{proj.client}</span>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
 
                 <Link
                   href="/contact"
@@ -847,31 +1061,21 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
                     haptics.selection();
                     setMobileMenuOpen(false);
                   }}
-                  className="flex items-center justify-between px-3.5 py-3 min-h-[44px] rounded-[0.2rem] bg-[#121211] hover:bg-white/10 active:scale-[0.99] border border-white/20 text-white uppercase font-bold transition-all touch-manipulation"
+                  className={`flex items-center justify-between px-4 py-3 min-h-[46px] rounded-xl border uppercase font-bold transition-all touch-manipulation ${activeRouteKey === "contact"
+                    ? "bg-white/[0.08] border-[#D4AF37]/50 text-white"
+                    : "bg-[#121211] hover:bg-white/10 border-white/20 text-white"
+                    }`}
                 >
-                  <span>Contact</span>
+                  <span className="flex items-center gap-2">
+                    {activeRouteKey === "contact" && <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]" />}
+                    <span>Contact Studio</span>
+                  </span>
                 </Link>
               </div>
             </div>
 
             {/* Bottom Actions */}
-            <div className="pt-4 space-y-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playPluck(160);
-                  haptics.selection();
-                  setMobileMenuOpen(false);
-                  if (typeof window !== "undefined") {
-                    window.dispatchEvent(new CustomEvent("dm_open_app_installer"));
-                  }
-                }}
-                className="w-full py-2.5 px-3 rounded-[0.2rem] bg-white/5 hover:bg-white/10 border border-white/15 text-white text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer min-h-[44px] touch-manipulation"
-              >
-                <Download className="w-3.5 h-3.5 text-[#D4AF37]" />
-                <span>Get Mobile App (iOS &amp; Android)</span>
-              </button>
-
+            <div className="pt-4 space-y-3">
               <BreydaqsButton
                 onClick={() => {
                   sound.playChime();
@@ -886,12 +1090,13 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
 
               <div className="flex items-center justify-between px-1 text-[10px] font-mono text-zinc-500">
                 <span>© 2026 DESI MUCHADS</span>
-                <span>BENGALURU (HQ) · NEW DELHI · MUMBAI</span>
+                <span>BENGALURU · DELHI · MUMBAI</span>
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* Command Search (⌘K) Modal */}
       <CommandMenu
@@ -902,9 +1107,6 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
           onOpenKundli();
         }}
       />
-
-      {/* Top Scroll-Linked Reading Progress Bar (copied from segmentsix.de) */}
-      <ReadingProgressBar />
-    </header>
+    </>
   );
 }

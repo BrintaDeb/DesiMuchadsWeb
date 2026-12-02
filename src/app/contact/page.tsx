@@ -372,7 +372,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen bg-transparent text-white selection:bg-white selection:text-black relative overflow-x-hidden">
+    <div className="min-h-[100dvh] bg-transparent text-white selection:bg-white selection:text-black relative overflow-x-clip">
       <Navbar onOpenKundli={() => setIsKundliOpen(true)} />
 
       <main className="min-h-screen bg-transparent text-white pt-28 sm:pt-32 pb-20 font-display relative overflow-hidden">
@@ -826,7 +826,7 @@ export default function ContactPage() {
         </div>
       </main>
 
-      <Footer onOpenKundli={() => setIsKundliOpen(true)} />
+      <Footer onOpenKundli={() => setIsKundliOpen(true)} showStudioMap={false} />
 
       <BrandKundliModal isOpen={isKundliOpen} onClose={() => setIsKundliOpen(false)} />
 

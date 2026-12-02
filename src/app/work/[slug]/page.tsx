@@ -12,9 +12,10 @@ import {
 } from "lucide-react";
 import { AGENCY_PROJECTS } from "@/data/projectsData";
 import { AGENCY_SERVICES } from "@/data/servicesData";
-import { MoustacheSVG, FiligreeCorner } from "@/components/common/Icons";
+import { FiligreeCorner } from "@/components/common/Icons";
 import { ProjectPreviewShowcase } from "@/components/casestudies/ProjectPreviewShowcase";
 import { DetailHeaderStrategyCta } from "@/components/cta/DetailPageAuditActions";
+import { Footer } from "@/components/footer/Footer";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -208,8 +209,12 @@ async function ProjectDetailContent({ params }: PageProps) {
             href="/"
             className="group flex items-center gap-3 px-3 py-1.5 rounded-full hover:bg-white/10 transition-colors"
           >
-            <div className="w-7 h-5 flex items-center justify-center text-white group-hover:scale-110 transition-transform">
-              <MoustacheSVG className="w-full h-full fill-current" />
+            <div className="w-9 h-5 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <img
+                src="/desi-muchads-cropped-logo.png"
+                alt="Desi Muchads"
+                className="w-full h-full object-contain"
+              />
             </div>
             <div className="flex flex-col text-left">
               <span className="font-royal text-sm font-bold tracking-widest text-white uppercase">
@@ -481,11 +486,7 @@ async function ProjectDetailContent({ params }: PageProps) {
         </div>
       </main>
 
-      {/* Footer Credentials */}
-      <footer className="mt-20 border-t border-white/10 py-10 px-4 text-center text-xs font-mono text-zinc-500">
-        <p>UNIT OF DESI MUCHADS DIGITAL LLP</p>
-        <p className="mt-2">© 2025 DESI MUCHADS. ALL RIGHTS RESERVED.</p>
-      </footer>
+      <Footer />
     </div>
   );
 }

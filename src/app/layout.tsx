@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Cinzel, Space_Grotesk, Syne, Instrument_Serif } from "next/font/google";
+import { Plus_Jakarta_Sans, Cinzel, Space_Grotesk, Syne, Instrument_Serif, Fraunces } from "next/font/google";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { AgencyProposalProvider } from "@/context/AgencyProposalContext";
 import { IndianArtBackgroundOverlay } from "@/components/common/IndianArtBackgroundOverlay";
@@ -43,6 +43,14 @@ const instrumentSerif = Instrument_Serif({
   display: "swap",
 });
 
+const fraunces = Fraunces({
+  variable: "--font-expressive",
+  subsets: ["latin"],
+  weight: ["700", "900"],
+  style: ["normal"],
+  display: "swap",
+});
+
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -54,18 +62,22 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://desimuchads.in"),
   title: {
-    default: "Desi Muchads | Performance Marketing & Web Agency India",
-    template: "%s | DESI MUCHADS",
+    default: "Desi Muchads — Where Tech Meets Creativity | Growth & Web Agency",
+    template: "%s | Desi Muchads",
   },
   description:
-    "Desi Muchads (desimuchads.in) is India's high-ROAS performance marketing, Quick Commerce & Next.js web agency for D2C brands.",
+    "Where tech meets creativity. Desi Muchads (Bengaluru, KA) engineers high-ROAS Meta & Google Ads, branding, viral reels & sub-second Next.js websites for D2C brands.",
   keywords: [
     "Desi Muchads",
     "Desi Muchads Agency",
     "Much Ads",
     "Desi Muchhad",
+    "desimuchads.in",
+    "Where Tech Meets Creativity Agency",
+    "Desi Muchads Bengaluru",
     "Desi Muchads Performance Marketing",
     "Performance Marketing Agency India",
+    "Digital Marketing Agency Bengaluru",
     "Best Performance Marketing Agency Delhi NCR",
     "High ROAS Marketing Agency Mumbai",
     "D2C Growth Agency Bangalore",
@@ -94,17 +106,17 @@ export const metadata: Metadata = {
     canonical: "https://desimuchads.in",
   },
   openGraph: {
-    title: "Desi Muchads | Performance Marketing & Web Agency India",
+    title: "Desi Muchads — Where Tech Meets Creativity | Growth & Web Agency",
     description:
-      "Unapologetic Desi Roots. Ruthless Global ROI. High-converting performance marketing, viral reels, sub-second Next.js platforms, and D2C / Quick Commerce scaling.",
+      "Where tech meets creativity. High-converting Meta & Google Ads, brand identity, viral reels, and sub-second Next.js storefronts engineered in Bengaluru, KA.",
     url: "https://desimuchads.in",
-    siteName: "DESI MUCHADS",
+    siteName: "Desi Muchads",
     images: [
       {
         url: "https://desimuchads.in/og-banner.png",
         width: 1200,
         height: 630,
-        alt: "DESI MUCHADS — Performance Marketing & Web Engineering Agency",
+        alt: "Desi Muchads — Where Tech Meets Creativity | Bengaluru, KA",
       },
     ],
     locale: "en_IN",
@@ -112,9 +124,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Desi Muchads | Performance Marketing & Web Agency India",
+    title: "Desi Muchads — Where Tech Meets Creativity | Growth & Web Agency",
     description:
-      "High-ROAS performance marketing, viral reels, sub-second Next.js web platforms, and Quick Commerce growth engineering.",
+      "Where tech meets creativity. High-ROAS performance marketing, viral reels, branding & sub-second Next.js websites engineered in Bengaluru.",
     images: ["https://desimuchads.in/og-banner.png"],
     creator: "@desimuchads",
     site: "@desimuchads",
@@ -170,13 +182,14 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // Comprehensive Google Knowledge Graph & Local Business Schema
+  // Comprehensive Google Knowledge Graph, Logo & Local Business Schema
   const organizationJsonLd = {
     "@context": "https://schema.org",
-    "@type": ["MarketingAgency", "ProfessionalService", "LocalBusiness"],
+    "@type": ["Organization", "MarketingAgency", "ProfessionalService", "LocalBusiness"],
     "@id": "https://desimuchads.in/#organization",
-    name: "DESI MUCHADS",
+    name: "Desi Muchads",
     alternateName: [
+      "DESI MUCHADS",
       "Desi Muchads Agency",
       "Much Ads",
       "DesiMuchads",
@@ -192,7 +205,7 @@ export default function RootLayout({
       contentUrl: "https://desimuchads.in/desi-muchads-square-logo.png",
       width: 512,
       height: 512,
-      caption: "DESI MUCHADS Official Logo",
+      caption: "Desi Muchads Official Handlebar Moustache Logo",
     },
     image: "https://desimuchads.in/og-banner.png",
     description:
@@ -270,6 +283,7 @@ export default function RootLayout({
     sameAs: [
       "https://www.instagram.com/the_desi_muchads/",
       "https://linkedin.com/company/desi-muchads",
+      "https://www.facebook.com/profile.php?id=61596454145422",
       "https://twitter.com/desimuchads",
       "https://github.com/BrintaDeb/DesiMuchadsWeb",
     ],
@@ -352,18 +366,32 @@ export default function RootLayout({
     },
   };
 
-  // Google WebSite Knowledge Graph Schema
+  // Google WebSite Knowledge Graph Schema (controls Google Site Name in SERPs)
   const websiteJsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": "https://desimuchads.in/#website",
     url: "https://desimuchads.in",
-    name: "DESI MUCHADS",
-    alternateName: ["Desi Muchads Agency", "desimuchads.in", "Much Ads"],
+    name: "Desi Muchads",
+    alternateName: ["DESI MUCHADS", "Desi Muchads Agency", "desimuchads.in", "Much Ads"],
     inLanguage: "en-IN",
     publisher: {
       "@id": "https://desimuchads.in/#organization",
     },
+  };
+
+  // Primary WebPage Graph linking SERP headline, thumbnail & brand logo
+  const webPageJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://desimuchads.in/#webpage",
+    url: "https://desimuchads.in",
+    name: "Desi Muchads — Where Tech Meets Creativity | Growth & Web Agency",
+    isPartOf: { "@id": "https://desimuchads.in/#website" },
+    about: { "@id": "https://desimuchads.in/#organization" },
+    primaryImageOfPage: { "@id": "https://desimuchads.in/#logo" },
+    thumbnailUrl: "https://desimuchads.in/og-banner.png",
+    inLanguage: "en-IN",
   };
 
   // Google SERP Primary Navigation Sitelinks Schema
@@ -375,7 +403,7 @@ export default function RootLayout({
       {
         "@type": "SiteNavigationElement",
         position: 1,
-        name: "Verified Client Work (50+ Case Studies)",
+        name: "Verified Client Work (30+ Case Studies)",
         description: "Live production platforms, e-commerce storefronts, and verified ROAS case studies.",
         url: "https://desimuchads.in/work",
       },
@@ -406,7 +434,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} ${cinzel.variable} ${syne.variable} ${spaceGrotesk.variable} ${instrumentSerif.variable} dark antialiased scroll-smooth`}
+      data-scroll-behavior="smooth"
+      className={`${plusJakarta.variable} ${cinzel.variable} ${syne.variable} ${spaceGrotesk.variable} ${instrumentSerif.variable} ${fraunces.variable} dark antialiased scroll-smooth`}
     >
       <head>
         <meta name="color-scheme" content="dark light" />
@@ -449,10 +478,14 @@ export default function RootLayout({
         />
         <script
           type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteNavigationJsonLd) }}
         />
       </head>
-      <body className="bg-[#080807] text-white selection:bg-white selection:text-black min-h-screen overflow-x-hidden font-sans">
+      <body className="bg-[#080807] text-white selection:bg-white selection:text-black min-h-[100dvh] overflow-x-clip font-sans">
         <ThemeProvider>
           <AgencyProposalProvider>
             {/* Automatic PWA Service Worker Registration & Push Controller */}
@@ -461,7 +494,7 @@ export default function RootLayout({
             <ApkInstallPopup />
             {/* Authentic Cultural Indian Art Background across ALL pages & sections */}
             <IndianArtBackgroundOverlay />
-            <div className="relative z-10 w-full min-h-screen">
+            <div className="relative z-10 w-full min-h-[100dvh]">
               {children}
             </div>
           </AgencyProposalProvider>

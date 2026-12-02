@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     description:
       "Reserve real-time appointment slots with Rahul Datta (CEO), Brinta Deb (CTO), and Omkar Dutta (CFO). Direct WhatsApp dispatch to +91 9180252831.",
     url: "https://desimuchads.in/contact",
-    siteName: "Desi Muchads Performance Marketing Agency",
+    siteName: "Desi Muchads",
     images: [
       {
         url: "https://desimuchads.in/og-banner.png",

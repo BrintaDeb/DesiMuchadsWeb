@@ -17,8 +17,9 @@ import {
   Wrench,
 } from "lucide-react";
 import { AGENCY_SERVICES, ServiceItem } from "@/data/servicesData";
-import { MoustacheSVG, FiligreeCorner } from "@/components/common/Icons";
+import { FiligreeCorner } from "@/components/common/Icons";
 import { ReadingProgressBar } from "@/components/common/ReadingProgressBar";
+import { Footer } from "@/components/footer/Footer";
 import {
   DetailHeaderStrategyCta,
   ServiceHeroAuditActions,
@@ -200,8 +201,12 @@ async function ServiceDetailContent({ params }: PageProps) {
             href="/"
             className="group flex items-center gap-3 px-3 py-1.5 rounded-full hover:bg-white/10 transition-colors"
           >
-            <div className="w-7 h-5 flex items-center justify-center text-white group-hover:scale-110 transition-transform">
-              <MoustacheSVG className="w-full h-full fill-current" />
+            <div className="w-9 h-5 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <img
+                src="/desi-muchads-cropped-logo.png"
+                alt="Desi Muchads"
+                className="w-full h-full object-contain"
+              />
             </div>
             <div className="flex flex-col text-left">
               <span className="font-royal text-sm font-bold tracking-widest text-white uppercase">
@@ -213,19 +218,13 @@ async function ServiceDetailContent({ params }: PageProps) {
             </div>
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <Link
               href="/#services"
               className="text-xs font-mono font-medium text-zinc-300 hover:text-white transition-colors hidden sm:inline-flex items-center gap-1"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>All Services</span>
-            </Link>
-            <Link
-              href="/#request-quote"
-              className="text-xs font-mono font-medium text-zinc-300 hover:text-white transition-colors hidden sm:inline"
-            >
-              Request Quote
             </Link>
             <DetailHeaderStrategyCta label="Free Audit" defaultService={service.title} />
           </div>
@@ -322,16 +321,16 @@ async function ServiceDetailContent({ params }: PageProps) {
             Launch {service.title}
           </h2>
           <ServiceBottomAuditActions serviceTitle={service.title} />
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3 pt-1">
             <Link
-              href="/#request-quote"
-              className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-black hover:bg-zinc-800 text-white font-mono text-xs font-bold uppercase tracking-wider transition-all"
+              href="/contact"
+              className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center px-6 py-3.5 rounded-xl bg-black hover:bg-zinc-800 text-white font-mono text-xs font-bold uppercase tracking-wider transition-all touch-manipulation"
             >
-              Request Custom Quote
+              Book Strategy Session
             </Link>
             <Link
               href="/services"
-              className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-black font-mono text-xs font-bold uppercase tracking-wider transition-all"
+              className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center px-6 py-3.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-black font-mono text-xs font-bold uppercase tracking-wider transition-all touch-manipulation"
             >
               All Services
             </Link>
@@ -339,16 +338,7 @@ async function ServiceDetailContent({ params }: PageProps) {
         </div>
       </main>
 
-      <FooterMinimalBar />
+      <Footer />
     </div>
-  );
-}
-
-function FooterMinimalBar() {
-  return (
-    <footer className="mt-16 border-t border-white/10 py-10 px-4 text-center text-xs font-mono text-zinc-300">
-      <p>UNIT OF DESI MUCHADS DIGITAL LLP</p>
-      <p className="mt-2">© 2026 DESI MUCHADS. ALL RIGHTS RESERVED.</p>
-    </footer>
   );
 }

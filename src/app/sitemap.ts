@@ -4,18 +4,18 @@ import { AGENCY_PROJECTS } from "@/data/projectsData";
 import { DEMO_PROJECTS_DATABASE } from "@/data/demoProductsData";
 
 const SERVICE_HERO_IMAGES: Record<string, string> = {
-  "meta-google-ads": "/projects/snacknation-hero.jpg",
-  "social-media": "/projects/streetthreads-handloom-hero.jpg",
-  "web-development": "/projects/you-and-me-hero.webp",
-  branding: "/projects/saffron-sage-hero.webp",
-  "ecommerce-services": "/projects/urbandrift-ev-hero.jpg",
-  "quick-commerce": "/projects/chaichaska-tea-hero.jpg",
-  "packaging-label": "/projects/currycraft-hero.png",
+  "meta-google-ads": "/services/meta-google-ads.jpg",
+  "social-media": "/services/social-media.jpg",
+  "web-development": "/services/web-development.jpg",
+  branding: "/services/branding.jpg",
+  "ecommerce-services": "/services/ecommerce-services.jpg",
+  "quick-commerce": "/services/quick-commerce.jpg",
+  "packaging-label": "/services/packaging-label.jpg",
 };
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://desimuchads.in";
-  const lastModified = "2026-11-27T20:10:00.000Z";
+  const lastModified = "2026-12-02T00:00:00.000Z";
 
   const toAbsolute = (path: string) =>
     path.startsWith("http") ? path : `${baseUrl}${path}`;

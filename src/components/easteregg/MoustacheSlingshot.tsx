@@ -587,7 +587,7 @@ export function MoustacheSlingshot({ onOpenKundli }: MoustacheSlingshotProps) {
       // Safe visual targets across any page hosting the Footer
       const targets = Array.from(
         document.querySelectorAll<HTMLElement>(
-          "#services h2, #services .breydaqs-hover-item, #work h2, #clients h2, #clients .animate-marquee > div, #request-quote h2, main h1, main h2, footer h2"
+          "#services h2, #services .breydaqs-hover-item, #work h2, #clients h2, #clients .animate-marquee > div, main h1, main h2, footer h2"
         )
       ).filter((el) => !el.closest("header, .dm-ss-section"));
 

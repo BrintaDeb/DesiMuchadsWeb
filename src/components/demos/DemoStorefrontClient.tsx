@@ -570,7 +570,7 @@ export function DemoStorefrontClient({ config }: DemoStorefrontClientProps) {
 
   return (
     <div
-      className={`min-h-screen font-sans ${vs.pageBg} selection:bg-white selection:text-black relative overflow-x-hidden`}
+      className={`min-h-[100dvh] font-sans ${vs.pageBg} selection:bg-white selection:text-black relative overflow-x-clip`}
     >
       {/* Top Bar removed so brand storefront owns 100% of first viewport cleanly */}
 
@@ -787,9 +787,9 @@ export function DemoStorefrontClient({ config }: DemoStorefrontClientProps) {
 
         {/* BRAND STOREFRONT HEADER */}
         <header
-          className={`px-4 sm:px-8 py-3.5 border-b ${vs.border} backdrop-blur-xl ${vs.headerBg} sticky top-0 z-40`}
+          className={`px-3.5 sm:px-8 py-3 sm:py-3.5 border-b ${vs.border} backdrop-blur-xl ${vs.headerBg} sticky top-0 z-40 pt-[max(0.75rem,env(safe-area-inset-top))]`}
         >
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-2.5 sm:gap-4">
             {/* Brand Wordmark & Geometric Mark */}
             <a href="#" className="flex items-center gap-3 min-w-0">
               <BrandEmblem
@@ -878,7 +878,7 @@ export function DemoStorefrontClient({ config }: DemoStorefrontClientProps) {
                   sound.playPluck(130);
                   setMobileSearchOpen((v) => !v);
                 }}
-                className={`md:hidden w-9 h-9 rounded-full ${vs.secondaryBtn} flex items-center justify-center touch-manipulation cursor-pointer`}
+                className={`md:hidden w-10 h-10 rounded-full ${vs.secondaryBtn} flex items-center justify-center touch-manipulation cursor-pointer`}
                 aria-label="Toggle search"
               >
                 <Search className="w-4 h-4" />
@@ -901,7 +901,7 @@ export function DemoStorefrontClient({ config }: DemoStorefrontClientProps) {
                   sound.playPluck(160);
                   setIsCartOpen(true);
                 }}
-                className={`relative px-3.5 py-2 rounded-full ${vs.primaryBtn} flex items-center gap-2 transition-colors cursor-pointer min-h-[38px] touch-manipulation`}
+                className={`relative px-3.5 py-2 rounded-full ${vs.primaryBtn} flex items-center gap-2 transition-colors cursor-pointer min-h-[40px] min-w-[42px] justify-center touch-manipulation`}
                 aria-label="Open Shopping Bag"
               >
                 <ShoppingBag className="w-3.5 h-3.5" />
@@ -3584,9 +3584,9 @@ export function DemoStorefrontClient({ config }: DemoStorefrontClientProps) {
 
       {/* 9. FLOATING TOAST NOTIFICATION */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 px-5 py-3 rounded-2xl bg-white text-black font-display font-bold text-xs uppercase tracking-wider shadow-2xl flex items-center gap-2.5 animate-slide-up border border-zinc-200">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-          <span>{toastMessage}</span>
+        <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] inset-x-4 sm:inset-x-auto sm:bottom-6 sm:right-6 z-50 px-5 py-3 rounded-2xl bg-white text-black font-display font-bold text-xs uppercase tracking-wider shadow-2xl flex items-center justify-center sm:justify-start gap-2.5 animate-slide-up border border-zinc-200">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          <span className="truncate">{toastMessage}</span>
         </div>
       )}
 
@@ -3600,11 +3600,11 @@ export function DemoStorefrontClient({ config }: DemoStorefrontClientProps) {
           onClick={() => setIsCartOpen(false)}
         >
           <div
-            className="w-full max-w-md bg-[#121215] border-l border-white/15 h-full flex flex-col p-6 shadow-2xl overflow-y-auto overscroll-contain"
+            className="w-full max-w-md bg-[#121215] border-l border-white/15 h-[100dvh] flex flex-col p-4 sm:p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-2xl overflow-y-auto overscroll-contain"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Drawer Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-4">
+            <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-4 pt-[env(safe-area-inset-top,0px)]">
               <div className="flex items-center gap-2">
                 <ShoppingBag className="w-5 h-5 text-white" />
                 <h3
@@ -3616,7 +3616,7 @@ export function DemoStorefrontClient({ config }: DemoStorefrontClientProps) {
               </div>
               <button
                 onClick={() => setIsCartOpen(false)}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white"
+                className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer touch-manipulation"
                 aria-label="Close Shopping Bag"
               >
                 <X className="w-4 h-4" />
@@ -3673,21 +3673,25 @@ export function DemoStorefrontClient({ config }: DemoStorefrontClientProps) {
                             {formatPrice(item.price)}
                           </div>
 
-                          <div className="flex items-center gap-2 mt-2">
+                          <div className="flex items-center gap-2.5 mt-2">
                             <button
+                              type="button"
                               onClick={() => handleUpdateQty(item.id, -1)}
-                              className="w-5 h-5 rounded bg-white/10 flex items-center justify-center text-white text-xs hover:bg-white/20"
+                              aria-label="Decrease quantity"
+                              className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-white text-xs hover:bg-white/20 cursor-pointer touch-manipulation"
                             >
-                              <Minus className="w-3 h-3" />
+                              <Minus className="w-3.5 h-3.5" />
                             </button>
                             <span className="font-mono text-xs font-bold text-white px-1">
                               {item.qty}
                             </span>
                             <button
+                              type="button"
                               onClick={() => handleUpdateQty(item.id, 1)}
-                              className="w-5 h-5 rounded bg-white/10 flex items-center justify-center text-white text-xs hover:bg-white/20"
+                              aria-label="Increase quantity"
+                              className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-white text-xs hover:bg-white/20 cursor-pointer touch-manipulation"
                             >
-                              <Plus className="w-3 h-3" />
+                              <Plus className="w-3.5 h-3.5" />
                             </button>
                           </div>
                         </div>

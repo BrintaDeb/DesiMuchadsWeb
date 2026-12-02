@@ -2,8 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Clock, MapPin, Download } from "lucide-react";
-import { SocialRedirectionDeck } from "@/components/common/SocialRedirectionDeck";
+import { MapPin, Download } from "lucide-react";
 import { BreydaqsButton } from "@/components/common/BreydaqsButton";
 import { MoustacheClock } from "@/components/common/MoustacheClock";
 import { MoustacheSlingshot } from "@/components/easteregg/MoustacheSlingshot";
@@ -11,9 +10,10 @@ import { BengaluruStudioMap } from "@/components/footer/BengaluruStudioMap";
 
 interface FooterProps {
   onOpenKundli?: () => void;
+  showStudioMap?: boolean;
 }
 
-export function Footer({ onOpenKundli }: FooterProps) {
+export function Footer({ onOpenKundli, showStudioMap = true }: FooterProps) {
   const [currentTime, setCurrentTime] = useState("");
 
   useEffect(() => {
@@ -89,12 +89,6 @@ export function Footer({ onOpenKundli }: FooterProps) {
               </div>
             </div>
 
-            {/* Live IST Timekeeper */}
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/10 bg-white/[0.02] text-[11px] font-mono text-zinc-400 tabular-nums">
-              <Clock className="w-3 h-3 text-[#D4AF37]" />
-              <span>IST // {currentTime || "06:05:00 PM"}</span>
-            </div>
-
             {/* Official Agency Socials */}
             <div className="flex items-center gap-2.5 pt-1">
               <a
@@ -121,6 +115,18 @@ export function Footer({ onOpenKundli }: FooterProps) {
                   <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.45a1.62 1.62 0 1 0 0 3.24 1.62 1.62 0 0 0 0-3.24Z" />
                 </svg>
               </a>
+              <a
+                href="https://www.facebook.com/profile.php?id=61596454145422"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 sm:w-9 sm:h-9 rounded-[0.2rem] bg-[#121211] hover:bg-white hover:text-black border border-white/10 flex items-center justify-center text-zinc-400 transition-all shadow-sm touch-manipulation"
+                title="Facebook (Desi Muchads)"
+                aria-label="Facebook (Desi Muchads)"
+              >
+                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                </svg>
+              </a>
             </div>
           </div>
 
@@ -143,11 +149,6 @@ export function Footer({ onOpenKundli }: FooterProps) {
               <li>
                 <Link href="/work" className="text-zinc-400 hover:text-white transition-colors block">
                   Work
-                </Link>
-              </li>
-              <li>
-                <Link href="/#request-quote" className="text-zinc-400 hover:text-white transition-colors block">
-                  Quote
                 </Link>
               </li>
               <li>
@@ -239,24 +240,26 @@ export function Footer({ onOpenKundli }: FooterProps) {
           </div>
         </div>
 
-        {/* Studio Location & Clock */}
+        {/* Studio Horology (Analog Watch with Logo + Digital Time) across all pages */}
         <div className="py-10 border-b border-[rgba(232,232,227,0.09)]">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-5 space-y-4 text-left">
-              <span className="text-[10.5px] font-mono tracking-widest text-zinc-500 uppercase block">
-                STUDIO
-              </span>
-              <h3 className="font-display font-bold text-2xl sm:text-3xl text-white uppercase tracking-tight">
-                Bengaluru HQ
-              </h3>
-              <p className="text-sm text-zinc-400 font-light font-sans">
-                Hosapalaya, Bengaluru 560068
-              </p>
+          <div className={`grid grid-cols-1 ${showStudioMap ? "lg:grid-cols-12" : ""} gap-8 items-center`}>
+            <div className={`${showStudioMap ? "lg:col-span-5" : "w-full flex flex-col md:flex-row md:items-center justify-between gap-6"} space-y-4 ${showStudioMap ? "" : "md:space-y-0"} text-left`}>
+              <div className="space-y-2">
+                <span className="text-[10.5px] font-mono tracking-widest text-zinc-500 uppercase block">
+                  STUDIO
+                </span>
+                <h3 className="font-display font-bold text-2xl sm:text-3xl text-white uppercase tracking-tight">
+                  Bengaluru HQ
+                </h3>
+                <p className="text-sm text-zinc-400 font-light font-sans">
+                  Hosapalaya, Bengaluru 560068
+                </p>
+              </div>
 
-              <div className="pt-1">
-                <div className="flex items-center gap-4 p-3.5 rounded-xl bg-white/[0.02] border border-white/10 max-w-xs">
-                  <MoustacheClock size={60} showDigital={false} />
-                  <div className="flex flex-col text-left">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <div className="flex items-center gap-4 p-3.5 rounded-xl bg-white/[0.02] border border-white/10">
+                  <MoustacheClock size={64} showDigital={false} />
+                  <div className="flex flex-col text-left pr-1">
                     <span className="font-mono font-semibold text-sm text-white tabular-nums">
                       {currentTime || "06:30:00 PM"}
                     </span>
@@ -265,36 +268,49 @@ export function Footer({ onOpenKundli }: FooterProps) {
                     </span>
                   </div>
                 </div>
-              </div>
 
-              <div className="pt-1">
-                <BreydaqsButton
-                  href="https://maps.app.goo.gl/qNmRs1e5AeqprpuL8?g_st=iw"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="white"
-                  className="py-2.5 px-5 text-xs"
-                >
-                  DIRECTIONS ↗
-                </BreydaqsButton>
+                {showStudioMap && (
+                  <BreydaqsButton
+                    href="https://maps.app.goo.gl/qNmRs1e5AeqprpuL8?g_st=iw"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="white"
+                    className="py-2.5 px-5 text-xs"
+                  >
+                    DIRECTIONS ↗
+                  </BreydaqsButton>
+                )}
               </div>
             </div>
 
-            <div className="lg:col-span-7">
-              <div className="rounded-2xl overflow-hidden border border-white/10 shadow-xl">
-                <BengaluruStudioMap heightClass="h-64 sm:h-72" />
+            {showStudioMap && (
+              <div className="lg:col-span-7">
+                <div className="rounded-2xl overflow-hidden border border-white/10 shadow-xl">
+                  <BengaluruStudioMap heightClass="h-64 sm:h-72" />
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
 
-        {/* Open Interactive Slingshot & Coins Stage */}
-        <div className="relative py-8 text-center select-none flex flex-col items-center border-b border-[rgba(232,232,227,0.09)]">
-          <span className="text-[10px] font-mono uppercase tracking-[0.26em] text-zinc-500 mb-5">
-            PULL SLINGSHOT
-          </span>
-          <SocialRedirectionDeck className="mb-8" showTitle={false} />
-          <MoustacheSlingshot onOpenKundli={onOpenKundli} />
+        {/* Minimal Interactive Slingshot Stage (No Social Icon Orbs) */}
+        <div className="relative py-8 sm:py-10 border-b border-[rgba(232,232,227,0.09)]">
+          <div className="relative rounded-2xl sm:rounded-3xl bg-white/[0.015] border border-white/[0.08] px-3 sm:px-8 pt-7 sm:pt-9 pb-2 text-center select-none flex flex-col items-center overflow-hidden">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[min(90vw,560px)] h-40 rounded-full bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.08)_0%,transparent_72%)] blur-2xl"
+            />
+            <div className="relative z-10 flex flex-col items-center gap-2 mb-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.03] border border-white/10 text-[10px] font-mono uppercase tracking-[0.24em] text-zinc-300">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]" aria-hidden="true" />
+                <span>Interactive Stage</span>
+              </div>
+              <p className="text-[11px] font-mono text-zinc-500">
+                Pull back the moustache emblem &amp; release to launch across the page
+              </p>
+            </div>
+            <MoustacheSlingshot onOpenKundli={onOpenKundli} />
+          </div>
         </div>
 
         {/* Bottom Credits & Copyright */}

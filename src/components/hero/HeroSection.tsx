@@ -1,187 +1,741 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import Link from "next/link";
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import confetti from "canvas-confetti";
-import { ThreeHeroCenterpiece } from "./ThreeHeroCenterpiece";
 import { sound } from "@/lib/sound";
 import { haptics } from "@/lib/haptics";
 import { BreydaqsButton } from "../common/BreydaqsButton";
+import { AGENCY_PROJECTS, ProjectItem } from "@/data/projectsData";
 
 interface HeroSectionProps {
   onOpenKundli: () => void;
+  onSelectProject?: (project: ProjectItem) => void;
+  heroReady?: boolean;
 }
 
-const ROTATING_KEYWORDS = [
-  "HIGH-ROAS PERFORMANCE",
-  "NEXT.JS 16 WEB PLATFORMS",
-  "QUICK COMMERCE ENGINES",
-  "VIRAL VISUAL IDENTITY",
-  "ENTERPRISE AUTOMATIONS",
+const TECH_LETTERS = ["T", "E", "C", "H"];
+const CIPHER_GLYPHS = "01<>/{}_;#=";
+
+const STACK_FRAME_STYLES = [
+  { rot: -6, accent: "border-[#D4AF37]/50 bg-[#18150f]" },
+  { rot: 8, accent: "border-[#EE5520]/55 bg-[#1e120c]" },
+  { rot: -3, accent: "border-[#F3E5AB]/45 bg-[#161510]" },
+  { rot: 10, accent: "border-white/30 bg-[#141418]" },
+  { rot: 2, accent: "border-[#D4AF37]/40 bg-[#111114]" },
 ];
 
-export function HeroSection({ onOpenKundli }: HeroSectionProps) {
-  const [keywordIndex, setKeywordIndex] = useState(0);
-  const [isDominateHovered, setIsDominateHovered] = useState(false);
-  const lastConfettiTime = useRef(0);
+/**
+ * Elastic Spring-Damper Physics (`ressort()` engine)
+ * Gives pointer-velocity trail + rubber-band drag/fling physics for stacked project cards
+ * and the interactive KA Bengaluru starburst badge.
+ */
+function useSpringDrag(
+  getLayerRefs: () => (HTMLElement | null)[],
+  {
+    libre = 155,
+    stiffness = 245,
+    damping = 14,
+    stretchFactor = 1 / 2400,
+    allowVerticalScrollOnTouch = false,
+    onReleaseSnap,
+  }: {
+    libre?: number;
+    stiffness?: number;
+    damping?: number;
+    stretchFactor?: number;
+    allowVerticalScrollOnTouch?: boolean;
+    onReleaseSnap?: () => void;
+  } = {}
+) {
+  const [isGrabbing, setIsGrabbing] = useState(false);
+  const movedRef = useRef(false);
+  const stateRef = useRef({
+    gx: 0,
+    gy: 0,
+    prise: null as {
+      id: number;
+      pointerType: string;
+      x0: number;
+      y0: number;
+      sx: number;
+      sy: number;
+      captured: boolean;
+      moved: boolean;
+    } | null,
+    layers: [] as { f: number; x: number; y: number; vx: number; vy: number }[],
+    raf: 0,
+    t0: 0,
+  });
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setKeywordIndex((prev) => (prev + 1) % ROTATING_KEYWORDS.length);
-    }, 3200);
-    return () => clearInterval(interval);
+  const elastic = useCallback(
+    (v: number) =>
+      Math.abs(v) <= libre
+        ? v
+        : Math.sign(v) * (libre + (Math.abs(v) - libre) * 0.3),
+    [libre]
+  );
+
+  const ensureLayers = useCallback((count: number) => {
+    const st = stateRef.current;
+    if (st.layers.length !== count) {
+      st.layers = Array.from({ length: count }, (_, idx) => ({
+        f: count > 1 ? 1 - idx / count : 1,
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+      }));
+    }
   }, []);
 
-  const handleDominateHover = (e: React.MouseEvent) => {
-    sound.playPluck(220);
-    haptics.selection();
-    setIsDominateHovered(true);
+  const kick = useCallback(() => {
+    const st = stateRef.current;
+    if (st.raf) return;
 
-    const now = Date.now();
-    if (now - lastConfettiTime.current > 1600) {
-      lastConfettiTime.current = now;
-      const rect = e.currentTarget.getBoundingClientRect();
-      const x = (rect.left + rect.width / 2) / window.innerWidth;
-      const y = (rect.top + rect.height / 2) / window.innerHeight;
-      confetti({
-        particleCount: 22,
-        spread: 55,
-        startVelocity: 22,
-        origin: { x, y },
-        colors: ["#D4AF37", "#F3E5AB", "#DFB76C", "#FFFFFF", "#C5A059"],
-        ticks: 100,
-        gravity: 0.8,
-        scalar: 0.8,
+    const tick = (now: number) => {
+      const els = getLayerRefs();
+      ensureLayers(els.length);
+
+      const dt = st.t0
+        ? Math.min(0.034, Math.max(0.004, (now - st.t0) / 1000))
+        : 0.016;
+      st.t0 = now;
+      let active = false;
+
+      st.layers.forEach((c, idx) => {
+        const el = els[idx];
+        const tx = elastic(st.gx) * c.f;
+        const ty = elastic(st.gy) * c.f;
+
+        if (st.prise) {
+          const ax = tx - c.x;
+          const ay = ty - c.y;
+          c.vx = ax / dt;
+          c.vy = ay / dt;
+          c.x = tx;
+          c.y = ty;
+          if (Math.abs(ax) + Math.abs(ay) > 0.04) active = true;
+        } else {
+          const h = dt / 4;
+          for (let sub = 0; sub < 4; sub++) {
+            c.vx += (stiffness * (tx - c.x) - damping * c.vx) * h;
+            c.vy += (stiffness * (ty - c.y) - damping * c.vy) * h;
+            c.x += c.vx * h;
+            c.y += c.vy * h;
+          }
+          if (
+            Math.abs(c.x - tx) < 0.4 &&
+            Math.abs(c.y - ty) < 0.4 &&
+            Math.hypot(c.vx, c.vy) < 8
+          ) {
+            c.x = tx;
+            c.y = ty;
+            c.vx = 0;
+            c.vy = 0;
+          } else {
+            active = true;
+          }
+        }
+
+        if (el) {
+          const hasDelta = Math.abs(c.x) + Math.abs(c.y) > 0.05;
+          el.style.translate = hasDelta
+            ? `${c.x.toFixed(1)}px ${c.y.toFixed(1)}px`
+            : "";
+          if (idx === 0 && stretchFactor > 0) {
+            el.style.scale = hasDelta
+              ? `${(1 + Math.min(0.06, Math.abs(c.x) * stretchFactor)).toFixed(3)} ${(1 + Math.min(0.06, Math.abs(c.y) * stretchFactor)).toFixed(3)}`
+              : "";
+          }
+        }
       });
+
+      if (active) {
+        st.raf = requestAnimationFrame(tick);
+      } else {
+        st.raf = 0;
+        st.t0 = 0;
+      }
+    };
+
+    st.raf = requestAnimationFrame(tick);
+  }, [damping, elastic, ensureLayers, getLayerRefs, stiffness, stretchFactor]);
+
+  const onPointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const st = stateRef.current;
+    if (st.prise) return;
+    const deferCapture = allowVerticalScrollOnTouch && e.pointerType === "touch";
+    if (!deferCapture) {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    movedRef.current = false;
+    st.prise = {
+      id: e.pointerId,
+      pointerType: e.pointerType,
+      x0: e.clientX - st.gx,
+      y0: e.clientY - st.gy,
+      sx: e.clientX,
+      sy: e.clientY,
+      captured: !deferCapture,
+      moved: false,
+    };
+    if (!deferCapture) {
+      setIsGrabbing(true);
+      sound.playPluck(155);
+      haptics.selection();
     }
   };
 
-  const handleDominateClick = (e: React.MouseEvent) => {
-    sound.playChime();
-    haptics.heavy();
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = (rect.left + rect.width / 2) / window.innerWidth;
-    const y = (rect.top + rect.height / 2) / window.innerHeight;
-    confetti({
-      particleCount: 45,
-      spread: 75,
-      origin: { x, y },
-      colors: ["#D4AF37", "#F3E5AB", "#DFB76C", "#FFFFFF", "#C5A059"],
-    });
+  const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const st = stateRef.current;
+    if (!st.prise || st.prise.id !== e.pointerId) return;
+
+    if (!st.prise.captured) {
+      const adx = Math.abs(e.clientX - st.prise.sx);
+      const ady = Math.abs(e.clientY - st.prise.sy);
+      if (adx < 6 && ady < 6) return;
+      // Preserve smooth native vertical page scrolling when a mobile thumb swipes vertically
+      if (ady > adx + 3) {
+        st.prise = null;
+        return;
+      }
+      e.currentTarget.setPointerCapture(e.pointerId);
+      st.prise.captured = true;
+      setIsGrabbing(true);
+      sound.playPluck(155);
+      haptics.selection();
+    }
+
+    const dx = e.clientX - st.prise.x0;
+    const dy = e.clientY - st.prise.y0;
+    if (!st.prise.moved && Math.hypot(dx - st.gx, dy - st.gy) > 5) {
+      st.prise.moved = true;
+      movedRef.current = true;
+    }
+    st.gx = dx;
+    st.gy = dy;
+    kick();
   };
+
+  const onPointerUp = (e: React.PointerEvent<HTMLElement>) => {
+    const st = stateRef.current;
+    if (!st.prise || st.prise.id !== e.pointerId) return;
+    const hadMoved = st.prise.moved;
+    st.prise = null;
+    setIsGrabbing(false);
+    st.gx = 0;
+    st.gy = 0;
+    const tete = st.layers[0];
+    if (hadMoved && tete) {
+      const m = Math.min(1, 2600 / (Math.hypot(tete.vx, tete.vy) || 1));
+      st.layers.forEach((c) => {
+        c.vx *= m;
+        c.vy *= m;
+      });
+      sound.playChime();
+      onReleaseSnap?.();
+    }
+    kick();
+  };
+
+  useEffect(() => {
+    const st = stateRef.current;
+    return () => {
+      if (st.raf) cancelAnimationFrame(st.raf);
+    };
+  }, []);
+
+  return {
+    isGrabbing,
+    movedRef,
+    handlers: {
+      onPointerDown,
+      onPointerMove,
+      onPointerUp,
+      onPointerCancel: onPointerUp,
+    },
+  };
+}
+
+/**
+ * Interactive 6-Layer Moustache Drop Stack holding ALL portfolio projects directly behind the emblem.
+ * - Hover/drag fans out the stacked project thumbnails behind the Moustache Logo card
+ * - Click front Moustache card or Prev/Next controls to cycle through all 32 projects behind the deck
+ * - Tap "Peek" / behind card to open that project's live showcase
+ */
+function MoustacheDropStack({
+  heroReady,
+  sizeClassName,
+  projectOffset,
+  onCycleProject,
+  onInspectProject,
+}: {
+  heroReady: boolean;
+  sizeClassName: string;
+  projectOffset: number;
+  onCycleProject: (delta: number) => void;
+  onInspectProject: (project: ProjectItem) => void;
+}) {
+  const layerRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [isFanned, setIsFanned] = useState(false);
+
+  const total = AGENCY_PROJECTS.length;
+  // 5 visible project cards stacked behind front Moustache card (k=5 deepest -> k=1 closest behind)
+  const behindProjects = [5, 4, 3, 2, 1].map((k, idx) => ({
+    k,
+    project: AGENCY_PROJECTS[(projectOffset + (k - 1)) % total],
+    frame: STACK_FRAME_STYLES[idx],
+  }));
+
+  const drag = useSpringDrag(
+    useCallback(() => layerRefs.current, []),
+    {
+      libre: 155,
+      stiffness: 240,
+      damping: 14,
+      allowVerticalScrollOnTouch: true,
+      onReleaseSnap: () => {
+        onCycleProject(1);
+      },
+    }
+  );
+
+  return (
+    <div
+      onMouseEnter={() => setIsFanned(true)}
+      onMouseLeave={() => setIsFanned(false)}
+      className={`relative z-20 select-none ${sizeClassName}`}
+    >
+      {/* Delicate Architectural Crescent Halo behind Moustache Deck (echos Preloader DNA) */}
+      <svg
+        viewBox="0 0 220 220"
+        fill="none"
+        aria-hidden="true"
+        className={`pointer-events-none absolute -inset-[16%] w-[132%] h-[132%] text-[#D4AF37] transition-all duration-700 ease-out ${
+          heroReady ? "opacity-55 scale-100" : "opacity-0 scale-75"
+        } ${isFanned || drag.isGrabbing ? "rotate-12 opacity-80 scale-105" : "rotate-0"}`}
+      >
+        <path
+          d="M 28 110 A 82 82 0 0 1 110 28"
+          stroke="currentColor"
+          strokeWidth="0.9"
+          strokeDasharray="2 4"
+        />
+        <path
+          d="M 192 110 A 82 82 0 0 1 110 192"
+          stroke="currentColor"
+          strokeWidth="0.9"
+          strokeDasharray="2 4"
+        />
+        <circle cx="110" cy="24" r="2.2" fill="#EE5520" opacity="0.9" />
+        <circle cx="110" cy="196" r="2.2" fill="#D4AF37" opacity="0.85" />
+      </svg>
+      {/* 5 Stacked Real Portfolio Project Cards Directly Behind Moustache Emblem */}
+      {behindProjects.map(({ k, project, frame }, layerIdx) => {
+        const fanAngle = isFanned || drag.isGrabbing ? frame.rot * 1.45 : frame.rot * 0.55;
+        const fanX = (isFanned || drag.isGrabbing ? (k % 2 === 0 ? 1 : -1) * k * 4.2 : k * 2.2);
+        const fanY = (isFanned || drag.isGrabbing ? k * 3.4 : k * 2.0);
+        return (
+          <div
+            key={`${project.id}-${k}`}
+            ref={(el) => {
+              layerRefs.current[layerIdx + 1] = el;
+            }}
+            style={
+              {
+                "--k": k,
+                left: `${fanX}%`,
+                top: `${fanY}%`,
+              } as React.CSSProperties
+            }
+            className={`absolute inset-0 transition-all duration-300 ${heroReady ? "dm-mj-drop-card" : "opacity-0"
+              }`}
+          >
+            <button
+              type="button"
+              onClick={() => onInspectProject(project)}
+              title={`Inspect ${project.client}`}
+              style={{ transform: `rotate(${fanAngle}deg)` }}
+              className={`w-full h-full rounded-2xl overflow-hidden shadow-lg relative transition-transform duration-300 cursor-pointer block ${frame.accent}`}
+            >
+              <img
+                src={project.thumbnail}
+                alt={project.client}
+                loading="lazy"
+                draggable={false}
+                className="w-full h-full object-cover opacity-85 hover:opacity-100 transition-opacity"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20" />
+            </button>
+          </div>
+        );
+      })}
+
+      {/* Front Interactive Moustache Emblem Card (k=0) */}
+      <div
+        ref={(el) => {
+          layerRefs.current[0] = el;
+        }}
+        style={{ "--k": 0 } as React.CSSProperties}
+        className={`absolute inset-0 ${heroReady ? "dm-mj-drop-card" : "opacity-0"}`}
+      >
+        <div
+          {...drag.handlers}
+          onClick={() => {
+            if (!drag.movedRef.current) {
+              sound.playPluck(190);
+              haptics.selection();
+              onCycleProject(1);
+            }
+          }}
+          className={`w-full h-full rounded-2xl rotate-[4deg] bg-[#0c0c0f]/95 border border-white/25 shadow-[0_24px_60px_rgba(0,0,0,0.92)] overflow-hidden relative flex flex-col items-center justify-center p-3 sm:p-4 touch-pan-y transition-all group/front ${drag.isGrabbing
+            ? "cursor-grabbing ring-2 ring-[#D4AF37]/70"
+            : "cursor-grab hover:border-[#D4AF37]/75"
+            }`}
+          title="Drag to reveal stacked projects · Click to cycle through all projects behind emblem"
+        >
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.18)_0%,rgba(9,9,11,0.92)_76%)] pointer-events-none" />
+
+          <img
+            src="/desi-muchads-cropped-logo@2x.png"
+            alt="Desi Muchads Official Handlebar Moustache Logo"
+            draggable={false}
+            className="relative z-10 w-[78%] h-auto object-contain filter drop-shadow-[0_0_18px_rgba(255,255,255,0.92)] drop-shadow-[0_0_32px_rgba(212,175,55,0.45)] group-hover/front:scale-105 transition-transform"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function HeroSection({
+  onOpenKundli,
+  onSelectProject,
+  heroReady = true,
+}: HeroSectionProps) {
+  const router = useRouter();
+  const sectionRef = useRef<HTMLElement>(null);
+  const headlineRef = useRef<HTMLHeadingElement>(null);
+  const starRef = useRef<HTMLButtonElement | null>(null);
+
+  const [projectOffset, setProjectOffset] = useState(0);
+  const [starRotation, setStarRotation] = useState(0);
+
+  // Code-cipher decode state on "TECH"
+  const [techGlyphs, setTechGlyphs] = useState<string[]>(TECH_LETTERS);
+  const [techCodeFlags, setTechCodeFlags] = useState<boolean[]>([false, false, false, false]);
+  const [techCursorIdx, setTechCursorIdx] = useState<number>(-1);
+  const isDecodingRef = useRef(false);
+  const lastDecodeAtRef = useRef(0);
+
+  const totalProjects = AGENCY_PROJECTS.length;
+
+  const cycleProject = useCallback(
+    (delta: number) => {
+      setProjectOffset((prev) => (prev + delta + totalProjects) % totalProjects);
+    },
+    [totalProjects]
+  );
+
+  const handleInspectProject = useCallback(
+    (proj: ProjectItem) => {
+      sound.playChime();
+      haptics.medium();
+      if (onSelectProject) {
+        onSelectProject(proj);
+      } else {
+        router.push(`/work/${proj.slug}`);
+      }
+    },
+    [onSelectProject, router]
+  );
+
+  const triggerTechDecode = useCallback(() => {
+    const now = performance.now();
+    if (isDecodingRef.current || now < lastDecodeAtRef.current) return;
+    isDecodingRef.current = true;
+    lastDecodeAtRef.current = now + 5000;
+    sound.playPluck(210);
+    haptics.light();
+
+    let start = 0;
+    const frame = (t: number) => {
+      start ||= t;
+      const dt = t - start;
+      let activeIdx = -1;
+      const nextChars = [...TECH_LETTERS];
+      const nextFlags = [false, false, false, false];
+
+      TECH_LETTERS.forEach((orig, i) => {
+        if (dt < 200 + i * 140) {
+          if (activeIdx < 0) activeIdx = i;
+          nextFlags[i] = true;
+          nextChars[i] =
+            CIPHER_GLYPHS[Math.floor((dt / 45 + i * 3) % CIPHER_GLYPHS.length)];
+        } else {
+          nextChars[i] = orig;
+        }
+      });
+
+      setTechGlyphs(nextChars);
+      setTechCodeFlags(nextFlags);
+      setTechCursorIdx(activeIdx < 0 ? TECH_LETTERS.length - 1 : activeIdx);
+
+      if (activeIdx >= 0) {
+        requestAnimationFrame(frame);
+      } else {
+        setTimeout(() => {
+          setTechCursorIdx(-1);
+          isDecodingRef.current = false;
+        }, 700);
+      }
+    };
+    requestAnimationFrame(frame);
+  }, []);
+
+  // Elastic spring-drag for the Interactive Bengaluru KA Starburst
+  const starDrag = useSpringDrag(
+    useCallback(() => [starRef.current], []),
+    {
+      libre: 110,
+      stiffness: 280,
+      damping: 12,
+      stretchFactor: 0,
+    }
+  );
+
+  // Subtle 3D perspective tilt on desktop pointermove
+  useEffect(() => {
+    const isDesktopPointer =
+      typeof window !== "undefined" &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (!isDesktopPointer) return;
+
+    const handleMove = (e: PointerEvent) => {
+      if (!headlineRef.current) return;
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      headlineRef.current.style.transform = `perspective(1600px) rotateX(${(-ny * 4.5).toFixed(2)}deg) rotateY(${(nx * 5.5).toFixed(2)}deg)`;
+    };
+
+    const handleLeave = () => {
+      if (headlineRef.current) {
+        headlineRef.current.style.transform = "perspective(1600px) rotateX(0deg) rotateY(0deg)";
+      }
+    };
+
+    window.addEventListener("pointermove", handleMove, { passive: true });
+    document.addEventListener("mouseleave", handleLeave);
+    return () => {
+      window.removeEventListener("pointermove", handleMove);
+      document.removeEventListener("mouseleave", handleLeave);
+    };
+  }, []);
 
   return (
     <section
+      ref={sectionRef}
       id="hero"
-      className="relative min-h-[90vh] pt-20 sm:pt-32 lg:pt-40 pb-12 sm:pb-24 lg:pb-28 flex items-center overflow-hidden bg-transparent text-[#e8e8e3] font-display scroll-mt-24"
+      className="relative min-h-[calc(100svh-3.5rem)] lg:min-h-[92svh] pt-20 xs:pt-24 sm:pt-32 lg:pt-36 pb-24 sm:pb-20 flex flex-col items-center justify-center overflow-hidden bg-transparent text-[#e8e8e3] font-display scroll-mt-24"
     >
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 lg:gap-8 items-center">
-          {/* Left Column: Monumental Breydaqs Headline & Proposition */}
-          <div className="relative lg:col-span-7 space-y-4 sm:space-y-6 text-left">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-6 -z-10 rounded-3xl bg-[radial-gradient(ellipse_at_left,rgba(8,8,7,0.72)_0%,transparent_75%)]"
-            />
-            {/* Subtle Brand Label */}
-            <div className="inline-flex items-center gap-2.5 select-none">
-              <div className="w-7 h-3.5 flex items-center justify-center">
-                <img
-                  src="/desi-muchads-cropped-logo.png"
-                  alt="Desi Muchads Official Logo"
-                  className="w-full h-full object-contain opacity-85"
-                />
-              </div>
-              <span className="text-[10.5px] font-mono tracking-[0.24em] text-zinc-400 uppercase">
-                GROWTH STUDIO
-              </span>
-            </div>
+      {/* Architectural Poster Corner Brackets (Complementary to Preloader's Radial Chakra) */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-3 sm:inset-x-8 lg:inset-x-12 top-20 sm:top-24 bottom-8 sm:bottom-10 transition-opacity duration-1000 ${
+          heroReady ? "opacity-50" : "opacity-0"
+        }`}
+      >
+        {(
+          [
+            "top-0 left-0",
+            "top-0 right-0 -scale-x-100",
+            "bottom-0 left-0 -scale-y-100",
+            "bottom-0 right-0 scale-x-[-1] scale-y-[-1]",
+          ] as const
+        ).map((pos, idx) => (
+          <svg
+            key={idx}
+            viewBox="0 0 72 72"
+            fill="none"
+            className={`absolute ${pos} w-9 h-9 sm:w-14 sm:h-14 text-[#D4AF37]`}
+          >
+            <path d="M 1 32 L 1 1 L 32 1" stroke="currentColor" strokeWidth="1" opacity="0.55" />
+            <path d="M 7 22 L 7 7 L 22 7" stroke="currentColor" strokeWidth="0.6" strokeDasharray="2 3" opacity="0.45" />
+            <circle cx="7" cy="7" r="1.5" fill="#EE5520" opacity="0.85" />
+          </svg>
+        ))}
+      </div>
 
-            {/* Monumental Headline with Editorial Italic Accent */}
-            <h1 className="font-display font-black text-[28px] xs:text-4xl sm:text-6xl md:text-7xl lg:text-8xl tracking-[-0.035em] text-white uppercase leading-[1.0] sm:leading-[0.92]">
-              WE ENGINEER BRANDS THAT{" "}
-              <Link
-                href="/contact"
-                onMouseEnter={handleDominateHover}
-                onMouseLeave={() => setIsDominateHovered(false)}
-                onClick={handleDominateClick}
-                aria-label="dominate - Click to Contact Us"
-                className="group relative inline-block cursor-pointer select-none font-editorial font-normal lowercase tracking-normal transition-all duration-300"
+      <div className="relative max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full flex flex-col items-center text-center">
+        {/* Horizontal Neo-Indian Torana Crown Filigree Accent */}
+        <svg
+          viewBox="0 0 420 26"
+          fill="none"
+          aria-hidden="true"
+          className={`w-48 xs:w-56 sm:w-72 md:w-80 h-auto mb-2.5 sm:mb-4 text-[#D4AF37] transition-all duration-700 ${
+            heroReady ? "opacity-75 scale-x-100" : "opacity-0 scale-x-50"
+          }`}
+        >
+          <path d="M 10 15 Q 115 15 190 7" stroke="currentColor" strokeWidth="0.75" strokeDasharray="2 3" opacity="0.55" />
+          <path d="M 410 15 Q 305 15 230 7" stroke="currentColor" strokeWidth="0.75" strokeDasharray="2 3" opacity="0.55" />
+          <path d="M 168 15 C 185 4, 198 4, 210 14 C 222 4, 235 4, 252 15" stroke="currentColor" strokeWidth="1" opacity="0.8" />
+          <circle cx="210" cy="5" r="2.2" fill="#EE5520" opacity="0.95" />
+          <circle cx="194" cy="14" r="1.2" fill="#F3E5AB" opacity="0.75" />
+          <circle cx="226" cy="14" r="1.2" fill="#F3E5AB" opacity="0.75" />
+        </svg>
+
+        {/* Main Bitwip-Style Kinetic Lockup */}
+        <h1
+          ref={headlineRef}
+          className={`w-full flex flex-col items-center justify-center select-none transition-transform duration-300 ease-out ${heroReady ? "dm-mj-title-expand" : "opacity-0 scale-50"
+            }`}
+          style={{ "--dm-s0": "0.44" } as React.CSSProperties}
+        >
+          <span className="sr-only">
+            Desi Muchads Bengaluru KA, where tech meets creativity
+          </span>
+
+          {/* Eyebrow Lead */}
+          <span
+            aria-hidden="true"
+            className={`font-sans font-medium text-xs xs:text-sm sm:text-xl md:text-2xl tracking-[-0.01em] text-zinc-200 mb-3.5 sm:mb-7 ${heroReady ? "dm-mj-lead-reveal" : "opacity-0"
+              }`}
+          >
+            The creative &amp; growth agency where
+          </span>
+
+          {/* Line 1 (Desktop: TECH [Moustache & Projects Stack] MEETS) */}
+          <span
+            aria-hidden="true"
+            className="flex items-center justify-center gap-2.5 xs:gap-4 lg:gap-7 font-display font-black uppercase text-[clamp(1.95rem,9.8vw,4.25rem)] lg:text-[clamp(4.8rem,9.2vw,8.4rem)] leading-[0.84] tracking-[-0.03em] text-white whitespace-nowrap"
+          >
+            {/* Left Word: TECH (with Cipher Glitch Hover) */}
+            <span
+              onMouseEnter={triggerTechDecode}
+              onClick={triggerTechDecode}
+              style={{ "--dm-rap": "0.52em" } as React.CSSProperties}
+              className={`relative inline-flex items-baseline cursor-pointer ${heroReady ? "dm-mj-part-left" : ""
+                }`}
+              title="Hover to decode"
+            >
+              {techGlyphs.map((glyph, i) => (
+                <span
+                  key={i}
+                  className={`dm-mj-glyph relative inline-block min-w-[0.58ch] text-center transition-colors ${techCodeFlags[i] ? "is-code" : ""
+                    } ${techCursorIdx === i ? "is-cursor" : ""}`}
+                >
+                  {glyph}
+                </span>
+              ))}
+            </span>
+
+            {/* Desktop Center Moustache + Behind Projects Drop Stack */}
+            <MoustacheDropStack
+              heroReady={heroReady}
+              projectOffset={projectOffset}
+              onCycleProject={cycleProject}
+              onInspectProject={handleInspectProject}
+              sizeClassName="hidden lg:inline-flex items-center justify-center w-[1.16em] h-[0.96em] mx-1"
+            />
+
+            {/* Right Word: MEETS */}
+            <span
+              style={{ "--dm-rap": "0.52em" } as React.CSSProperties}
+              className={`inline-block ${heroReady ? "dm-mj-part-right" : ""}`}
+            >
+              MEETS
+            </span>
+          </span>
+
+          {/* Line 2: CREATIVITY + Clean White KA on Interactive Orange Star */}
+          <span className="mt-1.5 sm:mt-4 inline-flex items-center justify-center font-expressive font-black uppercase text-[clamp(1.75rem,8.8vw,3.9rem)] lg:text-[clamp(4.5rem,8.6vw,7.8rem)] leading-[0.88] tracking-[-0.02em] text-white whitespace-nowrap">
+            <span aria-hidden="true">CREATIVITY</span>
+
+            <span className="relative inline-flex items-center justify-center ml-1.5 sm:ml-4">
+              <button
+                ref={starRef}
+                type="button"
+                {...starDrag.handlers}
+                onMouseEnter={() => setStarRotation((r) => r + 36)}
+                onClick={(e) => {
+                  if (!starDrag.movedRef.current) {
+                    sound.playChime();
+                    haptics.medium();
+                    setStarRotation((r) => r + 144);
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    confetti({
+                      particleCount: 16,
+                      spread: 55,
+                      origin: {
+                        x: (rect.left + rect.width / 2) / window.innerWidth,
+                        y: (rect.top + rect.height / 2) / window.innerHeight,
+                      },
+                      colors: ["#EE5520", "#FFFFFF", "#F3E5AB"],
+                      scalar: 0.72,
+                    });
+                  }
+                }}
+                aria-label="KA Bengaluru — Drag or click star"
+                className={`relative inline-flex items-center justify-center touch-none select-none focus:outline-none ${heroReady ? "dm-hh-etoile-pop" : "opacity-0"
+                  } ${starDrag.isGrabbing ? "cursor-grabbing scale-110" : "cursor-grab hover:scale-110"} transition-transform duration-300`}
               >
-                {/* Floating Holographic Telemetry Pill on Hover (pseudo-element keeps H1 DOM text clean for SEO) */}
+                <svg
+                  viewBox="0 0 100 100"
+                  aria-hidden="true"
+                  style={{ transform: `rotate(${starRotation}deg)` }}
+                  className="w-[0.52em] h-[0.52em] sm:w-[0.48em] sm:h-[0.48em] lg:w-[0.46em] lg:h-[0.46em] text-[#EE5520] fill-current drop-shadow-[0_0_18px_rgba(238,85,32,0.5)] transition-transform duration-500 ease-out"
+                >
+                  <polygon points="50,2 60,28 84,14 72,40 98,50 72,60 84,86 60,72 50,98 40,72 16,86 28,60 2,50 28,40 16,14 40,28" />
+                </svg>
+
+                {/* Clean White "KA" Typography Only */}
                 <span
                   aria-hidden="true"
-                  data-hover-pill="CONTACT US →"
-                  className={`before:content-[attr(data-hover-pill)] absolute -top-7 sm:-top-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-[0.2rem] bg-[#0c0c0b]/95 border border-[#D4AF37]/45 backdrop-blur-md font-mono text-[9px] sm:text-[10.5px] font-medium uppercase tracking-wider text-[#F3E5AB] whitespace-nowrap pointer-events-none transition-all duration-200 flex items-center gap-1.5 ${isDominateHovered
-                    ? "opacity-100 translate-y-0 scale-100"
-                    : "opacity-0 translate-y-2 scale-95"
-                    }`}
+                  className="absolute inset-0 flex items-center justify-center font-display font-black text-white text-[10px] sm:text-[14px] lg:text-[18px] tracking-tight leading-none pointer-events-none select-none"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37] animate-ping order-first" />
+                  KA
                 </span>
+              </button>
+            </span>
+          </span>
+        </h1>
 
-                {/* Kinetic Matte Gold Arrow */}
-                <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-2.5 text-[#D4AF37] group-hover:text-[#F3E5AB] mr-1 sm:mr-2">
-                  →
-                </span>
+        {/* Mobile/Tablet Centerpiece Moustache + Projects Drop Stack (< 1024px) */}
+        <MoustacheDropStack
+          heroReady={heroReady}
+          projectOffset={projectOffset}
+          onCycleProject={cycleProject}
+          onInspectProject={handleInspectProject}
+          sizeClassName="lg:hidden mt-5 mb-2 w-[min(46vw,176px)] aspect-square"
+        />
 
-                {/* Matte Gold Text with Velvet Luster Glow */}
-                <span className="relative inline-block transition-all duration-300 group-hover:scale-[1.04] bg-gradient-to-r from-[#E5C158] via-[#D4AF37] to-[#C5A059] group-hover:from-[#FFF2B2] group-hover:via-[#F3E5AB] group-hover:to-[#DFB76C] bg-clip-text text-transparent drop-shadow-[0_2px_12px_rgba(212,175,55,0.22)]">
-                  dominate.
-                </span>
+        {/* Subtitle & Clean Action Row */}
+        <div
+          className={`mt-5 sm:mt-10 flex flex-col items-center space-y-3.5 sm:space-y-5 max-w-xl ${heroReady ? "dm-mj-cta-reveal" : "opacity-0"
+            }`}
+        >
+          <p className="text-xs sm:text-sm md:text-base text-zinc-400 font-sans font-light leading-relaxed max-w-md px-2 sm:px-0">
+            Performance marketing, Next.js storefronts, and visual identity engineered in Bengaluru.
+          </p>
 
-                {/* Bottom Matte Gold Kinetic Underline */}
-                <span
-                  className={`absolute bottom-1 sm:bottom-2 left-0 w-full h-[2px] sm:h-[3px] bg-gradient-to-r from-[#D4AF37] via-[#F3E5AB] to-[#B38F39] transition-all duration-300 origin-left ${isDominateHovered ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"
-                    }`}
-                />
-              </Link>
-            </h1>
+          <div className="grid grid-cols-2 sm:flex sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-4 w-full sm:w-auto touch-manipulation">
+            <BreydaqsButton
+              onClick={onOpenKundli}
+              variant="white"
+              className="w-full sm:w-auto py-3.5 px-4 sm:px-7 text-[11px] xs:text-xs sm:text-sm min-h-[48px] touch-manipulation"
+            >
+              REQUEST AUDIT
+            </BreydaqsButton>
 
-            {/* Minimal Rotating Focus & Light Intro */}
-            <div className="space-y-3">
-              <div className="flex items-center gap-2 font-mono text-[11px] sm:text-xs text-zinc-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]/85 shrink-0" aria-hidden="true" />
-                <div className="h-5 overflow-hidden relative inline-flex items-center">
-                  <span
-                    key={keywordIndex}
-                    className="font-medium tracking-wider text-zinc-300 uppercase animate-in slide-in-from-bottom-2 duration-300"
-                  >
-                    {ROTATING_KEYWORDS[keywordIndex]}
-                  </span>
-                </div>
-              </div>
-
-              <p className="text-sm sm:text-base text-zinc-400 font-light leading-relaxed max-w-md font-sans">
-                Performance marketing, Next.js storefronts, and visual identity crafted to scale.
-              </p>
-            </div>
-
-            {/* Clean Action Buttons */}
-            <div className="pt-1 sm:pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-4 w-full touch-manipulation">
-              <BreydaqsButton
-                onClick={onOpenKundli}
-                variant="white"
-                className="w-full sm:w-auto py-3.5 px-6 sm:px-7 text-xs sm:text-sm min-h-[48px] touch-manipulation"
-              >
-                REQUEST AUDIT
-              </BreydaqsButton>
-
-              <BreydaqsButton
-                href="#work"
-                variant="dark"
-                className="w-full sm:w-auto py-3.5 px-6 sm:px-7 text-xs sm:text-sm min-h-[48px] touch-manipulation"
-              >
-                SELECTED WORK
-              </BreydaqsButton>
-            </div>
-          </div>
-
-          {/* Right Column: 3D Centerpiece on Matte Carbon */}
-          <div className="lg:col-span-5 flex flex-col items-center justify-center relative mt-2 sm:mt-4 lg:mt-0 max-w-full">
-            <div className="w-full max-w-xs sm:max-w-lg relative flex flex-col items-center justify-center">
-              <ThreeHeroCenterpiece />
-            </div>
+            <BreydaqsButton
+              href="#work"
+              variant="dark"
+              className="w-full sm:w-auto py-3.5 px-4 sm:px-7 text-[11px] xs:text-xs sm:text-sm min-h-[48px] touch-manipulation"
+            >
+              SELECTED WORK
+            </BreydaqsButton>
           </div>
         </div>
       </div>

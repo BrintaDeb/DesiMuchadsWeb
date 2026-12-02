@@ -263,13 +263,13 @@ export function ApkInstallPopup() {
     fetch("/api/leads", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        source: "direct_apk_download",
-        name: "Mobile App Downloader",
-        budget: "Mobile App Direct",
-        service: "Android APK v2.4",
-        message: `User triggered direct APK download on ${profile}.`,
-      }),
+        body: JSON.stringify({
+          source: "direct_apk_download",
+          name: "Mobile App Downloader",
+          budget: "Mobile App Direct",
+          service: "Android APK v2.5",
+          message: `User triggered direct APK download on ${profile}.`,
+        }),
     }).catch(() => {});
 
     setTimeout(() => {
@@ -311,12 +311,12 @@ export function ApkInstallPopup() {
 
   return (
     <>
-      {/* 1. FLOATING INSTALLATION WIDGET (Always clears mobile bottom dock cleanly!) */}
+      {/* 1. FLOATING INSTALLATION WIDGET (Positioned cleanly above bottom dock on mobile) */}
       {showFloatingWidget &&
         (isMinimized ? (
           <aside
             aria-label="Direct Mobile App Installation"
-            className="fixed bottom-[5.25rem] sm:bottom-6 right-3 sm:right-6 z-40 select-none animate-in fade-in zoom-in-90 duration-200"
+            className="fixed bottom-[4.35rem] right-3 sm:bottom-6 sm:right-6 z-40 select-none animate-in fade-in zoom-in-90 duration-200"
           >
             <button
               type="button"
@@ -325,7 +325,7 @@ export function ApkInstallPopup() {
                 haptics.selection();
                 setIsMinimized(false);
               }}
-              className="relative flex items-center justify-center w-11 h-11 rounded-2xl bg-[#0c0c0b] border border-white/25 hover:border-[#D4AF37] text-white shadow-[0_8px_30px_rgba(0,0,0,0.9)] backdrop-blur-xl active:scale-95 transition-all p-1.5 cursor-pointer"
+              className="relative flex items-center justify-center w-11 h-11 rounded-2xl bg-[#0c0c0b] border border-white/25 hover:border-[#D4AF37] text-white shadow-[0_8px_30px_rgba(0,0,0,0.9)] backdrop-blur-xl active:scale-95 transition-all p-1.5 cursor-pointer touch-manipulation"
               title="Open Mobile App Installer"
               aria-label="Open Mobile App Installer"
             >
@@ -343,7 +343,7 @@ export function ApkInstallPopup() {
         ) : (
           <aside
             aria-label="Direct Mobile App Installation"
-            className="fixed bottom-[5.25rem] sm:bottom-6 right-3 sm:right-6 z-40 animate-in fade-in slide-in-from-bottom-2 duration-200 select-none max-w-[calc(100vw-1.5rem)]"
+            className="fixed bottom-[4.35rem] right-3 sm:bottom-6 sm:right-6 z-40 animate-in fade-in slide-in-from-bottom-2 duration-200 select-none max-w-[calc(100vw-1.5rem)]"
           >
             <div className="relative group">
               <div className="absolute -inset-0.5 rounded-2xl bg-gradient-to-r from-[#D4AF37]/35 to-amber-200/20 opacity-55 group-hover:opacity-95 blur-[2px] transition-opacity" />
@@ -379,10 +379,10 @@ export function ApkInstallPopup() {
                         : "GET APP"}
                     </span>
                     <span className="text-[10px] bg-[#D4AF37]/20 text-[#F3E5AB] border border-[#D4AF37]/35 px-1.5 py-0.2 rounded font-bold shrink-0">
-                      v2.4
+                      v2.5
                     </span>
                   </div>
-                  <span className="text-[10px] text-zinc-400 group-hover:text-zinc-300 transition-colors truncate leading-none mt-0.5">
+                  <span className="hidden xs:block text-[10px] text-zinc-400 group-hover:text-zinc-300 transition-colors truncate leading-none mt-0.5">
                     {isIOS
                       ? "iPhone • Add to Home"
                       : isAndroid
@@ -467,7 +467,7 @@ export function ApkInstallPopup() {
                     Desi Muchads Mobile App
                   </h3>
                   <p className="text-[11px] font-mono text-zinc-400 mt-1 truncate">
-                    v2.4 Signed APK &amp; Standalone Web App (iOS / Android)
+                    v2.5 Signed Android APK &amp; Standalone Web App (iOS / Android)
                   </p>
                 </div>
               </div>
@@ -576,47 +576,57 @@ export function ApkInstallPopup() {
                   <span>Direct Android APK &amp; 1-Click Web App</span>
                 </div>
 
-                {/* Primary: Direct Signed Android APK Download (Real <a download> anchor!) */}
-                <a
-                  href="/api/download-apk"
-                  download="DesiMuchads-App-v2.4.apk"
-                  onClick={handleDirectApkDownload}
-                  className="w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-zinc-200 text-black font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl transition-all cursor-pointer group min-h-[48px]"
-                >
-                  {downloadStatus === "downloading" ? (
-                    <>
-                      <span className="animate-spin w-4 h-4 border-2 border-black border-t-transparent rounded-full" />
-                      <span>Downloading Signed APK (v2.4)...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Download className="w-4 h-4 text-black group-hover:translate-y-0.5 transition-transform" />
-                      <span>Download Android APK Direct (v2.4 · 85 KB)</span>
-                    </>
-                  )}
-                </a>
-
-                {/* Secondary: Native 1-Click Web App (PWA) if browser prompt captured */}
+                {/* Primary: 1-Click Native Web App (PWA) when browser install prompt is captured */}
                 {deferredPrompt ? (
                   <button
                     type="button"
                     onClick={triggerNativeWebInstall}
-                    className="w-full py-3.5 px-4 rounded-2xl bg-[#D4AF37]/15 hover:bg-[#D4AF37]/25 text-[#F3E5AB] font-mono text-xs font-bold uppercase tracking-wider border border-[#D4AF37]/40 flex items-center justify-center gap-2 transition-all cursor-pointer min-h-[48px]"
+                    className="w-full py-3.5 px-4 rounded-2xl bg-[#D4AF37] hover:bg-[#F3E5AB] text-black font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl transition-all cursor-pointer min-h-[48px] touch-manipulation"
                   >
-                    <Zap className="w-4 h-4 text-[#F3E5AB]" />
-                    <span>⚡ Or 1-Click Install Web App (No APK Sideload)</span>
+                    <Zap className="w-4 h-4 text-black" />
+                    <span>⚡ 1-Click Install Web App (Recommended)</span>
                   </button>
-                ) : (
-                  <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 text-xs font-sans space-y-1.5">
+                ) : null}
+
+                {/* Direct Signed Android APK Download (Real <a download> anchor!) */}
+                <a
+                  href="/api/download-apk"
+                  download="DesiMuchads-App-v2.5.apk"
+                  onClick={handleDirectApkDownload}
+                  className="w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-zinc-200 text-black font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl transition-all cursor-pointer group min-h-[48px] touch-manipulation"
+                >
+                  {downloadStatus === "downloading" ? (
+                    <>
+                      <span className="animate-spin w-4 h-4 border-2 border-black border-t-transparent rounded-full" />
+                      <span>Downloading Signed APK (v2.5)...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Download className="w-4 h-4 text-black group-hover:translate-y-0.5 transition-transform" />
+                      <span>Download Android APK Direct (v2.5 · 150 KB)</span>
+                    </>
+                  )}
+                </a>
+
+                {!deferredPrompt && (
+                  <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 text-xs font-sans space-y-2">
                     <div className="font-mono text-[11px] font-bold text-[#F3E5AB] flex items-center gap-1.5">
                       <Smartphone className="w-3.5 h-3.5" />
-                      <span>Prefer Instant Chrome Web App (No APK needed)?</span>
+                      <span>Instant Web App (Works Without APK Sideload)</span>
                     </div>
                     <p className="text-zinc-300 text-[11px] leading-relaxed">
-                      In Android Chrome, tap the <strong>⋮ Menu (top-right)</strong> →{" "}
+                      In Android Chrome or Edge, tap the <strong>⋮ Menu (top-right)</strong> →{" "}
                       <strong>&quot;Add to Home screen&quot;</strong> → <strong>&quot;Install&quot;</strong>.
-                      It adds the official app icon straight to your Android app drawer with full offline caching.
+                      Launches full-screen with the metallic moustache icon &amp; offline caching.
                     </p>
+                    <button
+                      type="button"
+                      onClick={handleCopyPhoneLink}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-mono text-white transition-all cursor-pointer touch-manipulation"
+                    >
+                      {copiedLink ? <Check className="w-3.5 h-3.5 text-[#F3E5AB]" /> : <Copy className="w-3.5 h-3.5 text-zinc-300" />}
+                      <span>{copiedLink ? "Web App URL Copied!" : "Copy Direct Web App URL"}</span>
+                    </button>
                   </div>
                 )}
 
@@ -624,11 +634,11 @@ export function ApkInstallPopup() {
                   <div className="flex items-center justify-between text-zinc-300 font-bold">
                     <span className="flex items-center gap-1.5">
                       <ShieldCheck className="w-3.5 h-3.5 text-[#D4AF37]" />
-                      <span>Android APK Verified (v1 / v2 / v3 Signed)</span>
+                      <span>Android APK Verified (v2 / v3 Signed)</span>
                     </span>
                     <a
                       href="/downloads/desi-muchads-v2.4.apk"
-                      download="DesiMuchads-App-v2.4.apk"
+                      download="DesiMuchads-App-v2.5.apk"
                       className="text-[#F3E5AB] hover:underline flex items-center gap-1"
                     >
                       <span>Mirror</span>
@@ -817,12 +827,12 @@ export function ApkInstallPopup() {
 
                   <a
                     href="/api/download-apk"
-                    download="DesiMuchads-App-v2.4.apk"
+                    download="DesiMuchads-App-v2.5.apk"
                     onClick={handleDirectApkDownload}
                     className="py-3 px-4 rounded-xl bg-[#D4AF37]/15 hover:bg-[#D4AF37]/25 border border-[#D4AF37]/40 text-[#F3E5AB] font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-all min-h-[46px]"
                   >
                     <Download className="w-4 h-4 text-[#F3E5AB]" />
-                    <span>Download APK (85 KB)</span>
+                    <span>Download APK (150 KB)</span>
                   </a>
                 </div>
               </div>
@@ -844,7 +854,7 @@ export function ApkInstallPopup() {
               </div>
               <div className="p-2 rounded-xl bg-white/[0.02] border border-white/5 text-center">
                 <span className="block text-white font-bold">🔒 Signed</span>
-                <span>v1/v2/v3 APK</span>
+                <span>v2/v3 APK</span>
               </div>
             </div>
           </div>

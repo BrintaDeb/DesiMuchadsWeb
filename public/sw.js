@@ -8,7 +8,7 @@
  *  - Background Sync & Notification Click Dispatch
  */
 
-const CACHE_VERSION = "desi-muchads-v2.7.0";
+const CACHE_VERSION = "desi-muchads-v2.8.0";
 const STATIC_CACHE = `static-${CACHE_VERSION}`;
 const MEDIA_CACHE = `media-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `runtime-${CACHE_VERSION}`;
@@ -20,7 +20,6 @@ const PRECACHE_ASSETS = [
   "/services",
   "/about",
   "/contact",
-  "/pricing",
   "/manifest.webmanifest",
   "/icon-192.png",
   "/icon-512.png",
@@ -29,10 +28,10 @@ const PRECACHE_ASSETS = [
   "/favicon.ico",
   "/apple-icon.png",
   "/desi-muchads-cropped-logo.png",
+  "/desi-muchads-cropped-logo@2x.png",
   "/desi-muchads-square-logo.png",
   "/app-icon.png",
   "/favicon.png",
-  "/projects/lakeview-bakes-hero.png",
   "/art/indian-art-bg-royal.jpg",
 ];
 

@@ -169,7 +169,7 @@ export function BrandKundliModal({ isOpen, onClose, defaultService }: BrandKundl
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-2xl max-h-[92dvh] overflow-y-auto overscroll-contain rounded-[0.25rem] bg-[#0c0c0b] border border-[rgba(232,232,227,0.2)] shadow-[0_35px_100px_rgba(0,0,0,0.98)] p-6 sm:p-10 text-[#e8e8e3]"
+        className="relative w-full max-w-2xl max-h-[92dvh] overflow-y-auto overscroll-contain rounded-2xl sm:rounded-[0.25rem] bg-[#0c0c0b] border border-[rgba(232,232,227,0.2)] shadow-[0_35px_100px_rgba(0,0,0,0.98)] p-4 xs:p-5 sm:p-10 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] text-[#e8e8e3]"
       >
         {/* Close Button */}
         <button
