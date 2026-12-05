@@ -476,7 +476,8 @@ export const WeichieCurvedCarousel3D = forwardRef<
     let dragDistance = 0;
     let lastPointerTime = 0;
     let holdTimer: ReturnType<typeof setTimeout> | null = null;
-    let isPausedHold = false;
+    let isPausedHold = true;
+    let hasInitialHoldCompleted = false;
     let tweenState: {
       startRot: number;
       endRot: number;
@@ -624,7 +625,7 @@ export const WeichieCurvedCarousel3D = forwardRef<
 
     let raf = 0;
     let prevTime = performance.now();
-    let isStageVisible = true;
+    let isStageVisible = false;
     let isPageVisible = !document.hidden;
 
     const animate = (now: number) => {
@@ -739,7 +740,15 @@ export const WeichieCurvedCarousel3D = forwardRef<
         if (!isStageVisible && raf) {
           cancelAnimationFrame(raf);
           raf = 0;
-        } else {
+        } else if (isStageVisible) {
+          if (!hasInitialHoldCompleted && !holdTimer) {
+            isPausedHold = true;
+            holdTimer = setTimeout(() => {
+              hasInitialHoldCompleted = true;
+              isPausedHold = false;
+              holdTimer = null;
+            }, 3200);
+          }
           resumeCarousel();
         }
       },
@@ -747,7 +756,7 @@ export const WeichieCurvedCarousel3D = forwardRef<
     );
     visibilityObserver.observe(stage);
 
-    raf = requestAnimationFrame(animate);
+    renderer.render(scene, camera);
 
     return () => {
       destroyed = true;

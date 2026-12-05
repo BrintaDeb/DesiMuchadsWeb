@@ -79,10 +79,8 @@ export default function ServicesPage() {
 
       <main className="pt-24 sm:pt-28 md:pt-32 pb-24">
         {/* 1. Concise Services Hero Header */}
-        <section className="relative px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto mb-10 overflow-hidden text-left">
-          <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-white/[0.03] blur-[120px] rounded-full pointer-events-none" />
-
-          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-400 mb-4">
+        <section className="relative px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto mb-10 overflow-hidden text-left dm-page-hero-aura">
+          <div className="relative z-10 flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-400 mb-4">
             <Link href="/" className="hover:text-white transition-colors">
               Home
             </Link>
@@ -90,13 +88,14 @@ export default function ServicesPage() {
             <span className="text-zinc-200">Services</span>
           </div>
 
-          <div className="max-w-3xl">
-            <h1 className="font-display font-bold text-4xl sm:text-5xl md:text-6xl tracking-tight text-white uppercase leading-[1.04]">
+          <div className="relative z-10 max-w-3xl">
+            <h1 className="dm-display-heading font-display font-bold text-4xl sm:text-5xl md:text-6xl tracking-tight uppercase leading-[1.04]">
               Services
             </h1>
-            <p className="mt-3 text-sm sm:text-base text-zinc-400 font-light font-sans">
+            <p className="mt-3 text-sm sm:text-base text-zinc-300/90 font-light font-sans">
               Performance marketing, commerce systems, and visual craft.
             </p>
+            <div className="dm-gilded-rule max-w-md mt-6" aria-hidden="true" />
           </div>
         </section>
 

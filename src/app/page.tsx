@@ -20,6 +20,7 @@ import { WorkAutoCarousel } from "@/components/work/WorkAutoCarousel";
 import { DevStackGuruSection } from "@/components/services/DevStackGuruSection";
 import { ServicesSlideCarousel } from "@/components/services/ServicesSlideCarousel";
 import { Two26ServicesRibbonSection } from "@/components/services/Two26ServicesRibbonSection";
+import { ThreeStudioShowcaseSection } from "@/components/three/ThreeStudioShowcaseSection";
 import { AGENCY_PROJECTS, ProjectItem } from "@/data/projectsData";
 import { AGENCY_SERVICES } from "@/data/servicesData";
 import { sound } from "@/lib/sound";
@@ -155,7 +156,12 @@ export default function Home() {
 
           <SectionDivider />
 
-          {/* Section 4: Scroll-Drawn White Services Ribbon Showcase */}
+          {/* Section 4: Interactive Three.js 3D Royal Astrolabe & Crest Stage */}
+          <ThreeStudioShowcaseSection />
+
+          <SectionDivider />
+
+          {/* Section 5: Scroll-Drawn White Services Ribbon Showcase */}
           <Two26ServicesRibbonSection />
 
           <SectionDivider />

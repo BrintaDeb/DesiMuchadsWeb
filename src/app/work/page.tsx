@@ -66,12 +66,30 @@ function WorkThumbnailMedia({
   project: ProjectItem;
   isHovered: boolean;
 }) {
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const isLoaded = loadedSrc === project.thumbnail;
+
   return (
     <>
+      <div
+        aria-hidden="true"
+        className={`absolute inset-0 dm-skeleton-block transition-opacity duration-300 ${
+          isLoaded ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
+      />
       <img
+        ref={(img) => {
+          if (img && img.complete && img.naturalWidth > 0) {
+            setLoadedSrc((prev) => (prev === project.thumbnail ? prev : project.thumbnail));
+          }
+        }}
         src={project.thumbnail}
         alt={project.client}
-        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+        onLoad={() => setLoadedSrc(project.thumbnail)}
+        onError={() => setLoadedSrc(project.thumbnail)}
+        className={`w-full h-full object-cover group-hover:scale-105 transition-[transform,opacity] duration-500 ${
+          isLoaded ? "opacity-100" : "opacity-0"
+        }`}
         loading="lazy"
       />
       {project.heroVideo && isHovered && (
@@ -96,7 +114,7 @@ export default function WorkPage() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
   const [activeModalTab, setActiveModalTab] = useState<"preview" | "theory">("preview");
-  const [viewMode, setViewMode] = useState<"carousel" | "grid" | "showcase">("carousel");
+  const [viewMode, setViewMode] = useState<"carousel" | "grid" | "showcase">("grid");
   const [hoveredProjectId, setHoveredProjectId] = useState<number | null>(null);
 
   useEffect(() => {
@@ -154,7 +172,7 @@ export default function WorkPage() {
           <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[320px] sm:w-[700px] h-[250px] sm:h-[350px] bg-white/[0.03] blur-[100px] sm:blur-[120px] rounded-full pointer-events-none" />
 
           {/* Breadcrumb */}
-          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-400 mb-6">
+          <div className="relative z-10 flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-400 mb-6">
             <Link href="/" className="hover:text-white transition-colors">
               Home
             </Link>
@@ -162,14 +180,15 @@ export default function WorkPage() {
             <span className="text-white font-bold">Selected Works &amp; Case Studies</span>
           </div>
 
-          <div className="max-w-3xl">
-            <h1 className="font-display font-bold text-4xl sm:text-5xl md:text-6xl tracking-tight text-white uppercase leading-[1.04] mb-3">
+          <div className="relative z-10 max-w-3xl dm-page-hero-aura">
+            <h1 className="dm-display-heading font-display font-bold text-4xl sm:text-5xl md:text-6xl tracking-tight uppercase leading-[1.04] mb-3">
               Selected Work
             </h1>
 
-            <p className="font-sans text-sm sm:text-base text-zinc-400 font-light leading-relaxed max-w-xl mb-6">
+            <p className="font-sans text-sm sm:text-base text-zinc-300/90 font-light leading-relaxed max-w-xl mb-6">
               Web platforms, commerce engines, social campaigns, and visual identity archives.
             </p>
+            <div className="dm-gilded-rule max-w-md" aria-hidden="true" />
           </div>
         </section>
 
@@ -335,6 +354,11 @@ export default function WorkPage() {
                           {proj.category}
                         </span>
                         <div className="flex items-center gap-1.5">
+                          {proj.slug === "north-6-agartala" && (
+                            <span className="px-2.5 py-1 rounded-full bg-[#F3E5AB]/20 backdrop-blur-md border border-[#F3E5AB]/55 text-[10px] font-mono font-bold text-[#F3E5AB] uppercase tracking-wider">
+                              FEATURED
+                            </span>
+                          )}
                           {proj.heroVideo && (
                             <span className="px-2 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/15 text-[10px] font-mono font-bold text-emerald-300 inline-flex items-center gap-1">
                               <Film className="w-2.5 h-2.5" />

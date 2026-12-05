@@ -294,22 +294,13 @@ export function Footer({ onOpenKundli, showStudioMap = true }: FooterProps) {
           </div>
         </div>
 
-        {/* Minimal Interactive Slingshot Stage (No Social Icon Orbs) */}
+        {/* Minimal Interactive Slingshot Stage (Feature intact, no instructional text) */}
         <div className="relative py-8 sm:py-10 border-b border-[rgba(232,232,227,0.09)]">
-          <div className="dm-surface-panel relative rounded-2xl sm:rounded-3xl px-3 sm:px-8 pt-7 sm:pt-9 pb-2 text-center select-none flex flex-col items-center overflow-hidden">
+          <div className="dm-surface-panel relative rounded-2xl sm:rounded-3xl px-3 sm:px-8 pt-6 sm:pt-8 pb-2 text-center select-none flex flex-col items-center overflow-hidden">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[min(90vw,560px)] h-40 rounded-full bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.08)_0%,transparent_72%)] blur-2xl"
             />
-            <div className="relative z-10 flex flex-col items-center gap-2 mb-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.03] border border-white/10 text-[10px] font-mono uppercase tracking-[0.24em] text-zinc-300">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]" aria-hidden="true" />
-                <span>Interactive Stage</span>
-              </div>
-              <p className="text-[11px] font-mono text-zinc-500">
-                Pull back the moustache emblem &amp; release to launch across the page
-              </p>
-            </div>
             <MoustacheSlingshot onOpenKundli={onOpenKundli} />
           </div>
         </div>

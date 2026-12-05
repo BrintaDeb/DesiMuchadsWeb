@@ -1406,31 +1406,6 @@ export function MoustacheSlingshot({ onOpenKundli }: MoustacheSlingshotProps) {
         ctx.fill();
       }
 
-      // Floating high-contrast prompt pill cleanly clamped inside viewport canvas
-      ctx.globalAlpha = clamp(hoverAlpha, 0, 1);
-      const labelText = isPulling ? `${Math.round(power * 100)}% LAUNCH POWER` : "PULL BACK · LET GO";
-      const fontSize = clamp(Math.round(S * 0.19), 9, 12);
-      ctx.font = `900 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-      const tw = ctx.measureText(labelText).width;
-      const pw = tw + 18;
-      const ph = fontSize + 12;
-      const rawBx = pocket.x - pw / 2;
-      const bx = clamp(rawBx, 8, Math.max(8, W - pw - 8));
-      const by = clamp(pocket.y - S * 0.88 - ph, 6, Math.max(6, H - ph - 6));
-
-      ctx.shadowColor = "rgba(0,0,0,0.45)";
-      ctx.shadowBlur = 10;
-      ctx.shadowOffsetY = 3;
-      ctx.fillStyle = isPulling ? "#FF6B2C" : "#FACC15";
-      ctx.beginPath();
-      roundedRect(ctx, bx, by, pw, ph, ph / 2);
-      ctx.fill();
-      ctx.shadowColor = "transparent";
-
-      ctx.fillStyle = "#09090B";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(labelText, bx + pw / 2, by + ph / 2 + 0.5);
       ctx.restore();
     }
 
@@ -1735,12 +1710,12 @@ export function MoustacheSlingshot({ onOpenKundli }: MoustacheSlingshotProps) {
       aria-label="DESI MUCHADS Interactive Slingshot Wordmark"
       className="dm-ss-section dm-ss-asleep relative w-full select-none pt-2 pb-14 sm:pb-20"
     >
-      {/* Single-Line Monochrome DESIMUCHADS Bold Wordmark with Interactive Slingshot Alongside */}
-      <div className="relative z-10 flex flex-row flex-nowrap items-center justify-center gap-2 sm:gap-5 md:gap-8 px-2 max-w-full pointer-events-none">
+      {/* Single-Line Monochrome DESIMUCHADS Wordmark Resized Proportionally with Interactive Slingshot */}
+      <div className="relative z-10 flex flex-row flex-nowrap items-center justify-center gap-3 sm:gap-6 md:gap-8 px-3 max-w-full pointer-events-none">
         <div className="text-center shrink min-w-0">
           <h2
             ref={headlineRef}
-            className="inline-flex flex-nowrap items-baseline justify-center whitespace-nowrap text-[clamp(1.625rem,6.8vw,5.4rem)] font-display font-black tracking-tight uppercase leading-[1]"
+            className="inline-flex flex-nowrap items-baseline justify-center whitespace-nowrap text-[clamp(1.35rem,4.6vw,3.85rem)] font-display font-black tracking-[0.02em] uppercase leading-[1]"
           >
             <span className="text-zinc-400 hover:text-white transition-colors duration-300 pointer-events-auto">
               DESI
@@ -1752,16 +1727,16 @@ export function MoustacheSlingshot({ onOpenKundli }: MoustacheSlingshotProps) {
               ADS
             </span>
           </h2>
-          <p className="mt-2 sm:mt-3 text-[9px] sm:text-xs md:text-sm font-mono tracking-widest text-zinc-400 uppercase font-medium">
+          <p className="mt-2 sm:mt-2.5 text-[9px] sm:text-[11px] md:text-xs font-mono tracking-[0.22em] text-zinc-400 uppercase font-medium">
             HIGH-CONVERSION PERFORMANCE MARKETING STUDIO
           </p>
         </div>
 
-        {/* Positioned Anchor Slot Directly Next to the Bold Letters */}
+        {/* Positioned Anchor Slot Directly Next to the Brand Wordmark */}
         <div
           ref={slotRef}
           aria-hidden="true"
-          className="w-[64px] sm:w-[116px] md:w-[152px] lg:w-[172px] h-[84px] sm:h-[132px] md:h-[164px] lg:h-[182px] shrink-0"
+          className="w-[62px] sm:w-[104px] md:w-[132px] lg:w-[148px] h-[78px] sm:h-[118px] md:h-[144px] lg:h-[158px] shrink-0"
         />
       </div>
 

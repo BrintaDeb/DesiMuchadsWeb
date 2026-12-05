@@ -235,7 +235,7 @@ export const AGENCY_SERVICES: ServiceItem[] = [
         a: "Generic templates are packed with bloated scripts that degrade mobile speed. Next.js delivers sub-second load times and significantly higher paid-traffic conversion rates.",
       },
     ],
-    projectSlugs: ["kartflow-headless", "darbar-fine-watches", "kisaandirect-agri"],
+    projectSlugs: ["north-6-agartala", "kartflow-headless", "darbar-fine-watches", "kisaandirect-agri"],
   },
   {
     id: "branding",

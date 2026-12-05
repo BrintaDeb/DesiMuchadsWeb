@@ -2,8 +2,10 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { MoustacheSVG } from "../common/Icons";
 import { sound } from "@/lib/sound";
+import { detectSoftwareWebGL } from "@/lib/threeWebglUtils";
 import {
   MOUSTACHE_3D_BODY,
   MOUSTACHE_3D_LEFT_QUILL,
@@ -48,25 +50,33 @@ export function ThreeHeroCenterpiece() {
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
     camera.position.set(0, 0, width < 400 ? 8.9 : isMobile ? 8.2 : 7.2);
 
+    const isSoftwareGl = detectSoftwareWebGL();
     const renderer = new THREE.WebGLRenderer({
       alpha: true,
-      antialias: !isMobile,
+      antialias: !isMobile && !isSoftwareGl,
       powerPreference: "high-performance",
     });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.35 : 2.0));
+    renderer.setPixelRatio(
+      isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, isMobile ? 1.35 : 2.0)
+    );
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.45;
+    renderer.toneMappingExposure = 1.25;
 
     container.appendChild(renderer.domElement);
 
-    // 2. High-End Studio Lighting Rig (Liquid Platinum & Titanium Chrome Setup)
-    // Cool Neutral Ambient Light
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.5);
-    scene.add(ambientLight);
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const envTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
+    scene.environment = envTarget.texture;
+    pmremGenerator.dispose();
 
-    // Key Light (Pure Diamond White from front-right)
-    const keyLight = new THREE.DirectionalLight(0xffffff, 3.8);
+    // 2. High-End Studio Lighting Rig (Warm Key + Cool Hemisphere Fill)
+    const hemiLight = new THREE.HemisphereLight(0xa5c4e8, 0x1a1510, 1.1);
+    scene.add(hemiLight);
+
+    // Key Light (Warm diamond key from front-right)
+    const keyLight = new THREE.DirectionalLight(0xfff1d6, 3.2);
     keyLight.position.set(3.5, 4.5, 6);
     scene.add(keyLight);
 
@@ -314,6 +324,7 @@ export function ThreeHeroCenterpiece() {
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
+      envTarget.dispose();
       renderer.dispose();
       bodyGeo.dispose();
       leftQuillGeo.dispose();

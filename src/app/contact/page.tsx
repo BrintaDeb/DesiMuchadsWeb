@@ -378,8 +378,8 @@ export default function ContactPage() {
       <main className="min-h-screen bg-transparent text-white pt-28 sm:pt-32 pb-20 font-display relative overflow-hidden">
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 space-y-16">
           {/* Header & Intro */}
-          <section>
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-white/10">
+          <section className="dm-page-hero-aura">
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-white/10">
               <div className="flex items-center gap-2 text-xs font-mono text-zinc-400 uppercase tracking-widest">
                 <Link href="/" className="hover:text-white transition-colors">
                   Home
@@ -388,14 +388,13 @@ export default function ContactPage() {
                 <span className="text-white font-bold">Contact</span>
               </div>
 
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/15 bg-white/5 text-xs font-mono text-zinc-300">
-                <span className="w-1.5 h-1.5 rounded-full bg-white/80" />
-                <span>IST // {liveIstTime || "12:00 PM"}</span>
+              <div className="inline-flex items-center gap-2 text-xs font-mono text-zinc-300 tabular-nums">
+                <span>IST · {liveIstTime || "12:00 PM"}</span>
               </div>
             </div>
 
-            <div className="max-w-3xl text-left space-y-3">
-              <h1 className="font-display font-black text-4xl sm:text-6xl tracking-tight uppercase leading-[0.98] text-white">
+            <div className="relative z-10 max-w-3xl text-left space-y-3">
+              <h1 className="dm-display-heading font-display font-black text-4xl sm:text-6xl tracking-tight uppercase leading-[0.98]">
                 Let&apos;s Talk Growth.
               </h1>
               <p className="text-sm sm:text-base text-zinc-300 font-sans font-normal leading-relaxed max-w-2xl">
@@ -406,6 +405,7 @@ export default function ContactPage() {
                 </a>
                 .
               </p>
+              <div className="dm-gilded-rule max-w-md pt-1" aria-hidden="true" />
             </div>
           </section>
 

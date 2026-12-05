@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { API_SECURITY_HEADERS } from "@/lib/security";
 
 export interface SentinelTargetCheck {
   id: string;
@@ -11,6 +12,7 @@ export interface SentinelTargetCheck {
 }
 
 const MONITORED_PLATFORMS = [
+  { id: "north-6", name: "NORTH 6 Cafe, Dining & Banquet", url: "https://north-6-web.vercel.app/" },
   { id: "youandme", name: "YOU & ME Photography", url: "https://youandme-smoky.vercel.app/" },
   { id: "saffron-sage", name: "Saffron & Sage Fine Dining", url: "https://restaurantweb-ruby.vercel.app/" },
   { id: "currycraft", name: "CurryCraft Cloud Kitchen", url: "https://food-website-ashy-nine.vercel.app/" },
@@ -62,12 +64,15 @@ export async function GET() {
     checks.reduce((acc, c) => acc + c.latencyMs, 0) / checks.length
   );
 
-  return NextResponse.json({
-    system: "Desi Muchads Platform Uptime Sentinel",
-    overallStatus: allHealthy ? "100% OPERATIONAL" : "DEGRADED STATUS",
-    averageLatencyMs: avgLatency,
-    verifiedPlatforms: checks.length,
-    timestamp,
-    checks,
-  });
+  return NextResponse.json(
+    {
+      system: "Desi Muchads Platform Uptime Sentinel",
+      overallStatus: allHealthy ? "100% OPERATIONAL" : "DEGRADED STATUS",
+      averageLatencyMs: avgLatency,
+      verifiedPlatforms: checks.length,
+      timestamp,
+      checks,
+    },
+    { headers: API_SECURITY_HEADERS }
+  );
 }

@@ -24,9 +24,53 @@ export interface ProjectItem {
   accentColor: string;
   techStack: string[];
   year: string;
+  iframeBlocked?: boolean;
 }
 
 export const AGENCY_PROJECTS: ProjectItem[] = [
+  // [PORTFOLIO WORK #0 — FEATURED] NORTH 6 Cafe, Dining & Banquet (north-6-agartala)
+  {
+    id: 33,
+    slug: "north-6-agartala",
+    client: "NORTH 6 Cafe, Dining & Banquet",
+    tagline: "Five-Cuisine Culinary Estate, Grand Banquet Slot Engine & WhatsApp KOT Platform",
+    category: "Web Development Services",
+    serviceId: "web-development",
+    heroStat: "500-GUEST BANQUET · 5 CUISINES",
+    liveUrl: "https://north-6-web.vercel.app/",
+    thumbnail: "/projects/north-6-hero.jpg",
+    fullImage: "/projects/north-6-full.jpg",
+    iframeBlocked: true,
+    desc: "NORTH 6 is Akhaura Border, Agartala's premier hospitality estate uniting an artisanal cafe, five curated dining cuisines, and three grand banquet spaces hosting up to 500 guests.",
+    mushkil:
+      "High-ticket wedding banquets, corporate conclaves, and multi-cuisine table orders were previously handled through fragmented phone calls and static PDF menus, slowing slot confirmations and manual per-plate catering estimates.",
+    jugaad:
+      "We architected a bespoke Next.js hospitality flagship on Vercel Edge featuring an interactive Estate/Facade/Hall showcase, a 4-step banquet slot & per-plate catering menu builder across 5 cuisines, live slot availability, instant WhatsApp KOT table ordering, and an operations admin desk.",
+    nateeja:
+      "Unified venue discovery and direct banquet reservations across The Grand Majestic Hall (500 guests), Akhaura Courtyard Lawn (350 guests), and The Canopy Terrace (80 guests), accelerating direct event bookings and instant table orders.",
+    stats: [
+      { label: "Banquet Capacity", val: "500 Guests" },
+      { label: "Curated Cuisines", val: "5 Kitchens" },
+      { label: "Event Venues", val: "3 Spaces" },
+      { label: "Reservation Flow", val: "4-Step Live" },
+    ],
+    deliverables: [
+      "Bespoke Next.js Hospitality & Banquet Web Flagship",
+      "4-Step Venue Slot, Package Tier & Catering Menu Builder",
+      "Five-Cuisine Interactive Dining Menu & WhatsApp KOT Tray",
+      "Estate / Facade / Hall Showcase & Operations Admin Portal",
+    ],
+    testimonial: {
+      quote:
+        "The level of detail in the decor and the seamless coordination made our wedding night absolutely magical. NORTH 6 isn't just a venue; it's an experience of true hospitality.",
+      author: "Sarah & Michael",
+      role: "Wedding Celebration Guests, NORTH 6 Agartala",
+    },
+    accentColor: "#2d6a4f",
+    techStack: ["Next.js", "TypeScript", "Tailwind CSS", "Vercel Edge", "WhatsApp KOT"],
+    year: "2025 - 2026",
+  },
+
   // [PORTFOLIO WORK #1] YOU & ME Photography (you-and-me-wedding-platform)
   {
     id: 1,

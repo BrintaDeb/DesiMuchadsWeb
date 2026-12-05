@@ -14,6 +14,7 @@ import { AGENCY_PROJECTS } from "@/data/projectsData";
 import { AGENCY_SERVICES } from "@/data/servicesData";
 import { FiligreeCorner } from "@/components/common/Icons";
 import { ProjectPreviewShowcase } from "@/components/casestudies/ProjectPreviewShowcase";
+import { WorkDetailPageSkeleton } from "@/components/casestudies/ProjectShowcaseSkeleton";
 import { DetailHeaderStrategyCta } from "@/components/cta/DetailPageAuditActions";
 import { Footer } from "@/components/footer/Footer";
 
@@ -79,16 +80,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default function ProjectDetailPage({ params }: PageProps) {
   return (
-    <React.Suspense
-      fallback={
-        <div className="min-h-screen bg-transparent flex items-center justify-center text-zinc-400 font-mono text-sm">
-          <div className="flex items-center gap-3">
-            <span className="w-2.5 h-2.5 rounded-full bg-white animate-ping" />
-            <span>Loading Desi Muchads Case Study...</span>
-          </div>
-        </div>
-      }
-    >
+    <React.Suspense fallback={<WorkDetailPageSkeleton />}>
       <ProjectDetailContent params={params} />
     </React.Suspense>
   );

@@ -19,12 +19,25 @@ import {
 } from "lucide-react";
 import { sound } from "@/lib/sound";
 import { ProjectItem, getProjectAssetType, ProjectAssetType } from "@/data/projectsData";
+import {
+  buildShowcaseMediaKey,
+  getShowcaseSafetyTimeoutMs,
+  resolveShowcaseSkeletonVariant,
+  shouldShowShowcaseSkeleton,
+} from "@/lib/showcaseSkeletonState";
+import {
+  ProjectPreviewShowcaseSkeleton,
+  ProjectViewportMediaSkeleton,
+} from "./ProjectShowcaseSkeleton";
+
+export { ProjectPreviewShowcaseSkeleton };
 
 interface ProjectPreviewShowcaseProps {
   project: ProjectItem;
   initialDeviceMode?: "desktop" | "mobile";
   className?: string;
   isStandalone?: boolean; // When rendered inline in /work/[slug] page
+  isLoading?: boolean; // Optional external loading state for async project data
   onClose?: () => void;
 }
 
@@ -33,6 +46,7 @@ export function ProjectPreviewShowcase({
   initialDeviceMode = "desktop",
   className = "",
   isStandalone = false,
+  isLoading = false,
   onClose,
 }: ProjectPreviewShowcaseProps) {
   const assetType: ProjectAssetType = getProjectAssetType(project);
@@ -40,29 +54,80 @@ export function ProjectPreviewShowcase({
   const [deviceMode, setDeviceMode] = useState<"desktop" | "mobile">(initialDeviceMode);
   const [zoomLevel, setZoomLevel] = useState<"fit" | "full">("fit");
   const [iframeKey, setIframeKey] = useState<number>(0);
-  const [iframeLoading, setIframeLoading] = useState<boolean>(true);
   const [previewMode, setPreviewMode] = useState<"experience" | "reel">("experience");
 
   // Detect real mobile screen width (< 768px)
   const isRealMobile = React.useSyncExternalStore(
-    () => () => { },
+    () => () => {},
     () => typeof window !== "undefined" && window.innerWidth < 768,
     () => false
   );
 
-  // Video state
+  // Determine active view mode (if real mobile, force full mobile layout for ergonomics)
+  const effectiveDeviceMode = isRealMobile && !isStandalone ? "mobile" : deviceMode;
+  const hasStudioReel = Boolean(project.heroVideo) && assetType !== "video_reel";
+  const showingStudioReel =
+    assetType === "video_reel" || (hasStudioReel && previewMode === "reel");
+  const activeVideoSrc = assetType === "video_reel" ? project.liveUrl : project.heroVideo || "";
+
+  // Keyed readiness tracking so switching projects, devices, modes, or reloading
+  // immediately restores the skeleton without synchronous setState in useEffect
+  const mediaKey = buildShowcaseMediaKey({
+    projectId: project.id,
+    assetType,
+    deviceMode: effectiveDeviceMode,
+    previewMode: showingStudioReel ? "reel" : "experience",
+    reloadCount: iframeKey,
+  });
+
+  const [readyKey, setReadyKey] = useState<string | null>(null);
+  const [timedOutKey, setTimedOutKey] = useState<string | null>(null);
+
+  const mediaReady = readyKey === mediaKey;
+  const timedOut = timedOutKey === mediaKey;
+  const showMediaSkeleton = shouldShowShowcaseSkeleton({
+    isLoadingProp: isLoading,
+    mediaReady,
+    timedOut,
+  });
+  const skeletonVariant = resolveShowcaseSkeletonVariant(assetType, showingStudioReel);
+
+  // Video & image refs for instant cache-hit detection
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [isMuted, setIsMuted] = useState<boolean>(true);
 
-  // Safety timeout on iframe spinner for internal demo storefronts
+  const markMediaReady = () => {
+    setReadyKey(mediaKey);
+  };
+
+  const handleImageRef = (img: HTMLImageElement | null) => {
+    if (img && img.complete && img.naturalWidth > 0) {
+      setReadyKey((prev) => (prev === mediaKey ? prev : mediaKey));
+    }
+  };
+
+  // Safety timeout so slow external frames or buffered reels never trap the user in a skeleton
   useEffect(() => {
-    if (assetType !== "internal_app") return;
-    const timer = setTimeout(() => {
-      setIframeLoading(false);
-    }, 2800);
-    return () => clearTimeout(timer);
-  }, [project.id, iframeKey, assetType]);
+    if (isLoading || mediaReady) return;
+    const timeoutMs = getShowcaseSafetyTimeoutMs(assetType);
+    const timer = window.setTimeout(() => {
+      setTimedOutKey(mediaKey);
+    }, timeoutMs);
+    return () => window.clearTimeout(timer);
+  }, [mediaKey, assetType, isLoading, mediaReady]);
+
+  // If the full project payload itself is still loading, render the geometry-matched outer skeleton
+  if (isLoading) {
+    return (
+      <ProjectPreviewShowcaseSkeleton
+        deviceMode={effectiveDeviceMode}
+        variant={skeletonVariant}
+        isStandalone={isStandalone}
+        className={className}
+      />
+    );
+  }
 
   const toggleVideoPlayback = () => {
     if (!videoRef.current) return;
@@ -84,20 +149,25 @@ export function ProjectPreviewShowcase({
     setIsMuted(nextMuted);
   };
 
-  // Determine active view mode (if real mobile, force full mobile layout for ergonomics)
-  const effectiveDeviceMode = isRealMobile && !isStandalone ? "mobile" : deviceMode;
-  const hasStudioReel = Boolean(project.heroVideo) && assetType !== "video_reel";
-  const showingStudioReel =
-    assetType === "video_reel" || (hasStudioReel && previewMode === "reel");
-  const activeVideoSrc = assetType === "video_reel" ? project.liveUrl : project.heroVideo || "";
-
   const renderReelPlayer = (isMobileFrame: boolean) => (
     <div
-      className={`relative w-full h-full flex items-center justify-center bg-black ${isMobileFrame ? "flex-1" : ""
-        }`}
+      className={`relative w-full h-full flex items-center justify-center bg-black ${
+        isMobileFrame ? "flex-1" : ""
+      }`}
     >
+      <ProjectViewportMediaSkeleton
+        variant="reel"
+        deviceMode={isMobileFrame ? "mobile" : "desktop"}
+        visible={showMediaSkeleton}
+        label={`Loading ${project.client} studio motion reel`}
+      />
       <video
-        ref={videoRef}
+        ref={(el) => {
+          videoRef.current = el;
+          if (el && el.readyState >= 2) {
+            setReadyKey((prev) => (prev === mediaKey ? prev : mediaKey));
+          }
+        }}
         key={`${activeVideoSrc}-${isMobileFrame ? "m" : "d"}`}
         src={activeVideoSrc}
         poster={project.thumbnail}
@@ -106,18 +176,27 @@ export function ProjectPreviewShowcase({
         muted={isMuted}
         playsInline
         preload="metadata"
-        className={isMobileFrame ? "w-full h-full object-cover" : "max-w-full max-h-full object-contain"}
+        onLoadedData={markMediaReady}
+        onCanPlay={markMediaReady}
+        onError={markMediaReady}
+        className={`transition-opacity duration-300 ${
+          showMediaSkeleton ? "opacity-0" : "opacity-100"
+        } ${isMobileFrame ? "w-full h-full object-cover" : "max-w-full max-h-full object-contain"}`}
       />
       <div
-        className={`absolute ${isMobileFrame ? "bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 p-2.5 rounded-xl border-white/20" : "bottom-4 inset-x-4 p-3 rounded-2xl border-white/15 gap-3 text-xs"
-          } bg-black/80 backdrop-blur-md border flex items-center justify-between font-mono z-20`}
+        className={`absolute ${
+          isMobileFrame
+            ? "bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 p-2.5 rounded-xl border-white/20"
+            : "bottom-4 inset-x-4 p-3 rounded-2xl border-white/15 gap-3 text-xs"
+        } bg-black/80 backdrop-blur-md border flex items-center justify-between font-mono z-30`}
       >
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={toggleVideoPlayback}
-            className={`${isMobileFrame ? "p-1.5 rounded-lg" : "p-2 rounded-xl"
-              } bg-white text-black hover:bg-zinc-200 transition-all font-bold cursor-pointer`}
+            className={`${
+              isMobileFrame ? "p-1.5 rounded-lg" : "p-2 rounded-xl"
+            } bg-white text-black hover:bg-zinc-200 transition-all font-bold cursor-pointer`}
             title={isPlaying ? "Pause Video" : "Play Video"}
           >
             {isPlaying ? (
@@ -129,8 +208,9 @@ export function ProjectPreviewShowcase({
           <button
             type="button"
             onClick={toggleVideoMute}
-            className={`${isMobileFrame ? "p-1.5 rounded-lg" : "p-2 rounded-xl"
-              } bg-white/10 hover:bg-white/20 text-white transition-all cursor-pointer`}
+            className={`${
+              isMobileFrame ? "p-1.5 rounded-lg" : "p-2 rounded-xl"
+            } bg-white/10 hover:bg-white/20 text-white transition-all cursor-pointer`}
             title={isMuted ? "Unmute Audio" : "Mute Audio"}
           >
             {isMuted ? (
@@ -146,8 +226,11 @@ export function ProjectPreviewShowcase({
           )}
         </div>
 
-        <div className={`flex items-center gap-2 ${isMobileFrame ? "text-[10.5px] text-[#F3E5AB] font-bold" : "text-zinc-400 text-[11px]"}`}>
-          {!isMobileFrame && <span className="w-2 h-2 rounded-full bg-[#D4AF37] animate-pulse" />}
+        <div
+          className={`flex items-center gap-2 ${
+            isMobileFrame ? "text-[10.5px] text-[#F3E5AB] font-bold" : "text-zinc-400 text-[11px]"
+          }`}
+        >
           <span>{isMobileFrame ? "9:16 STUDIO REEL" : "HD STUDIO MOTION REEL"}</span>
         </div>
       </div>
@@ -155,7 +238,12 @@ export function ProjectPreviewShowcase({
   );
 
   return (
-    <div className={`w-full h-full flex-1 flex flex-col min-h-0 ${className} relative`}>
+    <div
+      data-testid="project-preview-showcase"
+      data-loading={showMediaSkeleton ? "true" : "false"}
+      data-device-mode={effectiveDeviceMode}
+      className={`w-full h-full flex-1 flex flex-col min-h-0 ${className} relative`}
+    >
       {/* Dynamic Ambient Aura Glow in Brand Accent Color */}
       <div
         className="absolute inset-0 blur-3xl opacity-20 pointer-events-none transition-all duration-700 -z-10"
@@ -190,10 +278,11 @@ export function ProjectPreviewShowcase({
                   setPreviewMode("experience");
                   setIsPlaying(true);
                 }}
-                className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer inline-flex items-center gap-1.5 ${previewMode === "experience"
-                  ? "bg-white text-black font-bold"
-                  : "text-zinc-400 hover:text-white"
-                  }`}
+                className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                  previewMode === "experience"
+                    ? "bg-white text-black font-bold"
+                    : "text-zinc-400 hover:text-white"
+                }`}
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                 <span>Storefront</span>
@@ -205,10 +294,11 @@ export function ProjectPreviewShowcase({
                   setPreviewMode("reel");
                   setIsPlaying(true);
                 }}
-                className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer inline-flex items-center gap-1.5 ${previewMode === "reel"
-                  ? "bg-[#D4AF37] text-black font-bold"
-                  : "text-zinc-400 hover:text-white"
-                  }`}
+                className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                  previewMode === "reel"
+                    ? "bg-[#D4AF37] text-black font-bold"
+                    : "text-zinc-400 hover:text-white"
+                }`}
               >
                 <Film className="w-3 h-3" />
                 <span>Motion Reel</span>
@@ -258,10 +348,11 @@ export function ProjectPreviewShowcase({
                   sound.playPluck(140);
                   setDeviceMode("desktop");
                 }}
-                className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${deviceMode === "desktop"
-                  ? "bg-white/20 text-white font-bold"
-                  : "text-zinc-500 hover:text-white"
-                  }`}
+                className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
+                  deviceMode === "desktop"
+                    ? "bg-white/20 text-white font-bold"
+                    : "text-zinc-500 hover:text-white"
+                }`}
                 title="Desktop Studio View"
               >
                 <Monitor className="w-3.5 h-3.5" />
@@ -273,10 +364,11 @@ export function ProjectPreviewShowcase({
                   sound.playPluck(160);
                   setDeviceMode("mobile");
                 }}
-                className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${deviceMode === "mobile"
-                  ? "bg-white/20 text-white font-bold"
-                  : "text-zinc-500 hover:text-white"
-                  }`}
+                className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
+                  deviceMode === "mobile"
+                    ? "bg-white/20 text-white font-bold"
+                    : "text-zinc-500 hover:text-white"
+                }`}
                 title="iPhone 16 Pro View"
               >
                 <Smartphone className="w-3.5 h-3.5" />
@@ -285,21 +377,22 @@ export function ProjectPreviewShowcase({
             </div>
           )}
 
-          {/* Frame Reload Button (For iframes) */}
-          {(assetType === "internal_app" || assetType === "external_app") && (
-            <button
-              type="button"
-              onClick={() => {
-                sound.playPluck(150);
-                setIframeKey((k) => k + 1);
-                setIframeLoading(true);
-              }}
-              className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-zinc-400 hover:text-white transition-colors cursor-pointer"
-              title="Reload Frame"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-            </button>
-          )}
+          {/* Frame Reload Button (For embeddable iframes) */}
+          {(assetType === "internal_app" || assetType === "external_app") &&
+            !project.iframeBlocked && (
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playPluck(150);
+                  setIframeKey((k) => k + 1);
+                }}
+                aria-label="Reload Frame"
+                className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                title="Reload Frame"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+              </button>
+            )}
 
           {/* Direct External Link */}
           <a
@@ -316,16 +409,17 @@ export function ProjectPreviewShowcase({
         </div>
       </div>
 
-      {/* Main Viewport Container (Fills 100% of available space) */}
-      <div className="relative flex-1 w-full h-full min-h-0 flex items-center justify-center overflow-hidden p-2 sm:p-4">
+      {/* Main Viewport Container (Fixed standalone height prevents CLS across Desktop/Mobile & Loading/Ready) */}
+      <div
+        className={`relative w-full min-h-0 flex items-center justify-center overflow-hidden p-2 sm:p-4 ${
+          isStandalone ? "shrink-0 h-[540px] sm:h-[680px]" : "flex-1 h-full"
+        }`}
+      >
         {effectiveDeviceMode === "desktop" ? (
           /* =========================================================================
              DESKTOP STUDIO MONITOR SHELL (Expanded full-width macOS Window Chrome)
              ========================================================================= */
-          <div
-            className={`w-full h-full flex-1 min-h-0 ${isStandalone ? "h-[540px] sm:h-[680px]" : ""
-              } rounded-2xl overflow-hidden border border-white/20 bg-zinc-950 shadow-[0_25px_70px_rgba(0,0,0,0.95)] relative flex flex-col`}
-          >
+          <div className="w-full h-full flex-1 min-h-0 rounded-2xl overflow-hidden border border-white/20 bg-zinc-950 shadow-[0_25px_70px_rgba(0,0,0,0.95)] relative flex flex-col">
             {/* macOS Chrome Header Bar */}
             <div className="px-4 py-2 bg-zinc-900/90 border-b border-white/10 flex items-center justify-between text-xs font-mono text-zinc-400 shrink-0 z-20 backdrop-blur-md">
               <div className="flex items-center gap-2.5">
@@ -346,7 +440,9 @@ export function ProjectPreviewShowcase({
                   {project.client}
                 </span>
                 <span className="text-zinc-600 hidden sm:inline">•</span>
-                <span className="text-zinc-400 text-[10px] hidden sm:inline">{project.category}</span>
+                <span className="text-zinc-400 text-[10px] hidden sm:inline">
+                  {project.category}
+                </span>
               </div>
 
               {/* Minimal Address Bar */}
@@ -378,15 +474,27 @@ export function ProjectPreviewShowcase({
               {/* 2. VISUAL SHOWCASE (Artwork / Posters) */}
               {!showingStudioReel && assetType === "visual_showcase" && (
                 <div className="relative w-full h-full overflow-y-auto overscroll-contain bg-zinc-950 flex flex-col items-center">
+                  <ProjectViewportMediaSkeleton
+                    variant="artwork"
+                    deviceMode="desktop"
+                    visible={showMediaSkeleton}
+                    label={`Loading ${project.client} master artwork`}
+                  />
                   <div className="w-full flex-1 flex items-center justify-center p-3 sm:p-6">
                     <img
+                      ref={handleImageRef}
                       src={project.liveUrl}
                       alt={`${project.client} High-Resolution Master Artwork`}
-                      className={`transition-all duration-500 rounded-lg shadow-2xl ${zoomLevel === "fit"
-                        ? "max-w-full max-h-[70vh] object-contain"
-                        : "w-auto max-w-none object-cover"
-                        }`}
-                      loading="lazy"
+                      onLoad={markMediaReady}
+                      onError={markMediaReady}
+                      className={`transition-all duration-500 rounded-lg shadow-2xl ${
+                        showMediaSkeleton ? "opacity-0" : "opacity-100"
+                      } ${
+                        zoomLevel === "fit"
+                          ? "max-w-full max-h-[70vh] object-contain"
+                          : "w-auto max-w-none object-cover"
+                      }`}
+                      loading="eager"
                     />
                   </div>
                 </div>
@@ -395,11 +503,22 @@ export function ProjectPreviewShowcase({
               {/* 3. CANVA DECK SHOWCASE */}
               {!showingStudioReel && assetType === "canva_deck" && (
                 <div className="relative w-full h-full flex flex-col items-center justify-between bg-zinc-950 p-4 sm:p-6 overflow-hidden">
+                  <ProjectViewportMediaSkeleton
+                    variant="deck"
+                    deviceMode="desktop"
+                    visible={showMediaSkeleton}
+                    label={`Loading ${project.client} slide deck`}
+                  />
                   <div className="relative flex-1 w-full flex items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-black">
                     <img
+                      ref={handleImageRef}
                       src={project.thumbnail}
                       alt={`${project.client} Slide Deck Preview`}
-                      className="w-full h-full object-cover object-center"
+                      onLoad={markMediaReady}
+                      onError={markMediaReady}
+                      className={`w-full h-full object-cover object-center transition-opacity duration-300 ${
+                        showMediaSkeleton ? "opacity-0" : "opacity-100"
+                      }`}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none" />
 
@@ -430,28 +549,62 @@ export function ProjectPreviewShowcase({
               )}
 
               {/* 4. LIVE INTERACTIVE WEB PLATFORM & DEMO STOREFRONT (Internal Next.js & External Production Apps) */}
-              {!showingStudioReel && (assetType === "internal_app" || assetType === "external_app") && (
-                <div className="relative w-full h-full bg-black">
-                  {iframeLoading && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#09090b]/95 backdrop-blur-md z-10">
-                      <div className="w-6 h-6 rounded-full border-2 border-white/15 border-t-white animate-spin mb-2.5" />
-                      <span className="font-mono text-[11px] text-zinc-400 tracking-wider uppercase">
-                        Loading Live Storefront...
-                      </span>
+              {!showingStudioReel &&
+                (assetType === "internal_app" || assetType === "external_app") &&
+                (project.iframeBlocked ? (
+                  <div className="relative w-full h-full bg-zinc-950 overflow-y-auto overscroll-contain">
+                    <ProjectViewportMediaSkeleton
+                      variant="storefront"
+                      deviceMode="desktop"
+                      visible={showMediaSkeleton}
+                      label={`Loading ${project.client} website preview`}
+                    />
+                    <img
+                      ref={handleImageRef}
+                      src={project.fullImage || project.thumbnail}
+                      alt={`${project.client} Full Website Preview`}
+                      onLoad={markMediaReady}
+                      onError={markMediaReady}
+                      className={`w-full h-auto block transition-opacity duration-300 ${
+                        showMediaSkeleton ? "opacity-0" : "opacity-100"
+                      }`}
+                    />
+                    <div className="sticky bottom-4 inset-x-0 flex justify-center px-4 pointer-events-none">
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => sound.playChime()}
+                        className="pointer-events-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-black/85 hover:bg-white text-white hover:text-black border border-white/25 backdrop-blur-md font-display font-bold text-xs uppercase tracking-wider shadow-[0_12px_36px_rgba(0,0,0,0.75)] transition-all"
+                      >
+                        <span>Open Interactive Live Site</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
                     </div>
-                  )}
-                  <iframe
-                    key={`${project.id}-${iframeKey}-desktop`}
-                    src={project.liveUrl}
-                    onLoad={() => setIframeLoading(false)}
-                    className="w-full h-full border-0"
-                    title={`${project.client} Live Showcase`}
-                    allow="accelerometer; gyroscope; autoplay; fullscreen; clipboard-write"
-                    sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-top-navigation allow-top-navigation-by-user-activation"
-                    loading="eager"
-                  />
-                </div>
-              )}
+                  </div>
+                ) : (
+                  <div className="relative w-full h-full bg-[#0a0a0d]">
+                    <ProjectViewportMediaSkeleton
+                      variant="storefront"
+                      deviceMode="desktop"
+                      visible={showMediaSkeleton}
+                      label={`Loading ${project.client} live storefront`}
+                    />
+                    <iframe
+                      key={`${project.id}-${iframeKey}-desktop`}
+                      src={project.liveUrl}
+                      onLoad={markMediaReady}
+                      onError={markMediaReady}
+                      className={`w-full h-full border-0 transition-opacity duration-300 ${
+                        showMediaSkeleton ? "opacity-0" : "opacity-100"
+                      }`}
+                      title={`${project.client} Live Showcase`}
+                      allow="accelerometer; gyroscope; autoplay; fullscreen; clipboard-write"
+                      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-top-navigation allow-top-navigation-by-user-activation"
+                      loading="eager"
+                    />
+                  </div>
+                ))}
             </div>
           </div>
         ) : (
@@ -459,10 +612,11 @@ export function ProjectPreviewShowcase({
              MOBILE VIEW (Optimized for both real phones & simulated iPhone 16 Pro)
              ========================================================================= */
           <div
-            className={`relative flex flex-col overflow-hidden ${isRealMobile
-              ? "w-full h-full flex-1 rounded-none border-0 bg-black"
-              : `w-[360px] sm:w-[380px] h-[92%] max-h-[740px] rounded-[48px] border-[10px] border-zinc-800 shadow-[0_25px_80px_rgba(0,0,0,0.98)] bg-black ring-1 ring-white/20`
-              }`}
+            className={`relative flex flex-col overflow-hidden ${
+              isRealMobile
+                ? "w-full h-full flex-1 rounded-none border-0 bg-black"
+                : "w-[360px] sm:w-[380px] h-full max-h-[648px] rounded-[48px] border-[10px] border-zinc-800 shadow-[0_25px_80px_rgba(0,0,0,0.98)] bg-black ring-1 ring-white/20"
+            }`}
           >
             {/* Dynamic Island / Status Bar (Only in desktop simulated iPhone view) */}
             {!isRealMobile && (
@@ -470,7 +624,7 @@ export function ProjectPreviewShowcase({
                 <span className="font-bold tracking-tight">9:41</span>
                 <div className="w-24 h-4 bg-black rounded-full border border-white/15 flex items-center justify-between px-2 shadow">
                   <span className="w-1.5 h-1.5 rounded-full bg-white/30" />
-                  <span className="w-2 h-2 rounded-full bg-[#D4AF37]/80 animate-pulse" />
+                  <span className="w-2 h-2 rounded-full bg-[#D4AF37]/80" />
                 </div>
                 <div className="flex items-center gap-1.5 text-[10px]">
                   <span>5G</span>
@@ -483,32 +637,67 @@ export function ProjectPreviewShowcase({
 
             {/* Mobile Viewport Body */}
             <div
-              className={`relative flex-1 w-full h-full min-h-0 bg-black flex flex-col overflow-hidden ${!isRealMobile ? "pt-8 pb-2" : ""
-                }`}
+              className={`relative flex-1 w-full h-full min-h-0 bg-black flex flex-col overflow-hidden ${
+                !isRealMobile ? "pt-8 pb-2" : ""
+              }`}
             >
               {/* Internal Demo Storefront & External Production Platform in Mobile */}
-              {!showingStudioReel && (assetType === "internal_app" || assetType === "external_app") && (
-                <div className="relative flex-1 w-full h-full bg-black">
-                  {iframeLoading && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#09090b]/95 backdrop-blur-md z-10">
-                      <div className="w-6 h-6 rounded-full border-2 border-white/15 border-t-white animate-spin mb-2" />
-                      <span className="font-mono text-[10px] text-zinc-400 uppercase tracking-wider">
-                        Loading Storefront...
-                      </span>
+              {!showingStudioReel &&
+                (assetType === "internal_app" || assetType === "external_app") &&
+                (project.iframeBlocked ? (
+                  <div className="relative flex-1 w-full h-full bg-zinc-950 overflow-y-auto overscroll-contain scrollbar-none">
+                    <ProjectViewportMediaSkeleton
+                      variant="storefront"
+                      deviceMode="mobile"
+                      visible={showMediaSkeleton}
+                      label={`Loading ${project.client} mobile preview`}
+                    />
+                    <img
+                      ref={handleImageRef}
+                      src={project.fullImage || project.thumbnail}
+                      alt={`${project.client} Mobile Preview`}
+                      onLoad={markMediaReady}
+                      onError={markMediaReady}
+                      className={`w-full h-auto block transition-opacity duration-300 ${
+                        showMediaSkeleton ? "opacity-0" : "opacity-100"
+                      }`}
+                    />
+                    <div className="sticky bottom-3 inset-x-0 flex justify-center px-3 pointer-events-none">
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => sound.playChime()}
+                        className="pointer-events-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-black/85 hover:bg-white text-white hover:text-black border border-white/25 backdrop-blur-md font-display font-bold text-[11px] uppercase tracking-wider shadow-xl transition-all"
+                      >
+                        <span>Open Live Site</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
                     </div>
-                  )}
-                  <iframe
-                    key={`${project.id}-${iframeKey}-mobile`}
-                    src={project.liveUrl}
-                    onLoad={() => setIframeLoading(false)}
-                    className="w-full h-full border-0"
-                    title={`${project.client} Mobile Showcase`}
-                    allow="accelerometer; gyroscope; autoplay; fullscreen; clipboard-write"
-                    sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-top-navigation allow-top-navigation-by-user-activation"
-                    loading="eager"
-                  />
-                </div>
-              )}
+                  </div>
+                ) : (
+                  <div className="relative flex-1 w-full h-full bg-[#0a0a0d]">
+                    <ProjectViewportMediaSkeleton
+                      variant="storefront"
+                      deviceMode="mobile"
+                      visible={showMediaSkeleton}
+                      label={`Loading ${project.client} mobile storefront`}
+                    />
+                    <iframe
+                      key={`${project.id}-${iframeKey}-mobile`}
+                      src={project.liveUrl}
+                      onLoad={markMediaReady}
+                      onError={markMediaReady}
+                      className={`w-full h-full border-0 transition-opacity duration-300 ${
+                        showMediaSkeleton ? "opacity-0" : "opacity-100"
+                      }`}
+                      title={`${project.client} Mobile Showcase`}
+                      allow="accelerometer; gyroscope; autoplay; fullscreen; clipboard-write"
+                      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-top-navigation allow-top-navigation-by-user-activation"
+                      loading="eager"
+                    />
+                  </div>
+                ))}
 
               {/* Video Reel in Mobile */}
               {showingStudioReel && renderReelPlayer(true)}
@@ -516,25 +705,45 @@ export function ProjectPreviewShowcase({
               {/* Visual Showcase in Mobile */}
               {!showingStudioReel && assetType === "visual_showcase" && (
                 <div className="relative flex-1 w-full h-full overflow-y-auto overscroll-contain bg-zinc-950 p-2 scrollbar-none flex flex-col items-center justify-center">
+                  <ProjectViewportMediaSkeleton
+                    variant="artwork"
+                    deviceMode="mobile"
+                    visible={showMediaSkeleton}
+                    label={`Loading ${project.client} mobile visual showcase`}
+                  />
                   <img
+                    ref={handleImageRef}
                     src={project.liveUrl}
                     alt={`${project.client} Mobile Visual Showcase`}
-                    className="w-full h-auto object-contain rounded-lg shadow"
-                    loading="lazy"
+                    onLoad={markMediaReady}
+                    onError={markMediaReady}
+                    className={`w-full h-auto object-contain rounded-lg shadow transition-opacity duration-300 ${
+                      showMediaSkeleton ? "opacity-0" : "opacity-100"
+                    }`}
+                    loading="eager"
                   />
                 </div>
               )}
 
-
-
               {/* Canva Deck in Mobile */}
               {!showingStudioReel && assetType === "canva_deck" && (
                 <div className="relative flex-1 w-full h-full flex flex-col justify-between p-3 bg-zinc-950">
+                  <ProjectViewportMediaSkeleton
+                    variant="deck"
+                    deviceMode="mobile"
+                    visible={showMediaSkeleton}
+                    label={`Loading ${project.client} mobile slide deck`}
+                  />
                   <div className="relative flex-1 w-full rounded-xl overflow-hidden border border-white/10 bg-black">
                     <img
+                      ref={handleImageRef}
                       src={project.thumbnail}
                       alt={`${project.client} Canva Presentation`}
-                      className="w-full h-full object-cover"
+                      onLoad={markMediaReady}
+                      onError={markMediaReady}
+                      className={`w-full h-full object-cover transition-opacity duration-300 ${
+                        showMediaSkeleton ? "opacity-0" : "opacity-100"
+                      }`}
                     />
                   </div>
                   <div className="mt-2 text-center">
@@ -564,3 +773,4 @@ export function ProjectPreviewShowcase({
     </div>
   );
 }
+

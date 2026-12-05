@@ -2,6 +2,7 @@
 
 import React from "react";
 import { ConstellationCanvas } from "@/components/hero/ConstellationCanvas";
+import { ThreeSiteAtmosphere } from "@/components/three/ThreeSiteAtmosphere";
 
 /**
  * Authentic Royal Indian Cultural Artistry & Architecture Background
@@ -12,8 +13,9 @@ import { ConstellationCanvas } from "@/components/hero/ConstellationCanvas";
  *    - Displays full lotus motifs and peacock feathers across phone screens
  * 2. Desktop View (>= 768px):
  *    - Full panoramic high-fidelity cover with 14% opacity
- * 3. Interactive Micro-Star Constellation Canvas
- * 4. Atmospheric Heritage Radiance Glows
+ * 3. Route-Aware Three.js 3D Spatial Atmosphere (gimbal rings & instanced micro-facets)
+ * 4. Interactive Micro-Star Constellation Canvas
+ * 5. Atmospheric Heritage Radiance Glows
  */
 export function IndianArtBackgroundOverlay() {
   return (
@@ -49,21 +51,24 @@ export function IndianArtBackgroundOverlay() {
         style={{ background: "radial-gradient(ellipse at 50% 35%, rgba(8,8,7,0.34) 0%, transparent 72%)" }}
       />
 
-      {/* 4. Interactive Micro-Star Constellation Canvas */}
+      {/* 4. Route-Aware Three.js 3D Spatial Atmosphere */}
+      <ThreeSiteAtmosphere />
+
+      {/* 5. Interactive Micro-Star Constellation Canvas */}
       <ConstellationCanvas />
 
-      {/* 5. Atmospheric Heritage Radiance Halos */}
+      {/* 6. Atmospheric Heritage Radiance Halos */}
       <div
         className="hidden sm:block absolute top-1/4 -left-32 w-96 h-96 rounded-full pointer-events-none"
         style={{ background: "radial-gradient(circle, rgba(255,255,255,0.035) 0%, transparent 70%)" }}
       />
       <div
         className="hidden sm:block absolute bottom-1/4 right-0 w-96 h-96 rounded-full pointer-events-none"
-        style={{ background: "radial-gradient(circle, rgba(212,175,55,0.032) 0%, transparent 70%)" }}
+        style={{ background: "radial-gradient(circle, rgba(212,175,55,0.038) 0%, transparent 70%)" }}
       />
       <div
         className="hidden sm:block absolute top-2/3 left-1/3 w-[500px] h-[500px] rounded-full pointer-events-none"
-        style={{ background: "radial-gradient(circle, rgba(212,175,55,0.028) 0%, transparent 70%)" }}
+        style={{ background: "radial-gradient(circle, rgba(212,175,55,0.032) 0%, transparent 70%)" }}
       />
     </div>
   );

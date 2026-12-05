@@ -150,6 +150,32 @@ export function WorkAutoCarousel({
             <ChevronRight className="w-5 h-5 text-white" />
           </button>
         </div>
+
+        {/* Direct Featured Project Quick-Jump Strip */}
+        <div className="w-full max-w-3xl overflow-x-auto scrollbar-none pb-1 pr-6 [mask-image:linear-gradient(to_right,black_90%,transparent)]">
+          <div className="flex items-center justify-start sm:justify-center gap-1.5 w-max mx-auto px-1">
+            {projects.slice(0, 10).map((proj, idx) => {
+              const isCurrent = idx === safeActiveIndex;
+              return (
+                <button
+                  key={proj.id}
+                  type="button"
+                  onClick={() => navigateTo(idx)}
+                  className={`px-3 py-1.5 rounded-lg text-[10.5px] font-mono uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer touch-manipulation border ${
+                    isCurrent
+                      ? "bg-[#F3E5AB] text-black border-[#F3E5AB] font-bold shadow-sm"
+                      : "bg-white/[0.03] text-zinc-400 hover:text-white border-white/10 hover:border-white/25"
+                  }`}
+                >
+                  <span className="opacity-65 mr-1.5 tabular-nums">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <span>{proj.client.split(" ")[0] === "NORTH" ? "NORTH 6" : proj.client.split(" ").slice(0, 2).join(" ")}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
       {/* 3. Open Airy Hairline Summary Bar */}
