@@ -166,13 +166,13 @@ export default function WorkPage() {
     <div className="min-h-screen max-w-full overflow-x-clip bg-transparent text-white selection:bg-white selection:text-black">
       <Navbar onOpenKundli={() => setIsKundliOpen(true)} />
 
-      <main className="pt-24 sm:pt-28 md:pt-32 pb-24 max-w-full overflow-x-clip">
+      <main className="pt-20 sm:pt-28 md:pt-32 pb-20 max-w-full overflow-x-clip">
         {/* 1. Header Section */}
-        <section className="relative px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto mb-16 overflow-hidden text-left">
+        <section className="relative px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto mb-10 sm:mb-16 overflow-hidden text-left">
           <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[320px] sm:w-[700px] h-[250px] sm:h-[350px] bg-white/[0.03] blur-[100px] sm:blur-[120px] rounded-full pointer-events-none" />
 
           {/* Breadcrumb */}
-          <div className="relative z-10 flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-400 mb-6">
+          <div className="relative z-10 flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-400 mb-5 sm:mb-6">
             <Link href="/" className="hover:text-white transition-colors">
               Home
             </Link>
@@ -185,7 +185,7 @@ export default function WorkPage() {
               Selected Work
             </h1>
 
-            <p className="font-sans text-sm sm:text-base text-zinc-300/90 font-light leading-relaxed max-w-xl mb-6">
+            <p className="font-sans text-sm sm:text-base text-zinc-300/90 font-light leading-relaxed max-w-xl mb-5 sm:mb-6">
               Web platforms, commerce engines, social campaigns, and visual identity archives.
             </p>
             <div className="dm-gilded-rule max-w-md" aria-hidden="true" />
@@ -195,10 +195,10 @@ export default function WorkPage() {
         <SectionDivider />
 
         {/* 2. Filter, Instant Search & View Mode Switcher Toolbar */}
-        <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto my-12 text-left">
-          <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 p-4 rounded-2xl bg-[#121215] border border-white/10 shadow-lg">
+        <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto my-8 sm:my-12 text-left">
+          <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3.5 sm:gap-4 p-3.5 sm:p-4 rounded-2xl bg-[#121215] border border-white/10 shadow-lg">
             {/* Filter Pills */}
-            <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-2 lg:pb-0 pr-8 scrollbar-none [mask-image:linear-gradient(to_right,black_88%,transparent)]">
+            <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-1.5 lg:pb-0 pr-8 scrollbar-none [mask-image:linear-gradient(to_right,black_88%,transparent)]">
               {FILTER_PILLS.map((pill) => (
                 <button
                   key={pill.id}
@@ -206,7 +206,7 @@ export default function WorkPage() {
                     sound.playPluck(150);
                     setSelectedCategory(pill.id);
                   }}
-                  className={`px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-mono uppercase tracking-wider transition-all whitespace-nowrap shrink-0 cursor-pointer touch-manipulation ${selectedCategory === pill.id
+                  className={`px-3.5 py-2 min-h-[44px] sm:min-h-[40px] rounded-xl text-xs font-mono uppercase tracking-wider transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.97] whitespace-nowrap shrink-0 cursor-pointer touch-manipulation ${selectedCategory === pill.id
                     ? "bg-white text-black font-bold shadow-md"
                     : "text-zinc-400 hover:text-white bg-white/[0.02] border border-white/5 hover:border-white/15"
                     }`}
@@ -226,7 +226,7 @@ export default function WorkPage() {
                     sound.playPluck(140);
                     setViewMode("carousel");
                   }}
-                  className={`flex-1 sm:flex-initial px-3 py-2 min-h-[40px] rounded-lg text-[11px] sm:text-xs font-mono font-bold uppercase transition-all flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation ${viewMode === "carousel"
+                  className={`flex-1 sm:flex-initial px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg text-[11px] sm:text-xs font-mono font-bold uppercase transition-[background-color,color,transform] duration-200 active:scale-[0.97] flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation ${viewMode === "carousel"
                     ? "bg-white text-black shadow"
                     : "text-zinc-400 hover:text-white"
                     }`}
@@ -242,7 +242,7 @@ export default function WorkPage() {
                     sound.playPluck(150);
                     setViewMode("grid");
                   }}
-                  className={`flex-1 sm:flex-initial px-3 py-2 min-h-[40px] rounded-lg text-[11px] sm:text-xs font-mono font-bold uppercase transition-all flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation ${viewMode === "grid"
+                  className={`flex-1 sm:flex-initial px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg text-[11px] sm:text-xs font-mono font-bold uppercase transition-[background-color,color,transform] duration-200 active:scale-[0.97] flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation ${viewMode === "grid"
                     ? "bg-white text-black shadow"
                     : "text-zinc-400 hover:text-white"
                     }`}
@@ -257,7 +257,7 @@ export default function WorkPage() {
                     sound.playPluck(160);
                     setViewMode("showcase");
                   }}
-                  className={`flex-1 sm:flex-initial px-3 py-2 min-h-[40px] rounded-lg text-[11px] sm:text-xs font-mono font-bold uppercase transition-all flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation ${viewMode === "showcase"
+                  className={`flex-1 sm:flex-initial px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg text-[11px] sm:text-xs font-mono font-bold uppercase transition-[background-color,color,transform] duration-200 active:scale-[0.97] flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation ${viewMode === "showcase"
                     ? "bg-white text-black shadow"
                     : "text-zinc-400 hover:text-white"
                     }`}
@@ -431,7 +431,7 @@ export default function WorkPage() {
                         <button
                           type="button"
                           onClick={() => handleOpenPreview(proj)}
-                          className="flex-1 py-2 px-3 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-white text-[11px] font-mono uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="flex-1 min-h-[44px] sm:min-h-[38px] py-2 px-3 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-white text-[11px] font-mono uppercase tracking-wider transition-[background-color,transform] duration-200 active:scale-[0.98] flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation"
                         >
                           <Maximize2 className="w-3 h-3" />
                           <span>Inspect Work</span>
@@ -439,8 +439,9 @@ export default function WorkPage() {
 
                         <Link
                           href={`/work/${proj.slug}`}
-                          className="p-2 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-zinc-300 hover:text-white transition-all"
+                          className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] p-2 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-zinc-300 hover:text-white transition-[background-color,color,transform] duration-200 active:scale-95 flex items-center justify-center touch-manipulation"
                           title="View Full Case Study"
+                          aria-label={`View ${proj.client} Case Study`}
                         >
                           <ArrowRight className="w-3.5 h-3.5" />
                         </Link>
@@ -751,7 +752,7 @@ export default function WorkPage() {
 
                   {/* Testimonial Quote */}
                   {activeProject.testimonial && (
-                    <div className="p-6 rounded-2xl bg-white/[0.03] border-l-2 border-white pl-6 space-y-2">
+                    <div className="p-6 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2">
                       <p className="text-sm sm:text-base text-zinc-200 italic font-sans leading-relaxed">
                         &ldquo;{activeProject.testimonial.quote}&rdquo;
                       </p>

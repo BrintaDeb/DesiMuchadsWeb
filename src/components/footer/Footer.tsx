@@ -296,10 +296,10 @@ export function Footer({ onOpenKundli, showStudioMap = true }: FooterProps) {
 
         {/* Minimal Interactive Slingshot Stage (Feature intact, no instructional text) */}
         <div className="relative py-8 sm:py-10 border-b border-[rgba(232,232,227,0.09)]">
-          <div className="dm-surface-panel relative rounded-2xl sm:rounded-3xl px-3 sm:px-8 pt-6 sm:pt-8 pb-2 text-center select-none flex flex-col items-center overflow-hidden">
+          <div className="dm-surface-panel relative rounded-2xl sm:rounded-3xl px-3 sm:px-8 py-2 sm:py-4 text-center select-none flex flex-col items-center justify-center overflow-hidden">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[min(90vw,560px)] h-40 rounded-full bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.08)_0%,transparent_72%)] blur-2xl"
+              className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90vw,640px)] h-44 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(212,175,55,0.09)_0%,transparent_72%)] blur-2xl"
             />
             <MoustacheSlingshot onOpenKundli={onOpenKundli} />
           </div>

@@ -260,11 +260,11 @@ export function MoustacheSlingshot({ onOpenKundli }: MoustacheSlingshotProps) {
       const sr = slotRef.current ? slotRef.current.getBoundingClientRect() : null;
       const hasSlot = Boolean(sr && sr.width > 0);
       S = hasSlot && sr
-        ? clamp(Math.min(sr.width * 0.45, sr.height * 0.4), 30, 74)
-        : clamp(Math.min(W * 0.14, H * 0.24), 34, 72);
+        ? clamp(Math.min(sr.width * 0.46, sr.height * 0.42), 30, 78)
+        : clamp(Math.min(W * 0.14, H * 0.24), 34, 76);
       size = S * 1.55;
       A.x = hasSlot && sr ? sr.left - r.left + sr.width * 0.5 : W * 0.5;
-      A.y = hasSlot && sr ? sr.top - r.top + sr.height * 0.42 : H * 0.38;
+      A.y = hasSlot && sr ? sr.top - r.top + sr.height * 0.44 : H * 0.42;
       R.x = A.x;
       R.y = A.y + S * 0.04;
       const bottomClearance = Math.max(72, H - R.y - size * 0.38);
@@ -1708,35 +1708,35 @@ export function MoustacheSlingshot({ onOpenKundli }: MoustacheSlingshotProps) {
       ref={rootRef}
       role="region"
       aria-label="DESI MUCHADS Interactive Slingshot Wordmark"
-      className="dm-ss-section dm-ss-asleep relative w-full select-none pt-2 pb-14 sm:pb-20"
+      className="dm-ss-section dm-ss-asleep relative w-full select-none flex flex-col items-center justify-center py-10 sm:py-14 md:py-16"
     >
-      {/* Single-Line Monochrome DESIMUCHADS Wordmark Resized Proportionally with Interactive Slingshot */}
-      <div className="relative z-10 flex flex-row flex-nowrap items-center justify-center gap-3 sm:gap-6 md:gap-8 px-3 max-w-full pointer-events-none">
-        <div className="text-center shrink min-w-0">
+      {/* Centered Monumental DESIMUCHADS Wordmark Proportionally Balanced with Interactive Catapult */}
+      <div className="relative z-10 flex flex-row flex-nowrap items-center justify-center gap-3 sm:gap-6 md:gap-9 px-2 sm:px-4 max-w-full pointer-events-none">
+        <div className="flex flex-col items-center justify-center text-center shrink min-w-0">
           <h2
             ref={headlineRef}
-            className="inline-flex flex-nowrap items-baseline justify-center whitespace-nowrap text-[clamp(1.35rem,4.6vw,3.85rem)] font-display font-black tracking-[0.02em] uppercase leading-[1]"
+            className="inline-flex flex-nowrap items-baseline justify-center whitespace-nowrap text-[clamp(1.65rem,6.3vw,5.65rem)] font-display font-black tracking-[-0.02em] uppercase leading-[0.94]"
           >
             <span className="text-zinc-400 hover:text-white transition-colors duration-300 pointer-events-auto">
               DESI
             </span>
-            <span className="text-white pointer-events-auto">
+            <span className="bg-gradient-to-b from-white via-[#f7f4ec] to-[#d9d3c3] bg-clip-text text-transparent pointer-events-auto">
               MUCH
             </span>
-            <span className="text-zinc-400 hover:text-white transition-colors duration-300 pointer-events-auto">
+            <span className="text-[#F3E5AB]/90 hover:text-[#F3E5AB] transition-colors duration-300 pointer-events-auto">
               ADS
             </span>
           </h2>
-          <p className="mt-2 sm:mt-2.5 text-[9px] sm:text-[11px] md:text-xs font-mono tracking-[0.22em] text-zinc-400 uppercase font-medium">
+          <p className="mt-2.5 sm:mt-3.5 text-[8.5px] sm:text-[11px] md:text-xs font-mono tracking-[0.2em] sm:tracking-[0.28em] text-zinc-400 uppercase font-medium">
             HIGH-CONVERSION PERFORMANCE MARKETING STUDIO
           </p>
         </div>
 
-        {/* Positioned Anchor Slot Directly Next to the Brand Wordmark */}
+        {/* Positioned Catapult Anchor Slot Centered Alongside the Brand Wordmark */}
         <div
           ref={slotRef}
           aria-hidden="true"
-          className="w-[62px] sm:w-[104px] md:w-[132px] lg:w-[148px] h-[78px] sm:h-[118px] md:h-[144px] lg:h-[158px] shrink-0"
+          className="w-[62px] sm:w-[114px] md:w-[140px] lg:w-[162px] h-[82px] sm:h-[132px] md:h-[158px] lg:h-[176px] shrink-0"
         />
       </div>
 

@@ -262,20 +262,29 @@ export function WorkDetailPageSkeleton() {
     >
       <div className="max-w-6xl mx-auto space-y-12">
         {/* Hero Card Skeleton */}
-        <div className="rounded-3xl p-8 sm:p-14 border border-white/10 bg-[#0d0d10]/70 space-y-6">
-          <div className="flex items-center gap-3">
-            <div className="h-6 w-28 rounded-full dm-skeleton-block" />
-            <div className="h-6 w-36 rounded-full dm-skeleton-block" />
-            <div className="h-6 w-16 rounded-full dm-skeleton-block" />
+        <div className="space-y-4">
+          <div className="rounded-3xl p-6 sm:p-12 border border-white/10 bg-[#0d0d10]/70 space-y-6">
+            <div className="h-3.5 w-64 rounded-md dm-skeleton-block" />
+            <div className="h-12 sm:h-16 w-3/4 max-w-2xl rounded-xl dm-skeleton-block" />
+            <div className="space-y-2.5 max-w-3xl">
+              <div className="h-5 w-full rounded-md dm-skeleton-block" />
+              <div className="h-5 w-4/5 rounded-md dm-skeleton-block" />
+            </div>
+            <div className="flex flex-wrap gap-4 pt-2">
+              <div className="h-12 w-56 rounded-xl dm-skeleton-block" />
+              <div className="h-12 w-48 rounded-xl dm-skeleton-block" />
+            </div>
           </div>
-          <div className="h-12 sm:h-16 w-3/4 max-w-2xl rounded-xl dm-skeleton-block" />
-          <div className="space-y-2.5 max-w-3xl">
-            <div className="h-5 w-full rounded-md dm-skeleton-block" />
-            <div className="h-5 w-4/5 rounded-md dm-skeleton-block" />
-          </div>
-          <div className="flex flex-wrap gap-4 pt-2">
-            <div className="h-12 w-60 rounded-xl dm-skeleton-block" />
-            <div className="h-12 w-48 rounded-xl dm-skeleton-block" />
+
+          {/* 4-Column Executive Spec Strip Skeleton */}
+          <div className="rounded-2xl border border-white/10 bg-[#0d0d10]/70 grid grid-cols-2 lg:grid-cols-4 overflow-hidden">
+            {[0, 1, 2, 3].map((idx) => (
+              <div key={idx} className="p-4 sm:p-6 border-r border-b border-white/[0.08] space-y-2">
+                <div className="h-2.5 w-24 rounded-md dm-skeleton-block" />
+                <div className="h-5 w-3/4 rounded-md dm-skeleton-block" />
+                <div className="h-3 w-2/3 rounded-md dm-skeleton-block" />
+              </div>
+            ))}
           </div>
         </div>
 

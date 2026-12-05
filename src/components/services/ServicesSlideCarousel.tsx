@@ -21,6 +21,8 @@ import {
 import { ServiceItem } from "@/data/servicesData";
 import { sound } from "@/lib/sound";
 import { haptics } from "@/lib/haptics";
+import { formatShortServiceLabel } from "@/lib/homepageShowcase";
+import { computeCardTilt } from "@/lib/aboutMotion";
 
 interface ServicesSlideCarouselProps {
   services: ServiceItem[];
@@ -356,6 +358,38 @@ export function ServicesSlideCarousel({
 
   return (
     <div className="w-full max-w-full relative flex flex-col items-center overflow-x-clip">
+      {/* 0. One-Click Discipline Quick-Jump Rail */}
+      <div
+        data-testid="services-quick-jump"
+        className="w-full max-w-5xl overflow-x-auto scrollbar-none pb-2 mb-2 px-1"
+      >
+        <div className="flex items-center justify-start md:justify-center gap-1.5 w-max mx-auto">
+          {services.map((service, idx) => {
+            const isCurrent = idx === safeIndex;
+            return (
+              <button
+                key={service.id}
+                type="button"
+                data-testid={`service-jump-${service.id}`}
+                aria-pressed={isCurrent}
+                onClick={() => {
+                  setAutoPlay(false);
+                  navigateTo(idx);
+                }}
+                className={`px-3.5 py-2 min-h-[44px] rounded-xl border font-mono text-[11px] uppercase tracking-[0.14em] whitespace-nowrap transition-all active:scale-[0.98] cursor-pointer touch-manipulation ${
+                  isCurrent
+                    ? "bg-[#F3E5AB] text-[#09090b] border-[#F3E5AB] font-bold shadow-[0_8px_24px_rgba(243,229,171,0.22)]"
+                    : "bg-[#0d0d10]/70 text-zinc-400 hover:text-white border-white/[0.1] hover:border-[#D4AF37]/45"
+                }`}
+              >
+                <span className="opacity-65 mr-1.5 tabular-nums">0{idx + 1}</span>
+                <span>{formatShortServiceLabel(service.title)}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* 1. Calm 3D Monograph Gallery Stage */}
       <div
         className="relative w-full h-[375px] xs:h-[405px] sm:h-[470px] md:h-[500px] flex items-center justify-center overflow-hidden sm:overflow-visible select-none touch-pan-y my-2"
@@ -569,7 +603,7 @@ export function ServicesSlideCarousel({
             type="button"
             onClick={handlePrev}
             aria-label="Previous Service"
-            className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-full bg-[#0d0d10]/80 hover:bg-white/[0.08] border border-white/15 hover:border-[#D4AF37]/50 text-zinc-300 hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer touch-manipulation"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-[#0d0d10]/80 hover:bg-white/[0.08] border border-white/15 hover:border-[#D4AF37]/50 text-zinc-300 hover:text-white flex items-center justify-center transition-all active:scale-[0.96] cursor-pointer touch-manipulation"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -587,8 +621,8 @@ export function ServicesSlideCarousel({
                 setAutoPlay((p) => !p);
               }}
               aria-pressed={autoPlay}
-              className={`px-2.5 py-1 rounded-full border font-mono text-[10px] uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer touch-manipulation ${autoPlay
-                ? "bg-[#D4AF37]/12 border-[#F3E5AB]/50 text-[#F3E5AB]"
+              className={`px-3 py-1.5 min-h-[36px] rounded-full border font-mono text-[10px] uppercase tracking-wider flex items-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer touch-manipulation ${autoPlay
+                ? "bg-[#D4AF37]/15 border-[#F3E5AB]/55 text-[#F3E5AB]"
                 : "bg-[#0d0d10]/70 border-white/12 text-zinc-400 hover:text-white hover:border-white/25"
                 }`}
             >
@@ -601,7 +635,7 @@ export function ServicesSlideCarousel({
             type="button"
             onClick={handleNext}
             aria-label="Next Service"
-            className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-full bg-[#0d0d10]/80 hover:bg-white/[0.08] border border-white/15 hover:border-[#D4AF37]/50 text-zinc-300 hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer touch-manipulation"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-[#0d0d10]/80 hover:bg-white/[0.08] border border-white/15 hover:border-[#D4AF37]/50 text-zinc-300 hover:text-white flex items-center justify-center transition-all active:scale-[0.96] cursor-pointer touch-manipulation"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -629,9 +663,32 @@ export function ServicesSlideCarousel({
         )}
       </div>
 
-      {/* 3. Open Airy Hairline Details Strip */}
+      {/* 3. Open Airy Hairline Details Strip with Pointer Brass Spotlight */}
       <div className="w-full max-w-2xl px-4 sm:px-0">
-        <div className="dm-surface-panel rounded-2xl p-4 sm:p-5">
+        <div
+          data-testid="active-service-panel"
+          data-service-id={activeService.id}
+          onMouseMove={(e) => {
+            if (isMobile) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const tilt = computeCardTilt(e.clientX, e.clientY, rect, 4);
+            e.currentTarget.style.setProperty("--panel-x", `${tilt.spotX.toFixed(1)}%`);
+            e.currentTarget.style.setProperty("--panel-y", `${tilt.spotY.toFixed(1)}%`);
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.setProperty("--panel-x", "50%");
+            e.currentTarget.style.setProperty("--panel-y", "50%");
+          }}
+          className="group/panel relative overflow-hidden dm-surface-panel rounded-2xl p-4 sm:p-5 border border-white/[0.11] hover:border-[#D4AF37]/38 transition-colors"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-0 group-hover/panel:opacity-100 transition-opacity duration-300"
+            style={{
+              background:
+                "radial-gradient(280px circle at var(--panel-x, 50%) var(--panel-y, 50%), rgba(243,229,171,0.12), transparent 70%)",
+            }}
+          />
           <AnimatePresence mode="wait">
             <motion.div
               key={activeService.slug}
@@ -639,12 +696,12 @@ export function ServicesSlideCarousel({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.2 }}
-              className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-left"
+              className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-left"
             >
               <div className="space-y-1 min-w-0 flex-1">
-                <div className="flex items-center gap-2 font-mono text-[10.5px] text-zinc-300/90">
+                <div className="flex items-center gap-2 font-mono text-[10.5px] text-zinc-300/90 tabular-nums">
                   <span className="text-[#F3E5AB] font-medium">{activeService.metric}</span>
-                  <span className="text-zinc-500">·</span>
+                  <span className="text-zinc-500">&middot;</span>
                   <span className="truncate">{activeService.specs.targetKpi}</span>
                 </div>
                 <h3 className="font-display font-bold text-lg text-white uppercase tracking-tight [word-spacing:0.06em] truncate">
@@ -655,7 +712,7 @@ export function ServicesSlideCarousel({
               <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
                 <Link
                   href={`/services/${activeService.slug}`}
-                  className="flex-1 sm:flex-initial py-2 px-4 min-h-[38px] rounded-full bg-[#f5f3ec] hover:bg-[#F3E5AB] text-black text-[11px] font-display font-bold tracking-wider uppercase whitespace-nowrap text-center transition-all flex items-center justify-center gap-1.5 shadow-sm"
+                  className="flex-1 sm:flex-initial py-2.5 px-4 min-h-[44px] rounded-full bg-[#f5f3ec] hover:bg-[#F3E5AB] text-[#09090b] text-[11px] font-display font-bold tracking-wider uppercase whitespace-nowrap text-center transition-all active:scale-[0.98] flex items-center justify-center gap-1.5 shadow-sm touch-manipulation"
                 >
                   <span>Details</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -667,7 +724,7 @@ export function ServicesSlideCarousel({
                     onOpenKundli();
                   }}
                   type="button"
-                  className="flex-1 sm:flex-initial py-2 px-4 min-h-[38px] rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/15 hover:border-[#D4AF37]/50 text-zinc-200 hover:text-white text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition-all text-center cursor-pointer touch-manipulation"
+                  className="flex-1 sm:flex-initial py-2.5 px-4 min-h-[44px] rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/15 hover:border-[#D4AF37]/50 text-zinc-200 hover:text-white text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition-all active:scale-[0.98] text-center cursor-pointer touch-manipulation"
                 >
                   Audit
                 </button>

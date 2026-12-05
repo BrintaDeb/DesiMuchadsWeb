@@ -2,20 +2,18 @@
 
 import React from "react";
 import { ConstellationCanvas } from "@/components/hero/ConstellationCanvas";
-import { ThreeSiteAtmosphere } from "@/components/three/ThreeSiteAtmosphere";
 
 /**
  * Authentic Royal Indian Cultural Artistry & Architecture Background
  * Renders globally across all sections and pages:
  * 1. Mobile View (< 768px):
  *    - Seamless, high-visibility vertical pattern tiling (440px width)
- *    - Elevated 24% opacity with rich gold contrast
+ *    - Elevated opacity with rich gold contrast
  *    - Displays full lotus motifs and peacock feathers across phone screens
  * 2. Desktop View (>= 768px):
  *    - Full panoramic high-fidelity cover with 14% opacity
- * 3. Route-Aware Three.js 3D Spatial Atmosphere (gimbal rings & instanced micro-facets)
- * 4. Interactive Micro-Star Constellation Canvas
- * 5. Atmospheric Heritage Radiance Glows
+ * 3. Interactive Micro-Star Constellation Canvas
+ * 4. Atmospheric Heritage Radiance Glows
  */
 export function IndianArtBackgroundOverlay() {
   return (
@@ -51,10 +49,7 @@ export function IndianArtBackgroundOverlay() {
         style={{ background: "radial-gradient(ellipse at 50% 35%, rgba(8,8,7,0.34) 0%, transparent 72%)" }}
       />
 
-      {/* 4. Route-Aware Three.js 3D Spatial Atmosphere */}
-      <ThreeSiteAtmosphere />
-
-      {/* 5. Interactive Micro-Star Constellation Canvas */}
+      {/* 4. Interactive Micro-Star Constellation Canvas */}
       <ConstellationCanvas />
 
       {/* 6. Atmospheric Heritage Radiance Halos */}

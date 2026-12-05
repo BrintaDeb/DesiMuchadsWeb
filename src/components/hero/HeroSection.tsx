@@ -515,6 +515,15 @@ export function HeroSection({
     if (!isDesktopPointer) return;
 
     const handleMove = (e: PointerEvent) => {
+      if (sectionRef.current) {
+        const rect = sectionRef.current.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          const px = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+          const py = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+          sectionRef.current.style.setProperty("--hero-x", `${px.toFixed(1)}%`);
+          sectionRef.current.style.setProperty("--hero-y", `${py.toFixed(1)}%`);
+        }
+      }
       if (!headlineRef.current) return;
       const nx = (e.clientX / window.innerWidth - 0.5) * 2;
       const ny = (e.clientY / window.innerHeight - 0.5) * 2;
@@ -524,6 +533,10 @@ export function HeroSection({
     const handleLeave = () => {
       if (headlineRef.current) {
         headlineRef.current.style.transform = "perspective(1600px) rotateX(0deg) rotateY(0deg)";
+      }
+      if (sectionRef.current) {
+        sectionRef.current.style.setProperty("--hero-x", "50%");
+        sectionRef.current.style.setProperty("--hero-y", "42%");
       }
     };
 
@@ -539,12 +552,22 @@ export function HeroSection({
     <section
       ref={sectionRef}
       id="hero"
-      className="relative min-h-[calc(100svh-3.5rem)] lg:min-h-[92svh] pt-20 xs:pt-24 sm:pt-32 lg:pt-36 pb-24 sm:pb-20 flex flex-col items-center justify-center overflow-hidden bg-transparent text-[#e8e8e3] font-display scroll-mt-24"
+      className="relative min-h-[calc(100svh-3.5rem)] lg:min-h-[92svh] pt-16 xs:pt-20 sm:pt-32 lg:pt-36 pb-14 sm:pb-18 flex flex-col items-center justify-center overflow-hidden bg-transparent text-[#e8e8e3] font-display scroll-mt-24"
     >
       {/* Soft Center Readability Vignette (keeps Indian art pattern vivid at edges while making typography razor sharp) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_62%_50%_at_50%_48%,rgba(8,8,10,0.72)_0%,rgba(8,8,10,0.34)_52%,transparent_80%)]"
+      />
+
+      {/* Desktop Pointer-Tracked Warm Brass Stage Spotlight */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none hidden lg:block absolute inset-0 transition-opacity duration-700"
+        style={{
+          background:
+            "radial-gradient(520px circle at var(--hero-x, 50%) var(--hero-y, 42%), rgba(212,175,55,0.11), transparent 72%)",
+        }}
       />
 
       {/* Architectural Poster Corner Brackets (Complementary to Preloader's Radial Chakra) */}
@@ -720,12 +743,12 @@ export function HeroSection({
           projectOffset={projectOffset}
           onCycleProject={cycleProject}
           onInspectProject={handleInspectProject}
-          sizeClassName="lg:hidden mt-5 mb-2 w-[min(46vw,176px)] aspect-square"
+          sizeClassName="lg:hidden mt-4 mb-1.5 w-[min(42vw,164px)] aspect-square"
         />
 
-        {/* Subtitle & Clean Action Row */}
+        {/* Subtitle, CTAs & Studio Proof Strip */}
         <div
-          className={`mt-5 sm:mt-10 flex flex-col items-center space-y-4 sm:space-y-6 max-w-xl ${heroReady ? "dm-mj-cta-reveal" : "opacity-0"
+          className={`mt-4 sm:mt-10 flex flex-col items-center space-y-4 sm:space-y-6 w-full max-w-2xl ${heroReady ? "dm-mj-cta-reveal" : "opacity-0"
             }`}
         >
           <p className="text-xs sm:text-sm md:text-base text-zinc-300/90 font-sans font-light leading-relaxed max-w-md px-2 sm:px-0">
@@ -748,6 +771,42 @@ export function HeroSection({
             >
               SELECTED WORK
             </BreydaqsButton>
+          </div>
+
+          {/* Unboxed Hairline Studio Proof Strip */}
+          <div className="w-full pt-4 sm:pt-5 border-t border-white/[0.09] grid grid-cols-2 sm:grid-cols-4 gap-y-3 sm:gap-y-0 sm:divide-x sm:divide-white/[0.09] text-center">
+            <div className="px-2">
+              <div className="font-display font-bold text-sm sm:text-base text-[#F3E5AB] tabular-nums tracking-tight">
+                5.8X
+              </div>
+              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
+                Blended ROAS
+              </div>
+            </div>
+            <div className="px-2">
+              <div className="font-display font-bold text-sm sm:text-base text-white tabular-nums tracking-tight">
+                {totalProjects}
+              </div>
+              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
+                Flagships Shipped
+              </div>
+            </div>
+            <div className="px-2">
+              <div className="font-display font-bold text-sm sm:text-base text-white tabular-nums tracking-tight">
+                99
+              </div>
+              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
+                PageSpeed Core
+              </div>
+            </div>
+            <div className="px-2">
+              <div className="font-display font-bold text-sm sm:text-base text-white tracking-[0.08em]">
+                BLR &middot; DEL &middot; BOM
+              </div>
+              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
+                Pan-India Studio
+              </div>
+            </div>
           </div>
         </div>
       </div>

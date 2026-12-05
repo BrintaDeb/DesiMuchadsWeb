@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { motion, useReducedMotion } from "framer-motion";
 
 export function SectionDivider({
   label,
@@ -9,23 +10,49 @@ export function SectionDivider({
   label?: string;
   sublabel?: string;
 }) {
+  const prefersReduced = useReducedMotion();
+
   return (
     <div
       aria-hidden={!label && !sublabel}
-      className="relative py-5 sm:py-7 flex flex-col items-center justify-center overflow-hidden w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+      className="relative py-6 sm:py-8 flex flex-col items-center justify-center overflow-hidden w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
     >
       <div className="flex items-center justify-center w-full gap-4">
-        <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-white/[0.08] to-[#D4AF37]/30" />
+        <motion.div
+          initial={prefersReduced ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0.25 }}
+          whileInView={{ scaleX: 1, opacity: 1 }}
+          viewport={{ once: true, amount: 0.6 }}
+          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+          className="h-[1px] flex-1 origin-right bg-gradient-to-r from-transparent via-white/[0.1] to-[#D4AF37]/40 will-change-transform"
+        />
 
         {label ? (
-          <span className="font-mono text-[10px] tracking-[0.26em] text-zinc-400 uppercase">
+          <motion.span
+            initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 4 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.6 }}
+            transition={{ duration: 0.45, delay: 0.12 }}
+            className="font-mono text-[10px] tracking-[0.26em] text-zinc-400 uppercase"
+          >
             {label}
-          </span>
+          </motion.span>
         ) : (
-          <span className="w-1.5 h-1.5 rotate-45 bg-[#D4AF37]/55 shadow-[0_0_10px_rgba(212,175,55,0.45)] shrink-0" />
+          <motion.span
+            initial={prefersReduced ? { scale: 1, opacity: 1 } : { scale: 0.4, opacity: 0 }}
+            whileInView={{ scale: 1, opacity: 1 }}
+            viewport={{ once: true, amount: 0.6 }}
+            transition={{ duration: 0.45, delay: 0.15 }}
+            className="w-1.5 h-1.5 rotate-45 bg-[#F3E5AB]/75 shadow-[0_0_12px_rgba(212,175,55,0.55)] shrink-0"
+          />
         )}
 
-        <div className="h-[1px] flex-1 bg-gradient-to-l from-transparent via-white/[0.08] to-[#D4AF37]/30" />
+        <motion.div
+          initial={prefersReduced ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0.25 }}
+          whileInView={{ scaleX: 1, opacity: 1 }}
+          viewport={{ once: true, amount: 0.6 }}
+          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+          className="h-[1px] flex-1 origin-left bg-gradient-to-l from-transparent via-white/[0.1] to-[#D4AF37]/40 will-change-transform"
+        />
       </div>
 
       {sublabel && (
@@ -36,3 +63,4 @@ export function SectionDivider({
     </div>
   );
 }
+

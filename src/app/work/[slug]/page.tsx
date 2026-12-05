@@ -17,6 +17,7 @@ import { ProjectPreviewShowcase } from "@/components/casestudies/ProjectPreviewS
 import { WorkDetailPageSkeleton } from "@/components/casestudies/ProjectShowcaseSkeleton";
 import { DetailHeaderStrategyCta } from "@/components/cta/DetailPageAuditActions";
 import { Footer } from "@/components/footer/Footer";
+import { buildCaseStudySpecs } from "@/lib/caseStudySpecs";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -108,6 +109,7 @@ async function ProjectDetailContent({ params }: PageProps) {
           ? "branding"
           : project.serviceId;
   const matchedService = AGENCY_SERVICES.find((s) => s.id === normalizedServiceId);
+  const caseStudySpecs = buildCaseStudySpecs(project);
 
   const articleImage = project.thumbnail.startsWith("/")
     ? `https://desimuchads.in${project.thumbnail}`
@@ -243,94 +245,120 @@ async function ProjectDetailContent({ params }: PageProps) {
       </header>
 
       {/* Main Content */}
-      <main className="relative max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-20 space-y-20">
+      <main className="relative max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 md:py-16 space-y-12 sm:space-y-16">
         {/* Breadcrumb Navigation */}
         <div className="flex items-center gap-2 text-xs font-mono text-zinc-400">
           <Link href="/" className="hover:text-white transition-colors">
             Home
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-zinc-600" />
-          <Link href="/#work" className="hover:text-white transition-colors">
+          <Link href="/work" className="hover:text-white transition-colors">
             Portfolio Work
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-zinc-600" />
-          <span className="text-white font-bold">{project.client}</span>
+          <span className="text-white font-bold truncate">{project.client}</span>
         </div>
 
-        {/* Hero Section */}
-        <div className="relative rounded-2xl sm:rounded-3xl p-5 sm:p-12 md:p-16 bg-[#121215] border border-white/15 border-t-white/30 shadow-2xl overflow-hidden">
-          {/* Filigree decorative corners */}
-          <div className="absolute top-4 left-4 opacity-30 pointer-events-none">
-            <FiligreeCorner className="w-6 h-6 text-white" position="top-left" />
-          </div>
-          <div className="absolute top-4 right-4 opacity-30 pointer-events-none">
-            <FiligreeCorner className="w-6 h-6 text-white" position="top-right" />
-          </div>
-
-          <div className="max-w-4xl">
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-6">
-              <span className="px-3.5 py-1.5 rounded-full bg-white text-black font-metric text-xs font-black tracking-wider uppercase shadow-md">
-                {project.heroStat}
-              </span>
-              <span className="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-mono text-zinc-300">
-                {project.category}
-              </span>
-              <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-mono text-zinc-400">
-                {project.year}
-              </span>
+        {/* Hero Section + Attached Executive Spec Strip */}
+        <div className="space-y-4">
+          <div className="relative rounded-2xl sm:rounded-3xl p-5 sm:p-10 md:p-14 bg-[#121215]/95 border border-white/15 border-t-white/25 shadow-2xl overflow-hidden">
+            {/* Filigree decorative corners */}
+            <div className="absolute top-4 left-4 opacity-30 pointer-events-none">
+              <FiligreeCorner className="w-6 h-6 text-white" position="top-left" />
+            </div>
+            <div className="absolute top-4 right-4 opacity-30 pointer-events-none">
+              <FiligreeCorner className="w-6 h-6 text-white" position="top-right" />
             </div>
 
-            <h1 className="font-display font-black text-3xl sm:text-5xl md:text-6xl lg:text-7xl tracking-tight text-white uppercase leading-none mb-6">
-              {project.client}
-            </h1>
+            <div className="max-w-4xl">
+              {/* Clean unboxed editorial metadata */}
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono mb-4 sm:mb-5">
+                <span className="text-[#F3E5AB] font-bold tracking-wider uppercase tabular-nums">
+                  {project.heroStat}
+                </span>
+                <span aria-hidden="true" className="text-zinc-600">·</span>
+                <span className="text-zinc-300">{project.category}</span>
+                <span aria-hidden="true" className="text-zinc-600">·</span>
+                <span className="text-zinc-400 tabular-nums">{project.year}</span>
+              </div>
 
-            <p className="text-lg sm:text-2xl text-zinc-300 font-medium leading-relaxed font-sans mb-8">
-              {project.tagline}
-            </p>
+              <h1 className="font-display font-black text-3xl sm:text-5xl md:text-6xl lg:text-7xl tracking-tight text-white uppercase leading-[0.98] mb-4 sm:mb-6 text-balance">
+                {project.client}
+              </h1>
 
-            <p className="text-sm sm:text-base text-zinc-400 leading-relaxed font-sans max-w-3xl mb-10">
-              {project.desc}
-            </p>
+              <p className="text-base sm:text-2xl text-zinc-200 font-medium leading-relaxed font-sans mb-4 sm:mb-6">
+                {project.tagline}
+              </p>
 
-            {/* CTA & Live Links */}
-            <div className="flex flex-wrap items-center gap-4">
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="px-8 py-4 rounded-xl bg-white hover:bg-zinc-200 text-black font-display text-sm font-black tracking-wider uppercase transition-all shadow-[0_0_25px_rgba(255,255,255,0.2)] hover:scale-105 active:scale-95 inline-flex items-center gap-2"
-              >
-                <span>OPEN LIVE INTERACTIVE PREVIEW</span>
-                <ExternalLink className="w-4 h-4" />
-              </a>
-              {matchedService && (
-                <Link
-                  href={`/services/${matchedService.slug}`}
-                  className="px-6 py-4 rounded-xl bg-white/10 hover:bg-white/20 text-white font-mono text-xs font-bold uppercase tracking-wider transition-all border border-white/15"
+              <p className="text-sm sm:text-base text-zinc-400 leading-relaxed font-sans max-w-3xl mb-7 sm:mb-9">
+                {project.desc}
+              </p>
+
+              {/* CTA & Live Links */}
+              <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 sm:gap-4">
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-6 sm:px-8 py-3.5 sm:py-4 min-h-[48px] rounded-xl bg-white hover:bg-[#F3E5AB] text-black font-display text-xs sm:text-sm font-black tracking-wider uppercase transition-[background-color,transform] duration-200 shadow-[0_0_25px_rgba(255,255,255,0.16)] active:scale-[0.98] inline-flex items-center justify-center gap-2 touch-manipulation"
                 >
-                  Explore {matchedService.title} ➔
-                </Link>
-              )}
+                  <span>Open Live Preview</span>
+                  <ExternalLink className="w-4 h-4 shrink-0" />
+                </a>
+                {matchedService && (
+                  <Link
+                    href={`/services/${matchedService.slug}`}
+                    className="px-5 sm:px-6 py-3.5 sm:py-4 min-h-[48px] rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-white font-mono text-xs font-bold uppercase tracking-wider transition-[background-color,transform] duration-200 active:scale-[0.98] border border-white/15 inline-flex items-center justify-center gap-2 touch-manipulation"
+                  >
+                    <span>Explore {matchedService.title}</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                  </Link>
+                )}
+              </div>
             </div>
           </div>
+
+          {/* Executive Case Study Spec Strip (Deliverables · Discipline · Stack · Primary Impact) */}
+          <dl
+            data-testid="case-study-spec-strip"
+            aria-label="Case Study Specifications"
+            className="dm-surface-panel rounded-2xl overflow-hidden grid grid-cols-2 lg:grid-cols-4 -mr-px -mb-px"
+          >
+            {caseStudySpecs.map((spec) => (
+              <div
+                key={spec.id}
+                className="p-4 sm:p-6 border-r border-b border-white/[0.08] flex flex-col justify-between gap-1.5 text-left"
+              >
+                <dt className="text-[10.5px] font-mono uppercase tracking-[0.16em] text-zinc-500">
+                  {spec.label}
+                </dt>
+                <dd
+                  className={`font-display font-bold text-sm sm:text-base tracking-tight leading-snug tabular-nums ${
+                    spec.accent ? "text-[#F3E5AB]" : "text-white"
+                  }`}
+                >
+                  {spec.value}
+                </dd>
+                <span className="text-[11px] font-sans text-zinc-400 line-clamp-1">
+                  {spec.detail}
+                </span>
+              </div>
+            ))}
+          </dl>
         </div>
 
         {/* Section 2: Interactive Simulated Device Showcase with iOS Glassmorphism */}
-        <div className="rounded-3xl p-6 sm:p-10 ios-glass-panel shadow-2xl">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h2 className="font-display font-black text-2xl sm:text-3xl text-white uppercase">
-                Platform Architecture Preview
-              </h2>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D4AF37]/12 border border-[#D4AF37]/35 text-[11px] font-mono text-[#F3E5AB]">
-                <span className="w-2 h-2 rounded-full bg-[#D4AF37] animate-pulse" />
-                <span>Live Edge Host (bom1)</span>
-              </span>
-              <span className="hidden sm:inline-flex px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-mono text-zinc-400">
-                LCP: 0.62s · 99 PageSpeed
-              </span>
+        <div className="rounded-2xl sm:rounded-3xl p-4 sm:p-8 lg:p-10 ios-glass-panel shadow-2xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 sm:mb-6">
+            <h2 className="font-display font-black text-xl sm:text-3xl text-white uppercase">
+              Platform Architecture Preview
+            </h2>
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-zinc-400 tabular-nums">
+              <span className="text-[#F3E5AB]">Production Edge</span>
+              <span aria-hidden="true" className="text-zinc-600">·</span>
+              <span>LCP 0.62s</span>
+              <span aria-hidden="true" className="text-zinc-600">·</span>
+              <span>99 PageSpeed</span>
             </div>
           </div>
 

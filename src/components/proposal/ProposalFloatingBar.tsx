@@ -131,9 +131,15 @@ export function ProposalFloatingBar() {
     window.open(generateWhatsAppPayload(), "_blank");
   };
 
-  if (isDrawerOpen) return null;
+  const isExpanded = !isDrawerOpen && (isOnLastSection || manualExpanded);
 
-  const isExpanded = isOnLastSection || manualExpanded;
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent("dm_proposal_bar_change", { detail: { expanded: isExpanded } })
+    );
+  }, [isExpanded]);
+
+  if (isDrawerOpen) return null;
 
   return (
     <aside
@@ -151,36 +157,28 @@ export function ProposalFloatingBar() {
             setManualExpanded(true);
           }}
           aria-label="Expand Quick Connect (Call & WhatsApp)"
-          className="group flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-full bg-[#09090b]/85 hover:bg-[#141416] backdrop-blur-md border border-white/15 hover:border-white/30 text-zinc-300 hover:text-white transition-all duration-200 cursor-pointer shadow-[0_10px_28px_rgba(0,0,0,0.85)] touch-manipulation"
+          className="group flex items-center gap-2 px-4 py-2 min-h-[42px] sm:min-h-[38px] rounded-full bg-[#0a0a0c]/88 hover:bg-[#141418] backdrop-blur-md border border-white/15 hover:border-[#D4AF37]/45 text-zinc-200 hover:text-white transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.97] cursor-pointer shadow-[0_10px_28px_rgba(0,0,0,0.8)] touch-manipulation"
         >
-          <span className="relative flex h-1.5 w-1.5 shrink-0">
-            <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white" />
-          </span>
-          <PhoneCall className="w-3.5 h-3.5 text-zinc-200 shrink-0" />
-          <span className="font-mono text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">
+          <PhoneCall className="w-3.5 h-3.5 text-[#F3E5AB] shrink-0" />
+          <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] whitespace-nowrap">
             Connect
           </span>
-          <MessageCircle className="w-3.5 h-3.5 text-zinc-200 shrink-0" />
+          <MessageCircle className="w-3.5 h-3.5 text-zinc-300 group-hover:text-white transition-colors shrink-0" />
           <ChevronUp className="w-3.5 h-3.5 text-zinc-400 group-hover:-translate-y-0.5 transition-transform shrink-0" />
         </button>
       ) : (
-        <div className="rounded-full bg-[#0a0a09]/95 backdrop-blur-xl border border-white/20 p-1 flex items-center justify-center gap-1 sm:gap-1.5 shadow-[0_14px_38px_rgba(0,0,0,0.9)]">
+        <div className="rounded-full bg-[#0a0a0c]/95 backdrop-blur-xl border border-white/20 p-1 flex items-center justify-center gap-1 sm:gap-1.5 shadow-[0_14px_38px_rgba(0,0,0,0.9)]">
           {/* 1. Compact Direct Strategy Call */}
           <a
             href="tel:+919180252831"
             onClick={handleDirectCall}
-            className="group relative flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-full bg-[#141416] hover:bg-[#1c1c20] border border-white/20 hover:border-white/45 text-white transition-all duration-200 active:scale-95 shrink-0 min-h-[38px] touch-manipulation"
+            className="group relative flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-[#141418] hover:bg-[#1c1c22] border border-white/15 hover:border-[#D4AF37]/45 text-white transition-[background-color,border-color,transform] duration-200 active:scale-[0.97] shrink-0 min-h-[42px] sm:min-h-[38px] touch-manipulation"
             title="Direct Strategy Call: +91 91802 52831"
           >
-            <span className="relative flex h-1.5 w-1.5 shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-60" />
-              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white" />
-            </span>
+            <PhoneCall className="w-3.5 h-3.5 text-[#F3E5AB] shrink-0" />
 
-            <PhoneCall className="w-3.5 h-3.5 text-white shrink-0" />
-
-            <span className="font-mono text-[10px] sm:text-[11px] font-bold tracking-wide whitespace-nowrap">
-              <span className="hidden sm:inline text-zinc-400 mr-1">CALL:</span>
+            <span className="font-mono text-[10.5px] sm:text-[11px] font-bold tracking-wide whitespace-nowrap tabular-nums">
+              <span className="hidden sm:inline text-zinc-400 mr-1">Call</span>
               <span className="text-white">+91 91802 52831</span>
             </span>
           </a>
@@ -189,13 +187,13 @@ export function ProposalFloatingBar() {
           <button
             type="button"
             onClick={handleWhatsAppClick}
-            className="group relative flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full bg-white hover:bg-zinc-200 text-black transition-all duration-200 active:scale-95 shadow-[0_0_16px_rgba(255,255,255,0.2)] shrink-0 min-h-[38px] cursor-pointer touch-manipulation"
+            className="group relative flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-white hover:bg-[#F3E5AB] text-black transition-[background-color,transform] duration-200 active:scale-[0.97] shadow-[0_0_16px_rgba(255,255,255,0.16)] shrink-0 min-h-[42px] sm:min-h-[38px] cursor-pointer touch-manipulation"
             title="Send Growth Proposal on WhatsApp"
           >
             <MessageCircle className="w-3.5 h-3.5 text-black shrink-0" />
-            <span className="font-display font-black text-[10px] sm:text-[11px] tracking-wider uppercase text-black whitespace-nowrap">
-              <span className="hidden sm:inline">WHATSAPP PROPOSAL</span>
-              <span className="sm:hidden">WHATSAPP</span>
+            <span className="font-display font-black text-[10.5px] sm:text-[11px] tracking-wider uppercase text-black whitespace-nowrap">
+              <span className="hidden sm:inline">WhatsApp Proposal</span>
+              <span className="sm:hidden">WhatsApp</span>
             </span>
           </button>
 
@@ -208,7 +206,7 @@ export function ProposalFloatingBar() {
                 setManualExpanded(false);
               }}
               aria-label="Minimize Quick Connect"
-              className="w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 text-zinc-300 hover:text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer touch-manipulation"
+              className="w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 text-zinc-300 hover:text-white flex items-center justify-center transition-[background-color,color,transform] duration-200 active:scale-95 shrink-0 cursor-pointer touch-manipulation"
             >
               <ChevronDown className="w-4 h-4" />
             </button>

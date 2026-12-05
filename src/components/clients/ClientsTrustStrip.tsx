@@ -69,7 +69,7 @@ export function ClientsTrustStrip() {
   return (
     <section
       id="clients"
-      className="relative py-16 sm:py-28 lg:py-32 bg-transparent text-white overflow-hidden select-none font-display border-t border-white/10"
+      className="relative py-12 sm:py-24 lg:py-28 bg-transparent text-white overflow-hidden select-none font-display border-t border-white/10"
     >
       {/* Subtle obsidian vignette backdrop for editorial typography contrast */}
       <div
@@ -79,28 +79,33 @@ export function ClientsTrustStrip() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Minimal Section Header */}
-        <div className="max-w-2xl mb-12 sm:mb-16 text-left">
-          <h2 className="font-display font-bold text-3xl sm:text-5xl md:text-6xl tracking-[-0.03em] uppercase leading-[0.98]">
+        <div className="max-w-2xl mb-8 sm:mb-14 text-left">
+          <h2 className="font-display font-bold text-3xl sm:text-5xl md:text-6xl tracking-[-0.03em] uppercase leading-[0.98] text-balance">
             <span className="dm-display-heading">Trusted by Category</span>{" "}
             <span className="font-editorial text-[#F3E5AB]/95 font-normal lowercase tracking-normal">→ leaders.</span>
           </h2>
         </div>
 
-        {/* Light Velocity Marquee */}
-        <div className="relative w-full max-w-full overflow-hidden contain-paint py-3 my-4 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+        {/* Velocity Marquee with Soft Wide Edge Feathering & Monochrome-to-Champagne Hover */}
+        <div className="relative w-full max-w-full overflow-hidden contain-paint py-3.5 my-2 sm:my-4 [mask-image:linear-gradient(to_right,transparent_0%,black_14%,black_86%,transparent_100%)]">
           <div
             ref={marqueeRef}
-            className="transition-transform will-change-transform flex gap-6 sm:gap-10 animate-marquee motion-reduce:animate-none whitespace-nowrap"
+            className="transition-transform will-change-transform flex items-center gap-6 sm:gap-10 animate-marquee motion-reduce:animate-none whitespace-nowrap"
           >
             {[...clients, ...clients].map((c, idx) => (
               <div
                 key={idx}
                 onMouseEnter={() => sound.playPluck(150 + (idx % 8) * 15)}
-                className="inline-flex items-center gap-2.5 py-2 transition-opacity cursor-pointer group shrink-0 opacity-75 hover:opacity-100"
+                className="inline-flex items-center gap-6 sm:gap-10 py-1.5 cursor-pointer group shrink-0"
               >
-                <span className="w-1 h-1 rounded-full bg-[#D4AF37]/80" />
-                <span className="font-display font-bold text-sm sm:text-base tracking-wider [word-spacing:0.08em] text-zinc-200 group-hover:text-white uppercase">
+                <span className="font-display font-bold text-sm sm:text-base tracking-[0.12em] [word-spacing:0.08em] text-zinc-400 group-hover:text-[#F3E5AB] transition-colors duration-200 uppercase">
                   {c.name}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="font-mono text-xs text-[#D4AF37]/35 select-none"
+                >
+                  /
                 </span>
               </div>
             ))}
@@ -108,18 +113,18 @@ export function ClientsTrustStrip() {
         </div>
 
         {/* Architectural Hairline 6-Column Partner Archive Wall */}
-        <div className="dm-surface-panel rounded-2xl overflow-hidden mt-10">
+        <div className="dm-surface-panel rounded-2xl overflow-hidden mt-7 sm:mt-10">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 -mr-px -mb-px">
             {clients.map((c, idx) => (
               <div
                 key={idx}
                 onMouseEnter={() => sound.playPluck(140 + idx * 10)}
-                className="p-5 sm:p-6 border-r border-b border-white/[0.08] bg-transparent hover:bg-gradient-to-b hover:from-[#D4AF37]/[0.09] hover:to-transparent flex flex-col items-center justify-center text-center aspect-[5/3] cursor-pointer transition-all duration-300 group"
+                className="p-4 sm:p-6 border-r border-b border-white/[0.08] bg-transparent hover:bg-gradient-to-b hover:from-[#D4AF37]/[0.08] hover:to-transparent flex flex-col items-center justify-center text-center aspect-[5/3] cursor-pointer transition-colors duration-200 active:scale-[0.98] group touch-manipulation"
               >
-                <span className="font-display font-bold text-sm tracking-wider [word-spacing:0.08em] text-zinc-100 group-hover:text-white uppercase leading-none transition-colors">
+                <span className="font-display font-bold text-xs sm:text-sm tracking-[0.1em] [word-spacing:0.08em] text-zinc-300 group-hover:text-[#F3E5AB] uppercase leading-none transition-colors duration-200">
                   {c.name}
                 </span>
-                <span className="mt-2.5 text-[9.5px] font-mono tracking-wider text-zinc-400 group-hover:text-[#F3E5AB]/90 uppercase transition-colors">
+                <span className="mt-2 text-[9.5px] font-mono tracking-wider text-zinc-500 group-hover:text-zinc-200 uppercase transition-colors duration-200">
                   {c.category}
                 </span>
               </div>
@@ -127,7 +132,7 @@ export function ClientsTrustStrip() {
           </div>
         </div>
 
-        <div className="mt-14 text-center">
+        <div className="mt-10 sm:mt-14 text-center">
           <BreydaqsButton href="/work" variant="white">
             VIEW ALL WORK
           </BreydaqsButton>

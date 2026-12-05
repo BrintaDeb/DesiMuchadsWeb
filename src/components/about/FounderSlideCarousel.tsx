@@ -1,16 +1,16 @@
 "use client";
 
 import React, { useState, useMemo, useRef, useCallback, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   ChevronLeft,
   ChevronRight,
   Mail,
   Globe,
-  Award,
 } from "lucide-react";
 import { sound } from "@/lib/sound";
 import { haptics } from "@/lib/haptics";
+import { computeCardTilt } from "@/lib/aboutMotion";
 import {
   WeichieCurvedCarousel3D,
   WeichieCurvedCarouselHandle,
@@ -40,8 +40,11 @@ interface FounderSlideCarouselProps {
 }
 
 export function FounderSlideCarousel({ founders }: FounderSlideCarouselProps) {
+  const prefersReducedMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
+  const [dossierSpot, setDossierSpot] = useState({ x: 50, y: 50, active: false });
   const carouselRef = useRef<WeichieCurvedCarouselHandle>(null);
+  const dossierRef = useRef<HTMLDivElement>(null);
 
   const total = founders.length;
   const safeActiveIndex = total > 0 ? Math.min(activeIndex, total - 1) : 0;
@@ -90,6 +93,13 @@ export function FounderSlideCarousel({ founders }: FounderSlideCarouselProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [handlePrev, handleNext]);
 
+  const handleDossierPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (prefersReducedMotion || !dossierRef.current) return;
+    const rect = dossierRef.current.getBoundingClientRect();
+    const tilt = computeCardTilt(e.clientX, e.clientY, rect, 4);
+    setDossierSpot({ x: tilt.spotX, y: tilt.spotY, active: true });
+  };
+
   if (total === 0) return null;
   const activeFounder = founders[safeActiveIndex] || founders[0];
 
@@ -112,8 +122,8 @@ export function FounderSlideCarousel({ founders }: FounderSlideCarouselProps) {
         ariaLabel="3D Curved Carousel of Desi Muchads Executive Founders"
       />
 
-      {/* 2. Weichie-style Synchronized Executive Roster Selector + Prev/Next */}
-      <div className="flex items-center justify-start sm:justify-center flex-nowrap sm:flex-wrap overflow-x-auto sm:overflow-visible scrollbar-none gap-2.5 sm:gap-x-6 sm:gap-y-2 w-full px-4 mt-1 mb-4 pb-1 sm:pb-0">
+      {/* 2. Synchronized Executive Roster Selector + Prev/Next */}
+      <div className="flex items-center justify-start sm:justify-center flex-nowrap sm:flex-wrap overflow-x-auto sm:overflow-visible scrollbar-none gap-2 sm:gap-x-3 sm:gap-y-2 w-full px-4 mt-1 mb-4 pb-1 sm:pb-0">
         {founders.map((founder, fIdx) => {
           const isActive = fIdx === safeActiveIndex;
           return (
@@ -121,20 +131,15 @@ export function FounderSlideCarousel({ founders }: FounderSlideCarouselProps) {
               key={founder.id}
               type="button"
               onClick={() => navigateTo(fIdx)}
-              className={`inline-flex items-center gap-2 font-mono text-[11px] sm:text-xs uppercase tracking-wider transition-all cursor-pointer py-1.5 px-3 sm:px-0 rounded-full sm:rounded-none border sm:border-0 whitespace-nowrap shrink-0 ${isActive
-                ? "text-white font-bold bg-white/10 sm:bg-transparent border-white/30"
-                : "text-zinc-300 hover:text-white bg-white/[0.04] sm:bg-transparent border-white/15"
-                }`}
+              aria-pressed={isActive}
+              className={`relative inline-flex items-center gap-2 font-mono text-[11px] sm:text-xs uppercase tracking-wider transition-[background-color,color,border-color,transform] duration-200 cursor-pointer py-2 px-3.5 min-h-[44px] rounded-xl whitespace-nowrap shrink-0 active:scale-[0.98] touch-manipulation ${
+                isActive
+                  ? "bg-[#F3E5AB] text-[#09090b] font-bold border border-[#F3E5AB] shadow-[0_0_20px_rgba(243,229,171,0.22)]"
+                  : "text-zinc-300 hover:text-white bg-white/[0.03] hover:bg-white/[0.07] border border-white/10"
+              }`}
             >
-              <span
-                aria-hidden="true"
-                className={`w-2 h-2 rounded-full transition-transform duration-300 ${isActive
-                  ? "bg-[#D4AF37] scale-125 shadow-[0_0_8px_rgba(212,175,55,0.85)]"
-                  : "bg-white/25 scale-90"
-                  }`}
-              />
-              <span>
-                {founder.name} · {founder.role}
+              <span className="relative z-10">
+                {founder.name} &middot; {founder.role}
               </span>
             </button>
           );
@@ -146,7 +151,7 @@ export function FounderSlideCarousel({ founders }: FounderSlideCarouselProps) {
           type="button"
           onClick={handlePrev}
           aria-label="Previous Founder"
-          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white/5 hover:bg-white/15 border border-white/15 hover:border-white/30 text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-md"
+          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white/5 hover:bg-white/15 border border-white/15 hover:border-[#F3E5AB]/50 text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-md"
         >
           <ChevronLeft className="w-5 h-5 text-white" />
         </button>
@@ -164,15 +169,15 @@ export function FounderSlideCarousel({ founders }: FounderSlideCarouselProps) {
                 <span
                   aria-hidden="true"
                   className={`block h-1.5 rounded-full transition-all duration-300 ${dotIdx === safeActiveIndex
-                    ? "w-7 bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]"
+                    ? "w-7 bg-[#F3E5AB] shadow-[0_0_8px_rgba(243,229,171,0.65)]"
                     : "w-2 bg-white/25 hover:bg-white/50"
                     }`}
                 />
               </button>
             ))}
           </div>
-          <span className="text-[11px] font-mono text-zinc-300 uppercase tracking-widest">
-            0{safeActiveIndex + 1} / 0{total} · Drag to spin
+          <span className="text-[11px] font-mono text-zinc-300 uppercase tracking-widest tabular-nums">
+            0{safeActiveIndex + 1} / 0{total} &middot; Drag to spin
           </span>
         </div>
 
@@ -180,7 +185,7 @@ export function FounderSlideCarousel({ founders }: FounderSlideCarouselProps) {
           type="button"
           onClick={handleNext}
           aria-label="Next Founder"
-          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white/5 hover:bg-white/15 border border-white/15 hover:border-white/30 text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-md"
+          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white/5 hover:bg-white/15 border border-white/15 hover:border-[#F3E5AB]/50 text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-md"
         >
           <ChevronRight className="w-5 h-5 text-white" />
         </button>
@@ -190,24 +195,40 @@ export function FounderSlideCarousel({ founders }: FounderSlideCarouselProps) {
       <div className="w-full max-w-2xl px-4">
         <AnimatePresence mode="wait">
           <motion.div
+            ref={dossierRef}
             key={activeFounder.id}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="p-6 sm:p-8 rounded-2xl bg-white/[0.03] border border-white/15 backdrop-blur-md shadow-2xl text-left space-y-4"
+            onPointerMove={handleDossierPointerMove}
+            onPointerLeave={() => setDossierSpot((prev) => ({ ...prev, active: false }))}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 12, scale: 0.99 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, y: -10, scale: 0.99 }}
+            transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+            data-testid="founder-dossier-card"
+            data-founder-name={activeFounder.name}
+            className="relative p-6 sm:p-8 rounded-2xl dm-card-luxe backdrop-blur-md shadow-2xl text-left space-y-4 overflow-hidden"
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
+            {/* Pointer-tracked champagne light sheen */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 transition-opacity duration-250"
+              style={{
+                opacity: dossierSpot.active ? 1 : 0,
+                background: `radial-gradient(circle 220px at ${dossierSpot.x}% ${dossierSpot.y}%, rgba(243, 229, 171, 0.11), transparent 72%)`,
+              }}
+            />
+
+            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
                   <h3 className="font-display font-black text-2xl sm:text-3xl text-white uppercase tracking-tight">
                     {activeFounder.name}
                   </h3>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/35 text-[11px] font-mono text-[#F3E5AB] font-bold uppercase">
+                  <span aria-hidden="true" className="text-zinc-600 font-mono text-xs">&middot;</span>
+                  <span className="text-xs font-mono text-[#F3E5AB] font-bold uppercase tracking-[0.16em]">
                     {activeFounder.role}
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm font-mono text-zinc-300 mt-1">
+                <p className="text-xs sm:text-sm font-mono text-zinc-400 mt-1">
                   {activeFounder.tagline}
                 </p>
               </div>
@@ -219,10 +240,10 @@ export function FounderSlideCarousel({ founders }: FounderSlideCarouselProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${activeFounder.name} LinkedIn Profile`}
-                    className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-all shadow-sm"
+                    className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-lg bg-white/[0.06] hover:bg-[#F3E5AB]/15 border border-white/15 hover:border-[#F3E5AB]/45 flex items-center justify-center text-white hover:text-[#F3E5AB] transition-colors active:scale-95"
                     title="LinkedIn Profile"
                   >
-                    <svg className="w-4 h-4 fill-current text-white" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.45a1.62 1.62 0 1 0 0 3.24 1.62 1.62 0 0 0 0-3.24Z" />
                     </svg>
                   </a>
@@ -231,10 +252,10 @@ export function FounderSlideCarousel({ founders }: FounderSlideCarouselProps) {
                   <a
                     href={activeFounder.socials.email}
                     aria-label={`Email ${activeFounder.name}`}
-                    className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-all shadow-sm"
+                    className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-lg bg-white/[0.06] hover:bg-[#F3E5AB]/15 border border-white/15 hover:border-[#F3E5AB]/45 flex items-center justify-center text-white hover:text-[#F3E5AB] transition-colors active:scale-95"
                     title="Direct Email"
                   >
-                    <Mail className="w-4 h-4 text-white" />
+                    <Mail className="w-4 h-4" />
                   </a>
                 )}
                 {activeFounder.socials.portfolio && (
@@ -243,32 +264,37 @@ export function FounderSlideCarousel({ founders }: FounderSlideCarouselProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${activeFounder.name} Engineering Portfolio`}
-                    className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-all shadow-sm"
+                    className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-lg bg-white/[0.06] hover:bg-[#F3E5AB]/15 border border-white/15 hover:border-[#F3E5AB]/45 flex items-center justify-center text-white hover:text-[#F3E5AB] transition-colors active:scale-95"
                     title="Engineering Portfolio"
                   >
-                    <Globe className="w-4 h-4 text-white" />
+                    <Globe className="w-4 h-4" />
                   </a>
                 )}
               </div>
             </div>
 
-            <p className="text-sm text-zinc-300 font-sans leading-relaxed">
+            <p className="relative z-10 text-sm text-zinc-300 font-sans leading-relaxed">
               {activeFounder.bio}
             </p>
 
-            <div className="pt-2">
-              <span className="text-[10px] font-mono text-zinc-300 uppercase tracking-wider block mb-2 font-bold">
+            <div className="relative z-10 pt-2">
+              <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-[0.16em] block mb-2.5 font-bold">
                 CORE TECHNICAL &amp; STRATEGIC DISCIPLINES
               </span>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-mono text-zinc-300">
                 {activeFounder.disciplines.map((d, dIdx) => (
-                  <span
-                    key={dIdx}
-                    className="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-xs font-mono text-zinc-300 flex items-center gap-1.5"
+                  <motion.span
+                    key={d}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.28, delay: dIdx * 0.045, ease: [0.16, 1, 0.3, 1] }}
+                    className="inline-flex items-center gap-3"
                   >
-                    <Award className="w-3 h-3 text-amber-400" />
                     <span>{d}</span>
-                  </span>
+                    {dIdx < activeFounder.disciplines.length - 1 && (
+                      <span aria-hidden="true" className="text-[#D4AF37]/60">/</span>
+                    )}
+                  </motion.span>
                 ))}
               </div>
             </div>

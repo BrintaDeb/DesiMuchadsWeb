@@ -4,6 +4,14 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
+  allowedDevOrigins: [
+    "**.run.app",
+    "*.run.app",
+    "aistudio.google.com",
+    "**.aistudio.google.com",
+    "**.googleusercontent.com",
+    "127.0.0.1",
+  ],
   cacheComponents: true,
   partialPrefetching: true,
   outputFileTracingIncludes: {

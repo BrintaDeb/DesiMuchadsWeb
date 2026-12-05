@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { CustomCursor } from "@/components/common/CustomCursor";
 import { SutraProgressMeter } from "@/components/common/SutraProgressMeter";
@@ -20,12 +21,12 @@ import { WorkAutoCarousel } from "@/components/work/WorkAutoCarousel";
 import { DevStackGuruSection } from "@/components/services/DevStackGuruSection";
 import { ServicesSlideCarousel } from "@/components/services/ServicesSlideCarousel";
 import { Two26ServicesRibbonSection } from "@/components/services/Two26ServicesRibbonSection";
-import { ThreeStudioShowcaseSection } from "@/components/three/ThreeStudioShowcaseSection";
 import { AGENCY_PROJECTS, ProjectItem } from "@/data/projectsData";
 import { AGENCY_SERVICES } from "@/data/servicesData";
 import { sound } from "@/lib/sound";
 
 export default function Home() {
+  const prefersReduced = useReducedMotion();
   const [preloaderDone, setPreloaderDone] = useState(false);
   const [isKundliOpen, setIsKundliOpen] = useState(false);
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
@@ -61,8 +62,14 @@ export default function Home() {
     };
   }, [preloaderDone]);
 
-  // 10 Curated Flagship Projects for Interactive Auto-Slider
-  const flagshipProjects = AGENCY_PROJECTS.slice(0, 10);
+  const sectionHeaderMotion = prefersReduced
+    ? { initial: { opacity: 1, y: 0 }, whileInView: { opacity: 1, y: 0 } }
+    : {
+        initial: { opacity: 0, y: 18 },
+        whileInView: { opacity: 1, y: 0 },
+        viewport: { once: true, amount: 0.4 } as const,
+        transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const },
+      };
 
   return (
     <SmoothScrollProvider>
@@ -97,26 +104,35 @@ export default function Home() {
           />
 
           {/* Section 2: Services Showcase */}
-          <section id="services" className="relative w-full px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-16 sm:py-22 scroll-mt-24 overflow-hidden">
+          <section id="services" className="relative w-full px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-12 sm:py-22 scroll-mt-24 overflow-hidden">
             {/* Subtle Ambient Brass-Gold Stage Glow */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[min(90vw,700px)] h-64 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(212,175,55,0.07)_0%,transparent_70%)] blur-3xl"
             />
 
-            <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-5 mb-10 border-b border-white/[0.1] pb-6">
+            <motion.div
+              {...sectionHeaderMotion}
+              className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-5 mb-10 border-b border-white/[0.1] pb-6"
+            >
               <div>
+                <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#F3E5AB]/80 mb-2 tabular-nums">
+                  01 &middot; Capabilities
+                </p>
                 <h2 className="dm-display-heading font-display font-bold text-3xl sm:text-5xl uppercase tracking-[-0.02em]">
                   What We Do
                 </h2>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-4">
+                <span className="hidden sm:inline-block font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400 tabular-nums">
+                  {AGENCY_SERVICES.length} Core Disciplines
+                </span>
                 <BreydaqsButton href="/services" variant="white">
                   ALL SERVICES
                 </BreydaqsButton>
               </div>
-            </div>
+            </motion.div>
 
             <div className="relative z-10">
               <ServicesSlideCarousel
@@ -129,23 +145,34 @@ export default function Home() {
           <SectionDivider />
 
           {/* Section 3: Flagship Works & Projects Preview */}
-          <section id="work" className="relative w-full px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-20 sm:py-24 scroll-mt-24 dm-scroll-reveal">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 border-b border-white/[0.1] pb-6">
+          <section id="work" className="relative w-full px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-12 sm:py-24 scroll-mt-24 dm-scroll-reveal">
+            <motion.div
+              {...sectionHeaderMotion}
+              className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-8 sm:mb-10 border-b border-white/[0.1] pb-5 sm:pb-6"
+            >
               <div>
+                <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#F3E5AB]/80 mb-2 tabular-nums">
+                  02 &middot; Selected Work
+                </p>
                 <h2 className="dm-display-heading font-display font-bold text-3xl sm:text-5xl uppercase tracking-[-0.02em]">
                   Selected Work
                 </h2>
               </div>
 
-              <BreydaqsButton href="/work" variant="white">
-                VIEW ALL WORK
-              </BreydaqsButton>
-            </div>
+              <div className="flex flex-wrap items-center gap-4">
+                <span className="hidden sm:inline-block font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400 tabular-nums">
+                  {AGENCY_PROJECTS.length} Flagships Shipped
+                </span>
+                <BreydaqsButton href="/work" variant="white">
+                  VIEW ALL WORK
+                </BreydaqsButton>
+              </div>
+            </motion.div>
 
             {/* Interactive 3D Auto-Slide Carousel for Featured Works */}
             <div className="w-full py-4">
               <WorkAutoCarousel
-                projects={flagshipProjects}
+                projects={AGENCY_PROJECTS}
                 onOpenPreview={(proj) => {
                   sound.playChime();
                   setActiveProject(proj);
@@ -156,18 +183,13 @@ export default function Home() {
 
           <SectionDivider />
 
-          {/* Section 4: Interactive Three.js 3D Royal Astrolabe & Crest Stage */}
-          <ThreeStudioShowcaseSection />
-
-          <SectionDivider />
-
-          {/* Section 5: Scroll-Drawn White Services Ribbon Showcase */}
+          {/* Section 4: Scroll-Drawn White Services Ribbon Showcase */}
           <Two26ServicesRibbonSection />
 
           <SectionDivider />
 
-          {/* Section 6: Engineering & Growth Tech Stack In Orbit */}
-          <section className="relative w-full px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-12 sm:py-16 lg:py-20">
+          {/* Section 5: Engineering & Growth Tech Stack In Orbit */}
+          <section className="relative w-full px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-10 sm:py-16 lg:py-20">
             <DevStackGuruSection />
           </section>
 
@@ -202,20 +224,22 @@ export default function Home() {
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-7xl h-[100dvh] sm:h-[90vh] flex flex-col rounded-none sm:rounded-2xl ios-glass-panel text-white overflow-hidden shadow-[0_35px_100px_rgba(0,0,0,0.98)] border-0 sm:border sm:border-white/20 cursor-default"
           >
-            <div className="px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3 border-b border-white/15 bg-white/[0.04] backdrop-blur-md flex items-center justify-between font-mono shrink-0">
-              <div className="flex items-center gap-2 min-w-0">
-                <span aria-hidden="true" className="w-3 h-3 rounded-full bg-[#FF5F56] shrink-0" />
-                <span id="home-preview-title" className="font-display font-black text-xs uppercase tracking-wider text-white ml-1 truncate">
+            <div className="px-4 sm:px-6 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3 border-b border-white/15 bg-white/[0.04] backdrop-blur-md flex items-center justify-between gap-4 font-mono shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span id="home-preview-title" className="font-display font-bold text-xs sm:text-sm uppercase tracking-[0.14em] text-white truncate">
                   {activeProject.client}
                 </span>
-                <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/10 text-[10px] text-zinc-400 shrink-0">
+                <span aria-hidden="true" className="hidden sm:inline text-white/25">
+                  &middot;
+                </span>
+                <span className="hidden sm:inline-block text-[11px] uppercase tracking-[0.18em] text-[#F3E5AB]/80 shrink-0">
                   {activeProject.category}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveProject(null)}
-                className="p-2 px-3 min-h-[40px] min-w-[44px] rounded-lg bg-white/10 hover:bg-white hover:text-black transition-all text-xs font-mono cursor-pointer shrink-0 touch-manipulation"
+                className="px-3.5 min-h-[44px] min-w-[44px] rounded-lg bg-white/10 hover:bg-[#F3E5AB] hover:text-[#09090b] active:scale-[0.98] transition-all text-xs font-mono tracking-[0.12em] cursor-pointer shrink-0 touch-manipulation"
               >
                 CLOSE ✕
               </button>

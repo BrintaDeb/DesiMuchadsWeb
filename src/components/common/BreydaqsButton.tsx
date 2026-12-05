@@ -85,7 +85,7 @@ export function BreydaqsButton({
       onMouseEnter={handleMouseEnter}
       onTouchStart={handleTouchStart}
       onClick={handleClick}
-      className={`breydaqs-btn ${variantClass} ${className}`}
+      className={`breydaqs-btn ${variantClass} active:scale-[0.98] touch-manipulation ${className}`}
     >
       {content}
     </Link>
@@ -96,7 +96,7 @@ export function BreydaqsButton({
       onMouseEnter={handleMouseEnter}
       onTouchStart={handleTouchStart}
       onClick={handleClick}
-      className={`breydaqs-btn ${variantClass} touch-manipulation disabled:opacity-45 disabled:cursor-not-allowed disabled:pointer-events-none ${className}`}
+      className={`breydaqs-btn ${variantClass} active:scale-[0.98] touch-manipulation disabled:opacity-45 disabled:cursor-not-allowed disabled:pointer-events-none ${className}`}
     >
       {content}
     </button>

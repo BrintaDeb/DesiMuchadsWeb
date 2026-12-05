@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import {
   Smartphone,
   Download,
@@ -19,6 +20,10 @@ import {
 import { sound } from "@/lib/sound";
 import { haptics } from "@/lib/haptics";
 import { generateQrMatrix } from "@/lib/qr";
+import {
+  ApkManualMode,
+  resolveApkWidgetMode,
+} from "@/lib/floatingControlsState";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -113,7 +118,11 @@ function subscribeOrigin(callback: () => void) {
  * - Supports ?install=app deep-link auto-open and Header/Footer/Mobile Drawer triggers.
  */
 export function ApkInstallPopup() {
-  const [isMinimized, setIsMinimized] = useState(false);
+  const pathname = usePathname();
+  const [manualMode, setManualMode] = useState<ApkManualMode>("auto");
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const [scrollY, setScrollY] = useState(0);
+  const [isProposalExpanded, setIsProposalExpanded] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [tabOverride, setTabOverride] = useState<ModalTab | null>(null);
@@ -194,6 +203,20 @@ export function ApkInstallPopup() {
     };
     window.addEventListener("dm_mobile_drawer_change", handleDrawer);
 
+    const handleProposalBar = (e: Event) => {
+      const customEvent = e as CustomEvent<{ expanded?: boolean }>;
+      setIsProposalExpanded(Boolean(customEvent.detail?.expanded));
+    };
+    window.addEventListener("dm_proposal_bar_change", handleProposalBar);
+
+    const syncViewportAndScroll = () => {
+      setIsMobileViewport(window.innerWidth < 640);
+      setScrollY(window.scrollY || 0);
+    };
+    syncViewportAndScroll();
+    window.addEventListener("resize", syncViewportAndScroll, { passive: true });
+    window.addEventListener("scroll", syncViewportAndScroll, { passive: true });
+
     const handleOpenInstaller = () => {
       setIsModalOpen(true);
       sound.playPluck(160);
@@ -222,6 +245,9 @@ export function ApkInstallPopup() {
       window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
       window.removeEventListener("appinstalled", handleAppInstalled);
       window.removeEventListener("dm_mobile_drawer_change", handleDrawer);
+      window.removeEventListener("dm_proposal_bar_change", handleProposalBar);
+      window.removeEventListener("resize", syncViewportAndScroll);
+      window.removeEventListener("scroll", syncViewportAndScroll);
       window.removeEventListener("dm_open_app_installer", handleOpenInstaller);
       window.removeEventListener("keydown", handleKeyDown);
     };
@@ -307,129 +333,132 @@ export function ApkInstallPopup() {
     window.dispatchEvent(new Event(DISMISS_EVENT));
   };
 
-  const showFloatingWidget = !isStandalone && !isBannerDismissed && !isDrawerOpen;
+  const widgetMode = resolveApkWidgetMode({
+    isStandalone,
+    isBannerDismissed,
+    isDrawerOpen,
+    isProposalExpanded,
+    isMobile: isMobileViewport,
+    isHomePage: pathname === "/",
+    scrollY,
+    manualMode,
+  });
 
   return (
     <>
-      {/* 1. FLOATING INSTALLATION WIDGET (Positioned cleanly above bottom dock on mobile) */}
-      {showFloatingWidget &&
-        (isMinimized ? (
-          <aside
-            aria-label="Direct Mobile App Installation"
-            className="fixed bottom-[4.35rem] right-3 sm:bottom-6 sm:right-6 z-40 select-none animate-in fade-in zoom-in-90 duration-200"
-          >
-            <button
-              type="button"
-              onClick={() => {
+      {/* 1. DECLUTTERED FLOATING APP WIDGET (auto-compacts on scroll; single compact button on mobile) */}
+      {widgetMode === "compact" && (
+        <aside
+          aria-label="Direct Mobile App Installation"
+          data-widget-mode="compact"
+          className="fixed bottom-[max(0.65rem,env(safe-area-inset-bottom))] right-3 sm:bottom-5 sm:right-5 z-40 select-none animate-in fade-in duration-200"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              if (isMobileViewport) {
+                handleOpenInstallation();
+              } else {
                 sound.playPluck(180);
                 haptics.selection();
-                setIsMinimized(false);
-              }}
-              className="relative flex items-center justify-center w-11 h-11 rounded-2xl bg-[#0c0c0b] border border-white/25 hover:border-[#D4AF37] text-white shadow-[0_8px_30px_rgba(0,0,0,0.9)] backdrop-blur-xl active:scale-95 transition-all p-1.5 cursor-pointer touch-manipulation"
-              title="Open Mobile App Installer"
-              aria-label="Open Mobile App Installer"
-            >
+                setManualMode("expanded");
+              }
+            }}
+            className="group relative flex items-center justify-center w-11 h-11 rounded-full bg-[#0a0a0c]/90 hover:bg-[#141418] border border-white/15 hover:border-[#D4AF37]/55 text-white shadow-[0_10px_28px_rgba(0,0,0,0.85)] backdrop-blur-md active:scale-95 transition-[background-color,border-color,transform] duration-200 p-2 cursor-pointer touch-manipulation"
+            title="Get Desi Muchads App"
+            aria-label="Open Mobile App Installer"
+          >
+            <img
+              src="/icon-192.png"
+              alt="Desi Muchads App Icon"
+              className="w-full h-full object-contain rounded-full opacity-90 group-hover:opacity-100 transition-opacity"
+            />
+          </button>
+        </aside>
+      )}
+
+      {widgetMode === "expanded" && (
+        <aside
+          aria-label="Direct Mobile App Installation"
+          data-widget-mode="expanded"
+          className="fixed bottom-5 right-5 z-40 animate-in fade-in slide-in-from-bottom-2 duration-200 select-none max-w-[calc(100vw-2rem)]"
+        >
+          <div
+            onClick={handleOpenInstallation}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleOpenInstallation();
+              }
+            }}
+            className="group relative flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-[#0a0a0c]/92 hover:bg-[#131316] border border-white/15 hover:border-[#D4AF37]/50 text-white shadow-[0_12px_32px_rgba(0,0,0,0.88)] backdrop-blur-xl transition-[background-color,border-color,transform] duration-200 cursor-pointer active:scale-[0.98]"
+            title="Install Official Desi Muchads App on Phone or Desktop"
+          >
+            <div className="relative w-7 h-7 rounded-xl overflow-hidden border border-white/15 bg-[#09090b] shrink-0 flex items-center justify-center p-0.5">
               <img
                 src="/icon-192.png"
                 alt="Desi Muchads App Icon"
-                className="w-full h-full object-contain rounded-xl"
+                className="w-full h-full object-contain rounded-lg"
               />
-              <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F3E5AB] opacity-75" />
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#D4AF37]" />
-              </span>
-            </button>
-          </aside>
-        ) : (
-          <aside
-            aria-label="Direct Mobile App Installation"
-            className="fixed bottom-[4.35rem] right-3 sm:bottom-6 sm:right-6 z-40 animate-in fade-in slide-in-from-bottom-2 duration-200 select-none max-w-[calc(100vw-1.5rem)]"
-          >
-            <div className="relative group">
-              <div className="absolute -inset-0.5 rounded-2xl bg-gradient-to-r from-[#D4AF37]/35 to-amber-200/20 opacity-55 group-hover:opacity-95 blur-[2px] transition-opacity" />
-
-              <div
-                onClick={handleOpenInstallation}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    handleOpenInstallation();
-                  }
-                }}
-                className="relative flex items-center gap-2 sm:gap-2.5 px-2.5 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-[#0c0c0b]/95 hover:bg-[#141412] border border-white/20 hover:border-[#D4AF37]/80 text-white shadow-[0_12px_35px_rgba(0,0,0,0.95)] backdrop-blur-xl transition-all cursor-pointer active:scale-95"
-                title="Install Official Desi Muchads App on Phone or Desktop"
-              >
-                <div className="relative w-7 h-7 sm:w-8 sm:h-8 rounded-xl overflow-hidden border border-white/20 bg-[#09090b] shrink-0 flex items-center justify-center p-0.5">
-                  <img
-                    src="/icon-192.png"
-                    alt="Desi Muchads App Icon"
-                    className="w-full h-full object-contain rounded-lg"
-                  />
-                </div>
-
-                <div className="flex flex-col text-left font-mono min-w-0 pr-0.5">
-                  <div className="flex items-center gap-1.5 leading-tight">
-                    <span className="font-bold text-[11px] sm:text-xs tracking-wider text-white uppercase group-hover:text-[#F3E5AB] transition-colors truncate">
-                      {downloadStatus === "downloading"
-                        ? "DOWNLOADING..."
-                        : downloadStatus === "installed"
-                        ? "APP READY"
-                        : "GET APP"}
-                    </span>
-                    <span className="text-[10px] bg-[#D4AF37]/20 text-[#F3E5AB] border border-[#D4AF37]/35 px-1.5 py-0.2 rounded font-bold shrink-0">
-                      v2.5
-                    </span>
-                  </div>
-                  <span className="hidden xs:block text-[10px] text-zinc-400 group-hover:text-zinc-300 transition-colors truncate leading-none mt-0.5">
-                    {isIOS
-                      ? "iPhone • Add to Home"
-                      : isAndroid
-                      ? "Android APK & Web App"
-                      : "Scan QR / APK / PWA"}
-                  </span>
-                </div>
-
-                <div className="p-1 rounded-lg bg-white/5 group-hover:bg-[#D4AF37] group-hover:text-black text-zinc-400 transition-all shrink-0">
-                  {downloadStatus === "installed" ? (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#F3E5AB] group-hover:text-black" />
-                  ) : downloadStatus === "downloading" ? (
-                    <span className="animate-spin w-3.5 h-3.5 border-2 border-[#D4AF37] border-t-transparent rounded-full block" />
-                  ) : (
-                    <Download className="w-3.5 h-3.5" />
-                  )}
-                </div>
-
-                <div className="flex items-center gap-1 border-l border-white/10 pl-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      sound.playPluck(120);
-                      haptics.selection();
-                      setIsMinimized(true);
-                    }}
-                    className="p-1.5 min-w-[34px] min-h-[34px] flex items-center justify-center rounded-md text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer touch-manipulation"
-                    title="Minimize"
-                    aria-label="Minimize App Widget"
-                  >
-                    <span className="text-sm font-bold leading-none block">−</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleDismissBanner}
-                    className="p-1.5 min-w-[34px] min-h-[34px] flex items-center justify-center rounded-md text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer touch-manipulation"
-                    title="Dismiss Floating Pill"
-                    aria-label="Dismiss App Widget"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
             </div>
-          </aside>
-        ))}
+
+            <div className="flex flex-col text-left font-mono min-w-0 pr-0.5">
+              <span className="font-bold text-[11px] tracking-[0.12em] text-white uppercase group-hover:text-[#F3E5AB] transition-colors whitespace-nowrap">
+                {downloadStatus === "downloading"
+                  ? "Downloading..."
+                  : downloadStatus === "installed"
+                  ? "App Ready"
+                  : "Get App"}
+              </span>
+              <span className="text-[10px] text-zinc-400 group-hover:text-zinc-300 transition-colors whitespace-nowrap leading-none mt-0.5">
+                {isIOS
+                  ? "iPhone · Add to Home"
+                  : isAndroid
+                  ? "Android APK · Web App"
+                  : "QR · APK · PWA"}
+              </span>
+            </div>
+
+            <div className="p-1.5 rounded-lg bg-white/[0.05] group-hover:bg-[#F3E5AB] group-hover:text-black text-zinc-300 transition-colors shrink-0">
+              {downloadStatus === "installed" ? (
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#F3E5AB] group-hover:text-black" />
+              ) : downloadStatus === "downloading" ? (
+                <span className="animate-spin w-3.5 h-3.5 border-2 border-[#D4AF37] border-t-transparent rounded-full block" />
+              ) : (
+                <Download className="w-3.5 h-3.5" />
+              )}
+            </div>
+
+            <div className="flex items-center gap-0.5 border-l border-white/10 pl-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  sound.playPluck(120);
+                  haptics.selection();
+                  setManualMode("compact");
+                }}
+                className="p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-md text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer touch-manipulation"
+                title="Minimize"
+                aria-label="Minimize App Widget"
+              >
+                <span className="text-sm font-bold leading-none block">−</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleDismissBanner}
+                className="p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-md text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer touch-manipulation"
+                title="Dismiss App Widget"
+                aria-label="Dismiss App Widget"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        </aside>
+      )}
 
       {/* 2. UNIVERSAL APP & WEB APP INSTALLER MODAL (ALWAYS reachable even after dismissing pill) */}
       {isModalOpen && (
