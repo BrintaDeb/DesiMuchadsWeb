@@ -1,64 +1,39 @@
 import React from "react";
-import {
-  RoyalLotusMandala,
-  RoyalPalatialJaaliTapestry,
-  IndianFloralFlourish,
-} from "@/components/common/IndianArtPatterns";
 
 export default function Loading() {
   return (
-    <div className="fixed inset-0 z-[998] flex flex-col items-center justify-center bg-[#070709] text-white select-none">
-      {/* Background Indian Jaali Latticework Tapestry in Matte Gold */}
-      <div className="absolute inset-0 pointer-events-none">
-        <RoyalPalatialJaaliTapestry className="absolute inset-0 w-full h-full text-[#c5a059]" />
-        <div className="absolute inset-0 bg-radial from-transparent via-[#070709]/60 to-[#070709]/95" />
-      </div>
+    <div
+      role="status"
+      aria-live="polite"
+      aria-label="Loading page"
+      className="fixed inset-0 z-[998] flex flex-col items-center justify-center bg-[#09090b] text-[#f4f4f0] select-none px-6"
+    >
+      {/* Subtle studio key-light vignette */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_48%_38%_at_50%_46%,rgba(212,175,55,0.055)_0%,transparent_72%)]"
+      />
 
-      {/* Ambient warm matte gold radiance */}
-      <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-        <div className="w-80 h-80 rounded-full bg-[#c5a059]/[0.05] blur-[120px]" />
-        <div className="w-64 h-64 rounded-full bg-[#dfb76c]/[0.03] blur-[100px]" />
-      </div>
+      <div className="relative z-10 flex flex-col items-center w-full max-w-[240px]">
+        <img
+          src="/desi-muchads-cropped-logo@2x.png"
+          srcSet="/desi-muchads-cropped-logo.png 1x, /desi-muchads-cropped-logo@2x.png 2x"
+          alt="Desi Muchads"
+          className="w-36 sm:w-44 h-auto object-contain opacity-95 drop-shadow-[0_10px_24px_rgba(0,0,0,0.68)]"
+        />
 
-      <div className="relative z-10 flex flex-col items-center space-y-4 text-center px-4 max-w-sm">
-        {/* Illuminated Moustache with Rotating Lotus Mandala */}
-        <div className="relative flex items-center justify-center">
-          {/* Subtle Rotating Indian Lotus Mandala Ring in Matte Gold */}
-          <div className="absolute -z-10 w-44 h-44 text-[#dfb76c]/25 animate-spin-slow pointer-events-none flex items-center justify-center">
-            <RoyalLotusMandala className="w-full h-full" />
-          </div>
+        <p className="mt-7 font-royal font-semibold text-xs tracking-[0.34em] pl-[0.34em] uppercase text-[#f4f4f0] whitespace-nowrap">
+          DESI MUCHADS
+        </p>
 
-          {/* Diya Halo */}
-          <div className="absolute -inset-4 rounded-full bg-[#c5a059]/20 blur-xl animate-pulse" />
-          <img
-            src="/desi-muchads-cropped-logo.png"
-            srcSet="/desi-muchads-cropped-logo.png 1x, /desi-muchads-cropped-logo@2x.png 2x"
-            alt="Desi Muchads Official Brand Mark"
-            className="relative z-10 w-24 sm:w-28 h-auto object-contain filter drop-shadow-[0_0_20px_rgba(255,255,255,0.95)] drop-shadow-[0_0_36px_rgba(223,183,108,0.45)] animate-pulse"
-          />
+        {/* Hairline 1px sweeping progress rule */}
+        <div className="mt-5 relative h-[1px] w-full overflow-hidden bg-white/[0.12]">
+          <div className="dm-loader-sweep absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-[#F3E5AB] to-transparent" />
         </div>
 
-        {/* Indian Floral Arabesque Flourish Under Logo */}
-        <div className="w-36 text-[#dfb76c]/40 pointer-events-none">
-          <IndianFloralFlourish className="w-full h-6" />
-        </div>
-
-        {/* Artisanal Cultural Title in Matte Gold & Ivory */}
-        <div className="space-y-1">
-          <div className="flex items-center justify-center gap-2 text-xs uppercase tracking-[0.25em] font-serif text-[#faf9f5]">
-            <span className="text-[#dfb76c]">✦</span>
-            <span>DESI MUCHADS</span>
-            <span className="text-[#dfb76c]">✦</span>
-          </div>
-          <p className="text-[10px] text-[#dfb76c]/80 uppercase tracking-[0.2em] font-serif">
-            ARTISANAL CREATIVE AGENCY &bull; BENGALURU
-          </p>
-        </div>
-
-        {/* Fine Matte Gold Leaf Shimmer Track */}
-        <div className="w-48 sm:w-56 h-1 bg-[#1b1710] rounded-full overflow-hidden border border-[#dfb76c]/25 relative">
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#f7e8ba] to-transparent animate-[shimmer_1.5s_infinite] -translate-x-full" />
-        </div>
+        <p className="mt-2.5 font-sans text-[11px] tracking-[0.14em] text-zinc-500">
+          Bengaluru
+        </p>
       </div>
     </div>
   );

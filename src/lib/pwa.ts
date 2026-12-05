@@ -5,8 +5,48 @@
  * Manages Service Worker lifecycle, Push API subscriptions, and local offline sync.
  */
 
+function isPreviewOrDevContext(): boolean {
+  if (typeof window === "undefined") return true;
+  if (process.env.NODE_ENV !== "production") return true;
+  const host = window.location.hostname || "";
+  if (
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host.endsWith(".run.app") ||
+    host.endsWith(".local")
+  ) {
+    return true;
+  }
+  try {
+    if (window.self !== window.top) return true;
+  } catch {
+    return true;
+  }
+  return false;
+}
+
 export async function registerServiceWorker(): Promise<ServiceWorkerRegistration | null> {
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) {
+    return null;
+  }
+
+  // Never intercept Next.js dev/preview chunks inside local or iframe previews;
+  // also clean up any previously registered SW so stale caches cannot stall hydration.
+  if (isPreviewOrDevContext()) {
+    try {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(registrations.map((reg) => reg.unregister()));
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(
+          keys
+            .filter((k) => k.includes("desi-muchads"))
+            .map((k) => caches.delete(k))
+        );
+      }
+    } catch {
+      // Ignore storage/SW restrictions in sandboxed preview iframes
+    }
     return null;
   }
 

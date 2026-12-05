@@ -446,6 +446,7 @@ export function ProjectPreviewShowcase({
                     onLoad={() => setIframeLoading(false)}
                     className="w-full h-full border-0"
                     title={`${project.client} Live Showcase`}
+                    allow="accelerometer; gyroscope; autoplay; fullscreen; clipboard-write"
                     sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-top-navigation allow-top-navigation-by-user-activation"
                     loading="eager"
                   />
@@ -502,6 +503,7 @@ export function ProjectPreviewShowcase({
                     onLoad={() => setIframeLoading(false)}
                     className="w-full h-full border-0"
                     title={`${project.client} Mobile Showcase`}
+                    allow="accelerometer; gyroscope; autoplay; fullscreen; clipboard-write"
                     sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-top-navigation allow-top-navigation-by-user-activation"
                     loading="eager"
                   />

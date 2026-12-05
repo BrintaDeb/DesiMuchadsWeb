@@ -5,6 +5,7 @@ import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvide
 import { CustomCursor } from "@/components/common/CustomCursor";
 import { SutraProgressMeter } from "@/components/common/SutraProgressMeter";
 import { Preloader } from "@/components/preloader/Preloader";
+import { shouldBypassPreloader } from "@/components/preloader/preloaderTimeline";
 import { Navbar } from "@/components/navigation/Navbar";
 import { HeroSection } from "@/components/hero/HeroSection";
 import { ClientsTrustStrip } from "@/components/clients/ClientsTrustStrip";
@@ -38,21 +39,24 @@ export default function Home() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // Ensure cross-page navigation to section hashes like #work lands immediately without waiting on Preloader
+  // Ensure direct section hash links (#work) or ?autostart=1 land immediately without waiting on Preloader
   useEffect(() => {
+    const shouldBypass = shouldBypassPreloader(window.location.search, window.location.hash);
+    if (!shouldBypass) return;
     const hash = window.location.hash?.replace("#", "");
-    if (!hash) return;
     const raf = requestAnimationFrame(() => {
       if (!preloaderDone) {
         setPreloaderDone(true);
       }
     });
-    const timer = setTimeout(() => {
-      document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 180);
+    const timer = hash
+      ? setTimeout(() => {
+          document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 180)
+      : null;
     return () => {
       cancelAnimationFrame(raf);
-      clearTimeout(timer);
+      if (timer) clearTimeout(timer);
     };
   }, [preloaderDone]);
 
@@ -99,9 +103,9 @@ export default function Home() {
               className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[min(90vw,700px)] h-64 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(212,175,55,0.07)_0%,transparent_70%)] blur-3xl"
             />
 
-            <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8 border-b border-[rgba(232,232,227,0.09)] pb-5">
+            <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-5 mb-10 border-b border-white/[0.1] pb-6">
               <div>
-                <h2 className="font-display font-bold text-3xl sm:text-5xl text-white uppercase tracking-tight">
+                <h2 className="dm-display-heading font-display font-bold text-3xl sm:text-5xl uppercase tracking-[-0.02em]">
                   What We Do
                 </h2>
               </div>
@@ -125,9 +129,9 @@ export default function Home() {
 
           {/* Section 3: Flagship Works & Projects Preview */}
           <section id="work" className="relative w-full px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-20 sm:py-24 scroll-mt-24 dm-scroll-reveal">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 border-b border-[rgba(232,232,227,0.09)] pb-5">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 border-b border-white/[0.1] pb-6">
               <div>
-                <h2 className="font-display font-bold text-3xl sm:text-5xl text-white uppercase tracking-tight">
+                <h2 className="dm-display-heading font-display font-bold text-3xl sm:text-5xl uppercase tracking-[-0.02em]">
                   Selected Work
                 </h2>
               </div>

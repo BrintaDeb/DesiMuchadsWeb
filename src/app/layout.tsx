@@ -494,7 +494,7 @@ export default function RootLayout({
             <ApkInstallPopup />
             {/* Authentic Cultural Indian Art Background across ALL pages & sections */}
             <IndianArtBackgroundOverlay />
-            <div className="relative z-10 w-full min-h-[100dvh]">
+            <div className="relative w-full min-h-[100dvh]">
               {children}
             </div>
           </AgencyProposalProvider>

@@ -8,7 +8,7 @@
  *  - Background Sync & Notification Click Dispatch
  */
 
-const CACHE_VERSION = "desi-muchads-v2.8.0";
+const CACHE_VERSION = "desi-muchads-v2.9.0";
 const STATIC_CACHE = `static-${CACHE_VERSION}`;
 const MEDIA_CACHE = `media-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `runtime-${CACHE_VERSION}`;
@@ -77,8 +77,18 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Bypass non-GET requests and browser extensions
+  // Bypass non-GET requests, browser extensions, and Next.js dev/HMR/Turbopack chunks
   if (request.method !== "GET" || !url.protocol.startsWith("http")) return;
+  if (
+    url.pathname.startsWith("/_next/webpack-hmr") ||
+    url.pathname.startsWith("/_next/static/development/") ||
+    url.pathname.includes("turbopack") ||
+    url.hostname === "localhost" ||
+    url.hostname === "127.0.0.1" ||
+    url.hostname.endsWith(".run.app")
+  ) {
+    return;
+  }
 
   // 1. API Endpoints: Network-First (Never cache sensitive dynamic API leads)
   if (url.pathname.startsWith("/api/")) {

@@ -390,19 +390,20 @@ function MoustacheDropStack({
               onCycleProject(1);
             }
           }}
-          className={`w-full h-full rounded-2xl rotate-[4deg] bg-[#0c0c0f]/95 border border-white/25 shadow-[0_24px_60px_rgba(0,0,0,0.92)] overflow-hidden relative flex flex-col items-center justify-center p-3 sm:p-4 touch-pan-y transition-all group/front ${drag.isGrabbing
-            ? "cursor-grabbing ring-2 ring-[#D4AF37]/70"
-            : "cursor-grab hover:border-[#D4AF37]/75"
+          className={`w-full h-full rounded-2xl rotate-[4deg] bg-gradient-to-br from-[#17161a]/95 via-[#0d0d10]/96 to-[#070709]/98 border border-[#D4AF37]/38 ring-1 ring-inset ring-white/15 shadow-[0_28px_72px_rgba(0,0,0,0.92),0_0_38px_rgba(212,175,55,0.14)] overflow-hidden relative flex flex-col items-center justify-center p-3 sm:p-4 touch-pan-y transition-all duration-300 group/front ${drag.isGrabbing
+            ? "cursor-grabbing ring-2 ring-[#F3E5AB]/70 border-[#F3E5AB]/80"
+            : "cursor-grab hover:border-[#F3E5AB]/70 hover:shadow-[0_32px_80px_rgba(0,0,0,0.95),0_0_48px_rgba(212,175,55,0.22)]"
             }`}
           title="Drag to reveal stacked projects · Click to cycle through all projects behind emblem"
         >
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.18)_0%,rgba(9,9,11,0.92)_76%)] pointer-events-none" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_35%_22%,rgba(243,229,171,0.18)_0%,rgba(212,175,55,0.07)_36%,rgba(9,9,11,0.9)_82%)] pointer-events-none" />
+          <div className="absolute inset-x-4 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#F3E5AB]/55 to-transparent pointer-events-none" />
 
           <img
             src="/desi-muchads-cropped-logo@2x.png"
             alt="Desi Muchads Official Handlebar Moustache Logo"
             draggable={false}
-            className="relative z-10 w-[78%] h-auto object-contain filter drop-shadow-[0_0_18px_rgba(255,255,255,0.92)] drop-shadow-[0_0_32px_rgba(212,175,55,0.45)] group-hover/front:scale-105 transition-transform"
+            className="relative z-10 w-[78%] h-auto object-contain filter drop-shadow-[0_8px_22px_rgba(0,0,0,0.8)] drop-shadow-[0_0_16px_rgba(243,229,171,0.34)] group-hover/front:scale-105 transition-transform duration-300"
           />
         </div>
       </div>
@@ -540,11 +541,17 @@ export function HeroSection({
       id="hero"
       className="relative min-h-[calc(100svh-3.5rem)] lg:min-h-[92svh] pt-20 xs:pt-24 sm:pt-32 lg:pt-36 pb-24 sm:pb-20 flex flex-col items-center justify-center overflow-hidden bg-transparent text-[#e8e8e3] font-display scroll-mt-24"
     >
+      {/* Soft Center Readability Vignette (keeps Indian art pattern vivid at edges while making typography razor sharp) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_62%_50%_at_50%_48%,rgba(8,8,10,0.72)_0%,rgba(8,8,10,0.34)_52%,transparent_80%)]"
+      />
+
       {/* Architectural Poster Corner Brackets (Complementary to Preloader's Radial Chakra) */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-x-3 sm:inset-x-8 lg:inset-x-12 top-20 sm:top-24 bottom-8 sm:bottom-10 transition-opacity duration-1000 ${
-          heroReady ? "opacity-50" : "opacity-0"
+          heroReady ? "opacity-55" : "opacity-0"
         }`}
       >
         {(
@@ -568,7 +575,7 @@ export function HeroSection({
         ))}
       </div>
 
-      <div className="relative max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full flex flex-col items-center text-center">
+      <div className="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full flex flex-col items-center text-center">
         {/* Horizontal Neo-Indian Torana Crown Filigree Accent */}
         <svg
           viewBox="0 0 420 26"
@@ -643,7 +650,7 @@ export function HeroSection({
             {/* Right Word: MEETS */}
             <span
               style={{ "--dm-rap": "0.52em" } as React.CSSProperties}
-              className={`inline-block ${heroReady ? "dm-mj-part-right" : ""}`}
+              className={`inline-block bg-gradient-to-b from-white via-[#f7f4ec] to-[#d9d3c3] bg-clip-text text-transparent drop-shadow-[0_6px_24px_rgba(0,0,0,0.45)] ${heroReady ? "dm-mj-part-right" : ""}`}
             >
               MEETS
             </span>
@@ -651,7 +658,12 @@ export function HeroSection({
 
           {/* Line 2: CREATIVITY + Clean White KA on Interactive Orange Star */}
           <span className="mt-1.5 sm:mt-4 inline-flex items-center justify-center font-expressive font-black uppercase text-[clamp(1.75rem,8.8vw,3.9rem)] lg:text-[clamp(4.5rem,8.6vw,7.8rem)] leading-[0.88] tracking-[-0.02em] text-white whitespace-nowrap">
-            <span aria-hidden="true">CREATIVITY</span>
+            <span
+              aria-hidden="true"
+              className="bg-gradient-to-b from-white via-[#f7f4ec] to-[#d9d3c3] bg-clip-text text-transparent drop-shadow-[0_8px_28px_rgba(0,0,0,0.5)]"
+            >
+              CREATIVITY
+            </span>
 
             <span className="relative inline-flex items-center justify-center ml-1.5 sm:ml-4">
               <button
@@ -685,7 +697,7 @@ export function HeroSection({
                   viewBox="0 0 100 100"
                   aria-hidden="true"
                   style={{ transform: `rotate(${starRotation}deg)` }}
-                  className="w-[0.52em] h-[0.52em] sm:w-[0.48em] sm:h-[0.48em] lg:w-[0.46em] lg:h-[0.46em] text-[#EE5520] fill-current drop-shadow-[0_0_18px_rgba(238,85,32,0.5)] transition-transform duration-500 ease-out"
+                  className="w-[0.52em] h-[0.52em] sm:w-[0.48em] sm:h-[0.48em] lg:w-[0.46em] lg:h-[0.46em] text-[#EE5520] fill-current drop-shadow-[0_0_20px_rgba(238,85,32,0.55)] transition-transform duration-500 ease-out"
                 >
                   <polygon points="50,2 60,28 84,14 72,40 98,50 72,60 84,86 60,72 50,98 40,72 16,86 28,60 2,50 28,40 16,14 40,28" />
                 </svg>
@@ -713,10 +725,10 @@ export function HeroSection({
 
         {/* Subtitle & Clean Action Row */}
         <div
-          className={`mt-5 sm:mt-10 flex flex-col items-center space-y-3.5 sm:space-y-5 max-w-xl ${heroReady ? "dm-mj-cta-reveal" : "opacity-0"
+          className={`mt-5 sm:mt-10 flex flex-col items-center space-y-4 sm:space-y-6 max-w-xl ${heroReady ? "dm-mj-cta-reveal" : "opacity-0"
             }`}
         >
-          <p className="text-xs sm:text-sm md:text-base text-zinc-400 font-sans font-light leading-relaxed max-w-md px-2 sm:px-0">
+          <p className="text-xs sm:text-sm md:text-base text-zinc-300/90 font-sans font-light leading-relaxed max-w-md px-2 sm:px-0">
             Performance marketing, Next.js storefronts, and visual identity engineered in Bengaluru.
           </p>
 
@@ -724,7 +736,7 @@ export function HeroSection({
             <BreydaqsButton
               onClick={onOpenKundli}
               variant="white"
-              className="w-full sm:w-auto py-3.5 px-4 sm:px-7 text-[11px] xs:text-xs sm:text-sm min-h-[48px] touch-manipulation"
+              className="w-full sm:w-auto py-3.5 px-2.5 sm:px-7 gap-1.5 sm:gap-2.5 text-[10.5px] xs:text-[11px] sm:text-sm tracking-[0.05em] sm:tracking-[0.09em] min-h-[48px] touch-manipulation"
             >
               REQUEST AUDIT
             </BreydaqsButton>
@@ -732,7 +744,7 @@ export function HeroSection({
             <BreydaqsButton
               href="#work"
               variant="dark"
-              className="w-full sm:w-auto py-3.5 px-4 sm:px-7 text-[11px] xs:text-xs sm:text-sm min-h-[48px] touch-manipulation"
+              className="w-full sm:w-auto py-3.5 px-2.5 sm:px-7 gap-1.5 sm:gap-2.5 text-[10.5px] xs:text-[11px] sm:text-sm tracking-[0.05em] sm:tracking-[0.09em] min-h-[48px] touch-manipulation"
             >
               SELECTED WORK
             </BreydaqsButton>

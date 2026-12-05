@@ -67,9 +67,9 @@ export async function POST(req: Request) {
   try {
     const payload: BookingRequestPayload = await req.json();
 
-    if (!payload.clientName) {
+    if (!payload.clientName || !payload.selectedDate || !payload.selectedSlot) {
       return NextResponse.json(
-        { error: "Client name is required to initialize session." },
+        { error: "Client name, date, and time slot are required to initialize session." },
         { status: 400 }
       );
     }
@@ -95,7 +95,7 @@ export async function POST(req: Request) {
     // Parse date and time to format for Google Calendar and ICS
     // Default slot duration: 45 minutes
     // Extract hour and minute from selectedSlot e.g. "02:30 PM IST"
-    const slotMatch = payload.selectedSlot.match(/(\d+):(\d+)\s*(AM|PM)/i);
+    const slotMatch = String(payload.selectedSlot).match(/(\d+):(\d+)\s*(AM|PM)/i);
     let startHour = 14;
     let startMin = 0;
     if (slotMatch) {
@@ -110,6 +110,12 @@ export async function POST(req: Request) {
 
     // Convert IST (UTC+5:30) to UTC for standard calendar formats
     const sessionUtcDate = new Date(`${payload.selectedDate}T${String(startHour).padStart(2, "0")}:${String(startMin).padStart(2, "0")}:00+05:30`);
+    if (Number.isNaN(sessionUtcDate.getTime())) {
+      return NextResponse.json(
+        { error: "Invalid booking date format. Expected YYYY-MM-DD." },
+        { status: 400 }
+      );
+    }
     const sessionUtcEnd = new Date(sessionUtcDate.getTime() + 45 * 60 * 1000);
 
     const dtStartStr = sessionUtcDate.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
@@ -192,11 +198,9 @@ export async function POST(req: Request) {
       ],
     };
 
-    // Save dossier to writable runtime storage (/tmp on Vercel serverless, scratch locally)
+    // Save dossier to writable OS temp storage so submissions never pollute the project tree
     try {
-      const dossierDir = process.env.VERCEL
-        ? path.join(os.tmpdir(), "desimuchads-dossiers")
-        : path.join(process.cwd(), "scratch", "dossiers");
+      const dossierDir = path.join(os.tmpdir(), "desimuchads-dossiers");
       if (!fs.existsSync(dossierDir)) {
         fs.mkdirSync(dossierDir, { recursive: true });
       }

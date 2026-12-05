@@ -115,10 +115,10 @@ export function WatchDialVisualizer({
           {/* Chapter Ring Markers */}
           {Array.from({ length: 12 }).map((_, idx) => {
             const angle = (idx * 30 * Math.PI) / 180;
-            const x1 = 90 + Math.sin(angle) * 51;
-            const y1 = 115 - Math.cos(angle) * 51;
-            const x2 = 90 + Math.sin(angle) * 55;
-            const y2 = 115 - Math.cos(angle) * 55;
+            const x1 = Number((90 + Math.sin(angle) * 51).toFixed(2));
+            const y1 = Number((115 - Math.cos(angle) * 51).toFixed(2));
+            const x2 = Number((90 + Math.sin(angle) * 55).toFixed(2));
+            const y2 = Number((115 - Math.cos(angle) * 55).toFixed(2));
             return (
               <line
                 key={idx}

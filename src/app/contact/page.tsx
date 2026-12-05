@@ -424,7 +424,7 @@ export default function ContactPage() {
                   </span>
                 </div>
 
-                <div className="flex gap-2 scroll-momentum-x pb-2">
+                <div className="flex gap-2 scroll-momentum-x pb-2 pr-8 [mask-image:linear-gradient(to_right,black_88%,transparent)]">
                   {calendarDays.map((item) => {
                     const isSelected = item.isoString === selectedDate.isoString;
                     return (

@@ -35,13 +35,14 @@ export function Footer({ onOpenKundli, showStudioMap = true }: FooterProps) {
   }, []);
 
   return (
-    <footer id="footer" className="relative bg-transparent text-[#e8e8e3] pt-14 sm:pt-20 lg:pt-24 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] overflow-x-clip select-none font-display border-t border-[rgba(232,232,227,0.12)]">
+    <footer id="footer" className="relative bg-gradient-to-b from-transparent via-[#070709]/72 to-[#050507]/95 text-[#e8e8e3] pt-14 sm:pt-20 lg:pt-24 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] overflow-x-clip select-none font-display border-t border-[rgba(232,232,227,0.12)]">
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Colossal Minimal Footer Callout */}
         <div className="mb-12 sm:mb-16 pb-10 sm:pb-14 border-b border-[rgba(232,232,227,0.09)] flex flex-col lg:flex-row items-start lg:items-end justify-between gap-8">
           <div className="max-w-2xl">
-            <h2 className="font-display font-bold text-4xl sm:text-6xl md:text-7xl tracking-[-0.035em] text-white uppercase leading-[0.94]">
-              LET&apos;S BUILD SOMETHING PEOPLE <span className="font-editorial text-[#e8e8e3] font-normal lowercase tracking-normal">→ remember.</span>
+            <h2 className="font-display font-bold text-4xl sm:text-6xl md:text-7xl tracking-[-0.035em] uppercase leading-[0.96]">
+              <span className="dm-display-heading">LET&apos;S BUILD SOMETHING PEOPLE</span>{" "}
+              <span className="font-editorial text-[#F3E5AB]/95 font-normal lowercase tracking-normal">→ remember.</span>
             </h2>
           </div>
 
@@ -69,7 +70,7 @@ export function Footer({ onOpenKundli, showStudioMap = true }: FooterProps) {
         {/* Minimal 4-Column Architectural Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-14 border-b border-[rgba(232,232,227,0.09)] font-mono text-xs">
           {/* Brand Column */}
-          <div className="lg:col-span-5 space-y-5 text-left">
+          <div className="lg:col-span-4 space-y-5 text-left">
             <div className="flex items-center gap-3">
               <div className="relative w-10 h-6 flex items-center justify-center shrink-0">
                 <img
@@ -95,7 +96,7 @@ export function Footer({ onOpenKundli, showStudioMap = true }: FooterProps) {
                 href="https://www.instagram.com/the_desi_muchads/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 sm:w-9 sm:h-9 rounded-[0.2rem] bg-[#121211] hover:bg-white hover:text-black border border-white/10 flex items-center justify-center text-zinc-400 transition-all shadow-sm touch-manipulation"
+                className="w-10 h-10 sm:w-9 sm:h-9 rounded-[0.25rem] bg-[#121214]/90 hover:bg-[#F3E5AB] hover:text-black border border-white/12 hover:border-[#F3E5AB] flex items-center justify-center text-zinc-300 transition-all shadow-sm touch-manipulation"
                 title="Instagram (@the_desi_muchads)"
                 aria-label="Instagram (@the_desi_muchads)"
               >
@@ -107,7 +108,7 @@ export function Footer({ onOpenKundli, showStudioMap = true }: FooterProps) {
                 href="https://www.linkedin.com/company/desi-muchads"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 sm:w-9 sm:h-9 rounded-[0.2rem] bg-[#121211] hover:bg-white hover:text-black border border-white/10 flex items-center justify-center text-zinc-400 transition-all shadow-sm touch-manipulation"
+                className="w-10 h-10 sm:w-9 sm:h-9 rounded-[0.25rem] bg-[#121214]/90 hover:bg-[#F3E5AB] hover:text-black border border-white/12 hover:border-[#F3E5AB] flex items-center justify-center text-zinc-300 transition-all shadow-sm touch-manipulation"
                 title="LinkedIn (Desi Muchads)"
                 aria-label="LinkedIn (Desi Muchads)"
               >
@@ -119,7 +120,7 @@ export function Footer({ onOpenKundli, showStudioMap = true }: FooterProps) {
                 href="https://www.facebook.com/profile.php?id=61596454145422"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 sm:w-9 sm:h-9 rounded-[0.2rem] bg-[#121211] hover:bg-white hover:text-black border border-white/10 flex items-center justify-center text-zinc-400 transition-all shadow-sm touch-manipulation"
+                className="w-10 h-10 sm:w-9 sm:h-9 rounded-[0.25rem] bg-[#121214]/90 hover:bg-[#F3E5AB] hover:text-black border border-white/12 hover:border-[#F3E5AB] flex items-center justify-center text-zinc-300 transition-all shadow-sm touch-manipulation"
                 title="Facebook (Desi Muchads)"
                 aria-label="Facebook (Desi Muchads)"
               >
@@ -214,12 +215,12 @@ export function Footer({ onOpenKundli, showStudioMap = true }: FooterProps) {
           </div>
 
           {/* Contacts Column */}
-          <div className="lg:col-span-2 space-y-3 font-mono text-xs">
+          <div className="lg:col-span-3 space-y-3 font-mono text-xs">
             <p className="text-[10px] uppercase tracking-widest text-zinc-500">
               Contact
             </p>
             <div className="space-y-2 text-zinc-400">
-              <a href="mailto:thedesimuchads@gmail.com" className="text-zinc-200 hover:text-white transition-colors block">
+              <a href="mailto:thedesimuchads@gmail.com" className="text-zinc-200 hover:text-white transition-colors block whitespace-nowrap">
                 thedesimuchads@gmail.com
               </a>
               <a href="tel:+919180252831" className="text-zinc-400 hover:text-white transition-colors block">
@@ -257,7 +258,7 @@ export function Footer({ onOpenKundli, showStudioMap = true }: FooterProps) {
               </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <div className="flex items-center gap-4 p-3.5 rounded-xl bg-white/[0.02] border border-white/10">
+                <div className="dm-surface-panel flex items-center gap-4 p-3.5 rounded-xl">
                   <MoustacheClock size={64} showDigital={false} />
                   <div className="flex flex-col text-left pr-1">
                     <span className="font-mono font-semibold text-sm text-white tabular-nums">
@@ -285,7 +286,7 @@ export function Footer({ onOpenKundli, showStudioMap = true }: FooterProps) {
 
             {showStudioMap && (
               <div className="lg:col-span-7">
-                <div className="rounded-2xl overflow-hidden border border-white/10 shadow-xl">
+                <div className="rounded-2xl overflow-hidden border border-[#D4AF37]/20 shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
                   <BengaluruStudioMap heightClass="h-64 sm:h-72" />
                 </div>
               </div>
@@ -295,7 +296,7 @@ export function Footer({ onOpenKundli, showStudioMap = true }: FooterProps) {
 
         {/* Minimal Interactive Slingshot Stage (No Social Icon Orbs) */}
         <div className="relative py-8 sm:py-10 border-b border-[rgba(232,232,227,0.09)]">
-          <div className="relative rounded-2xl sm:rounded-3xl bg-white/[0.015] border border-white/[0.08] px-3 sm:px-8 pt-7 sm:pt-9 pb-2 text-center select-none flex flex-col items-center overflow-hidden">
+          <div className="dm-surface-panel relative rounded-2xl sm:rounded-3xl px-3 sm:px-8 pt-7 sm:pt-9 pb-2 text-center select-none flex flex-col items-center overflow-hidden">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[min(90vw,560px)] h-40 rounded-full bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.08)_0%,transparent_72%)] blur-2xl"

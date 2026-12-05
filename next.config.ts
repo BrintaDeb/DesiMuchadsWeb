@@ -103,10 +103,6 @@ const nextConfig: NextConfig = {
             value: "nosniff",
           },
           {
-            key: "X-Frame-Options",
-            value: "SAMEORIGIN",
-          },
-          {
             key: "Referrer-Policy",
             value: "origin-when-cross-origin",
           },

@@ -222,8 +222,8 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
         dropdownRef.current?.style.setProperty("--nav-x", "-500px");
       }}
       className={`fixed top-0 inset-x-0 z-[100] transition-all duration-300 pt-[env(safe-area-inset-top,0px)] ${isScrolled
-        ? "bg-[#080807]/92 backdrop-blur-xl shadow-[0_14px_45px_rgba(0,0,0,0.92)] border-b border-white/15"
-        : "bg-[#080807]/88 backdrop-blur-md border-b border-[rgba(232,232,227,0.12)]"
+        ? "bg-[#08080a]/88 backdrop-blur-2xl shadow-[0_18px_50px_rgba(0,0,0,0.88),inset_0_-1px_0_rgba(243,229,171,0.12)] border-b border-white/[0.12]"
+        : "bg-[#08080a]/76 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.45)] border-b border-white/[0.08]"
         }`}
     >
       {/* Pointer-Reactive Ambient Brass Gold Light Sweep */}
@@ -232,7 +232,7 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
         className="pointer-events-none absolute inset-0 hidden lg:block transition-opacity duration-300"
         style={{
           background:
-            "radial-gradient(360px circle at var(--nav-x, -500px) 50%, rgba(212,175,55,0.095), transparent 72%)",
+            "radial-gradient(380px circle at var(--nav-x, -500px) 50%, rgba(212,175,55,0.11), transparent 72%)",
         }}
       />
 
@@ -242,7 +242,7 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
         className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] bg-white/[0.04] overflow-hidden"
       >
         <div
-          className="h-full w-full bg-gradient-to-r from-white/50 via-[#D4AF37] to-[#F3E5AB] shadow-[0_0_12px_rgba(212,175,55,0.65)] transition-transform duration-150 ease-out"
+          className="h-full w-full bg-gradient-to-r from-[#D4AF37]/70 via-[#F3E5AB] to-white shadow-[0_0_14px_rgba(212,175,55,0.65)] transition-transform duration-150 ease-out"
           style={{
             transform: `scaleX(${scrollProgress})`,
             transformOrigin: "left",
@@ -253,7 +253,7 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
       {/* Main Architectural Navigation Bar (Morphs smoothly on scroll) */}
       <div
         className={`relative z-10 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 transition-[padding] duration-300 ease-out ${
-          isScrolled ? (scrollDir === "down" ? "py-2" : "py-2.5") : "py-3"
+          isScrolled ? (scrollDir === "down" ? "py-2" : "py-2.5") : "py-3.5"
         }`}
       >
         {/* Brand Mark with Official White Moustache Logo */}
@@ -261,7 +261,7 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
           href="/"
           data-slingshot-logo="true"
           onMouseEnter={() => sound.playPluck(180)}
-          className="flex items-center gap-2 sm:gap-3 focus:outline-none group min-w-0 shrink"
+          className="flex items-center gap-2.5 sm:gap-3 focus:outline-none group min-w-0 shrink"
         >
           {/* Authentic White Moustache Logo with interactive spring tilt */}
           <div className="relative w-8 h-4 sm:w-11 sm:h-6 flex items-center justify-center shrink-0 transition-transform duration-300 ease-out group-hover:scale-110 group-hover:-rotate-3">
@@ -269,14 +269,14 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
               src="/desi-muchads-cropped-logo.png"
               srcSet="/desi-muchads-cropped-logo.png 1x, /desi-muchads-cropped-logo@2x.png 2x"
               alt="Desi Muchads Official Logo"
-              className="w-full h-full object-contain filter drop-shadow-[0_0_8px_rgba(255,255,255,0.7)] drop-shadow-[0_0_16px_rgba(255,255,255,0.35)] transition-all group-hover:drop-shadow-[0_0_14px_rgba(243,229,171,0.95)]"
+              className="w-full h-full object-contain filter drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)] drop-shadow-[0_0_10px_rgba(243,229,171,0.32)] transition-all group-hover:drop-shadow-[0_0_14px_rgba(243,229,171,0.75)]"
               loading="eager"
             />
           </div>
           <div className="flex flex-col text-left justify-center min-w-0">
-            <div className="font-display font-black text-sm sm:text-lg tracking-wide sm:tracking-wider text-white uppercase flex items-center gap-1 sm:gap-1.5 leading-none whitespace-nowrap">
+            <div className="font-display font-black text-sm sm:text-lg tracking-[0.06em] sm:tracking-[0.08em] text-white uppercase flex items-center gap-1.5 leading-none whitespace-nowrap">
               <span className="transition-colors group-hover:text-[#F3E5AB]">DESI</span>
-              <span className="text-zinc-300 transition-colors group-hover:text-white">MUCHADS</span>
+              <span className="text-zinc-300/90 transition-colors group-hover:text-white">MUCHADS</span>
             </div>
           </div>
         </Link>

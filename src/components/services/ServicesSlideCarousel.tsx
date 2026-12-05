@@ -463,9 +463,9 @@ export function ServicesSlideCarousel({
               <div
                 onMouseMove={handleCardPointerMove}
                 onMouseLeave={handleCardPointerLeave}
-                className={`relative w-full h-full bg-[#070709] rounded-3xl overflow-hidden transition-colors ${isCenter
-                  ? "border border-white/20 hover:border-[#D4AF37]/45"
-                  : "border border-white/[0.06]"
+                className={`relative w-full h-full bg-[#070709] rounded-3xl overflow-hidden transition-all duration-300 ${isCenter
+                  ? "border border-[#D4AF37]/42 hover:border-[#F3E5AB]/70 shadow-[0_32px_88px_-16px_rgba(0,0,0,0.94),0_0_0_1px_rgba(243,229,171,0.12),0_0_44px_rgba(212,175,55,0.12)]"
+                  : "border border-white/[0.08]"
                   }`}
               >
                 {/* Parallax Depth Artwork Layer */}
@@ -493,7 +493,7 @@ export function ServicesSlideCarousel({
                     className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-300 opacity-0 group-hover:opacity-100"
                     style={{
                       background:
-                        "radial-gradient(240px circle at var(--card-x, 50%) var(--card-y, 35%), rgba(212,175,55,0.18), transparent 72%)",
+                        "radial-gradient(240px circle at var(--card-x, 50%) var(--card-y, 35%), rgba(212,175,55,0.20), transparent 72%)",
                     }}
                   />
                 )}
@@ -510,7 +510,7 @@ export function ServicesSlideCarousel({
                   <ServiceInteractiveOverlay serviceId={service.id} isCenter={isCenter} />
                 </div>
 
-                <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#060608] via-[#060608]/55 to-transparent pointer-events-none" />
+                <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#050507] via-[#060608]/72 to-transparent pointer-events-none" />
 
                 {isCenter && (
                   <div
@@ -521,21 +521,21 @@ export function ServicesSlideCarousel({
 
                 {/* Minimal Top Row */}
                 <div className="absolute top-5 inset-x-5 z-20 flex items-center justify-between">
-                  <span className="font-mono text-[11px] text-zinc-300/90 tabular-nums tracking-widest">
+                  <span className="font-mono text-[11px] text-[#F3E5AB]/90 tabular-nums tracking-widest">
                     0{i + 1}
                   </span>
-                  <span className="w-7 h-7 rounded-full bg-black/50 backdrop-blur-md border border-white/15 flex items-center justify-center group-hover:border-[#D4AF37]/50 transition-colors">
+                  <span className="w-7 h-7 rounded-full bg-black/55 backdrop-blur-md border border-white/15 flex items-center justify-center group-hover:border-[#D4AF37]/60 transition-colors">
                     {getServiceIcon(service.iconName)}
                   </span>
                 </div>
 
                 {/* Minimal Editorial Monograph Caption (No Metric Clutter) */}
                 <div className="absolute bottom-6 inset-x-6 z-20 text-left space-y-2.5">
-                  <h3 className="font-display font-bold text-xl sm:text-2xl text-white uppercase tracking-tight leading-tight">
+                  <h3 className="font-display font-bold text-xl sm:text-2xl text-white uppercase tracking-tight [word-spacing:0.06em] leading-tight">
                     {service.title}
                   </h3>
 
-                  <p className="font-sans text-xs text-zinc-300/90 font-light leading-relaxed line-clamp-2">
+                  <p className="font-sans text-xs text-zinc-200/90 font-light leading-relaxed line-clamp-2">
                     {service.shortDesc}
                   </p>
 
@@ -549,7 +549,7 @@ export function ServicesSlideCarousel({
                           navigateTo(i);
                         }
                       }}
-                      className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-full bg-white/[0.1] hover:bg-white text-white hover:text-black border border-white/20 backdrop-blur-md text-[11px] font-mono uppercase tracking-wider transition-all touch-manipulation"
+                      className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-full bg-black/45 hover:bg-[#F3E5AB] text-white hover:text-black border border-white/20 hover:border-[#F3E5AB] backdrop-blur-md text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition-all touch-manipulation"
                     >
                       <span>Explore</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -569,13 +569,13 @@ export function ServicesSlideCarousel({
             type="button"
             onClick={handlePrev}
             aria-label="Previous Service"
-            className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-full bg-transparent hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer touch-manipulation"
+            className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-full bg-[#0d0d10]/80 hover:bg-white/[0.08] border border-white/15 hover:border-[#D4AF37]/50 text-zinc-300 hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer touch-manipulation"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
 
           <div className="flex items-center gap-3">
-            <span className="font-mono text-[11px] text-zinc-400 tabular-nums tracking-widest">
+            <span className="font-mono text-[11px] text-zinc-300 tabular-nums tracking-widest">
               0{safeIndex + 1} / 0{total}
             </span>
 
@@ -588,8 +588,8 @@ export function ServicesSlideCarousel({
               }}
               aria-pressed={autoPlay}
               className={`px-2.5 py-1 rounded-full border font-mono text-[10px] uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer touch-manipulation ${autoPlay
-                ? "bg-white/10 border-[#F3E5AB]/45 text-[#F3E5AB]"
-                : "bg-transparent border-white/10 text-zinc-400 hover:text-white"
+                ? "bg-[#D4AF37]/12 border-[#F3E5AB]/50 text-[#F3E5AB]"
+                : "bg-[#0d0d10]/70 border-white/12 text-zinc-400 hover:text-white hover:border-white/25"
                 }`}
             >
               {autoPlay ? <Pause className="w-2.5 h-2.5" /> : <Play className="w-2.5 h-2.5" />}
@@ -601,7 +601,7 @@ export function ServicesSlideCarousel({
             type="button"
             onClick={handleNext}
             aria-label="Next Service"
-            className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-full bg-transparent hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer touch-manipulation"
+            className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-full bg-[#0d0d10]/80 hover:bg-white/[0.08] border border-white/15 hover:border-[#D4AF37]/50 text-zinc-300 hover:text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer touch-manipulation"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -615,6 +615,7 @@ export function ServicesSlideCarousel({
             max={total - 1}
             step={1}
             value={safeIndex}
+            suppressHydrationWarning
             onChange={(e) => {
               const idx = Number(e.target.value);
               if (idx !== safeIndex) {
@@ -629,49 +630,51 @@ export function ServicesSlideCarousel({
       </div>
 
       {/* 3. Open Airy Hairline Details Strip */}
-      <div className="w-full max-w-2xl px-4 sm:px-6 pt-5 border-t border-white/[0.07]">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeService.slug}
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.2 }}
-            className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-left"
-          >
-            <div className="space-y-1 min-w-0 flex-1">
-              <div className="flex items-center gap-2 font-mono text-[10.5px] text-zinc-400">
-                <span className="text-[#F3E5AB]">{activeService.metric}</span>
-                <span>·</span>
-                <span className="truncate">{activeService.specs.targetKpi}</span>
+      <div className="w-full max-w-2xl px-4 sm:px-0">
+        <div className="dm-surface-panel rounded-2xl p-4 sm:p-5">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeService.slug}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.2 }}
+              className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-left"
+            >
+              <div className="space-y-1 min-w-0 flex-1">
+                <div className="flex items-center gap-2 font-mono text-[10.5px] text-zinc-300/90">
+                  <span className="text-[#F3E5AB] font-medium">{activeService.metric}</span>
+                  <span className="text-zinc-500">·</span>
+                  <span className="truncate">{activeService.specs.targetKpi}</span>
+                </div>
+                <h3 className="font-display font-bold text-lg text-white uppercase tracking-tight [word-spacing:0.06em] truncate">
+                  {activeService.title}
+                </h3>
               </div>
-              <h3 className="font-display font-bold text-lg text-white uppercase tracking-tight truncate">
-                {activeService.title}
-              </h3>
-            </div>
 
-            <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
-              <Link
-                href={`/services/${activeService.slug}`}
-                className="flex-1 sm:flex-initial py-2 px-4 min-h-[38px] rounded-full bg-white hover:bg-zinc-200 text-black text-[11px] font-display font-bold tracking-wider uppercase text-center transition-all flex items-center justify-center gap-1.5"
-              >
-                <span>Details</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+              <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+                <Link
+                  href={`/services/${activeService.slug}`}
+                  className="flex-1 sm:flex-initial py-2 px-4 min-h-[38px] rounded-full bg-[#f5f3ec] hover:bg-[#F3E5AB] text-black text-[11px] font-display font-bold tracking-wider uppercase whitespace-nowrap text-center transition-all flex items-center justify-center gap-1.5 shadow-sm"
+                >
+                  <span>Details</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
 
-              <button
-                onClick={() => {
-                  sound.playChime();
-                  onOpenKundli();
-                }}
-                type="button"
-                className="flex-1 sm:flex-initial py-2 px-4 min-h-[38px] rounded-full bg-transparent hover:bg-white/[0.05] border border-white/12 text-zinc-300 hover:text-white text-[11px] font-mono uppercase tracking-wider transition-all text-center cursor-pointer touch-manipulation"
-              >
-                Audit
-              </button>
-            </div>
-          </motion.div>
-        </AnimatePresence>
+                <button
+                  onClick={() => {
+                    sound.playChime();
+                    onOpenKundli();
+                  }}
+                  type="button"
+                  className="flex-1 sm:flex-initial py-2 px-4 min-h-[38px] rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/15 hover:border-[#D4AF37]/50 text-zinc-200 hover:text-white text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition-all text-center cursor-pointer touch-manipulation"
+                >
+                  Audit
+                </button>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </div>
     </div>
   );

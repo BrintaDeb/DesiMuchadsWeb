@@ -80,8 +80,9 @@ export function ClientsTrustStrip() {
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Minimal Section Header */}
         <div className="max-w-2xl mb-12 sm:mb-16 text-left">
-          <h2 className="font-display font-bold text-3xl sm:text-5xl md:text-6xl tracking-[-0.03em] text-white uppercase leading-[0.96]">
-            Trusted by Category <span className="font-editorial text-[#e8e8e3] font-normal lowercase tracking-normal">→ leaders.</span>
+          <h2 className="font-display font-bold text-3xl sm:text-5xl md:text-6xl tracking-[-0.03em] uppercase leading-[0.98]">
+            <span className="dm-display-heading">Trusted by Category</span>{" "}
+            <span className="font-editorial text-[#F3E5AB]/95 font-normal lowercase tracking-normal">→ leaders.</span>
           </h2>
         </div>
 
@@ -95,10 +96,10 @@ export function ClientsTrustStrip() {
               <div
                 key={idx}
                 onMouseEnter={() => sound.playPluck(150 + (idx % 8) * 15)}
-                className="inline-flex items-center gap-2.5 py-2 transition-opacity cursor-pointer group shrink-0 opacity-70 hover:opacity-100"
+                className="inline-flex items-center gap-2.5 py-2 transition-opacity cursor-pointer group shrink-0 opacity-75 hover:opacity-100"
               >
-                <span className="w-1 h-1 rounded-full bg-[#D4AF37]/70" />
-                <span className="font-display font-bold text-sm sm:text-base tracking-wider text-zinc-200 group-hover:text-white uppercase">
+                <span className="w-1 h-1 rounded-full bg-[#D4AF37]/80" />
+                <span className="font-display font-bold text-sm sm:text-base tracking-wider [word-spacing:0.08em] text-zinc-200 group-hover:text-white uppercase">
                   {c.name}
                 </span>
               </div>
@@ -107,21 +108,23 @@ export function ClientsTrustStrip() {
         </div>
 
         {/* Architectural Hairline 6-Column Partner Archive Wall */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 mt-10 border-t border-l border-white/[0.07]">
-          {clients.map((c, idx) => (
-            <div
-              key={idx}
-              onMouseEnter={() => sound.playPluck(140 + idx * 10)}
-              className="p-5 sm:p-6 border-r border-b border-white/[0.07] bg-transparent hover:bg-white/[0.025] flex flex-col items-center justify-center text-center aspect-[5/3] cursor-pointer transition-colors group"
-            >
-              <span className="font-display font-bold text-sm tracking-wider text-zinc-200 group-hover:text-white uppercase leading-none transition-colors">
-                {c.name}
-              </span>
-              <span className="mt-2 text-[9.5px] font-mono tracking-wider text-zinc-500 uppercase">
-                {c.category}
-              </span>
-            </div>
-          ))}
+        <div className="dm-surface-panel rounded-2xl overflow-hidden mt-10">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 -mr-px -mb-px">
+            {clients.map((c, idx) => (
+              <div
+                key={idx}
+                onMouseEnter={() => sound.playPluck(140 + idx * 10)}
+                className="p-5 sm:p-6 border-r border-b border-white/[0.08] bg-transparent hover:bg-gradient-to-b hover:from-[#D4AF37]/[0.09] hover:to-transparent flex flex-col items-center justify-center text-center aspect-[5/3] cursor-pointer transition-all duration-300 group"
+              >
+                <span className="font-display font-bold text-sm tracking-wider [word-spacing:0.08em] text-zinc-100 group-hover:text-white uppercase leading-none transition-colors">
+                  {c.name}
+                </span>
+                <span className="mt-2.5 text-[9.5px] font-mono tracking-wider text-zinc-400 group-hover:text-[#F3E5AB]/90 uppercase transition-colors">
+                  {c.category}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div className="mt-14 text-center">

@@ -179,7 +179,7 @@ export default function WorkPage() {
         <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto my-12 text-left">
           <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 p-4 rounded-2xl bg-[#121215] border border-white/10 shadow-lg">
             {/* Filter Pills */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-2 lg:pb-0 scrollbar-none">
+            <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-2 lg:pb-0 pr-8 scrollbar-none [mask-image:linear-gradient(to_right,black_88%,transparent)]">
               {FILTER_PILLS.map((pill) => (
                 <button
                   key={pill.id}

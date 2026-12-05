@@ -23,11 +23,16 @@ class SoundController {
 
   constructor() {
     if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("dm_sound_muted");
-      if (stored !== null) {
-        this.isMuted = stored === "true";
-      } else {
-        this.isMuted = false; // Enabled by default if not set
+      try {
+        const stored = window.localStorage.getItem("dm_sound_muted");
+        if (stored !== null) {
+          this.isMuted = stored === "true";
+        } else {
+          this.isMuted = false; // Enabled by default if not set
+        }
+      } catch {
+        // Third-party storage can be restricted inside cross-origin preview iframes
+        this.isMuted = false;
       }
       this.bindGestureUnlock();
     }
@@ -143,7 +148,11 @@ class SoundController {
     this.isMuted = !this.isMuted;
     haptics.medium();
     if (typeof window !== "undefined") {
-      localStorage.setItem("dm_sound_muted", String(this.isMuted));
+      try {
+        window.localStorage.setItem("dm_sound_muted", String(this.isMuted));
+      } catch {
+        // Ignore storage errors in restricted iframe environments
+      }
     }
     this.notify();
     if (!this.isMuted) {
