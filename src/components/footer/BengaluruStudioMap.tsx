@@ -497,15 +497,21 @@ export function BengaluruStudioMap({
     let H = 0;
     let raf = 0;
     let destroyed = false;
+    let isInViewport = false;
+    let isPageVisible = !document.hidden;
     let pulse = 0;
     let isDragging = false;
     let dragMoved = false;
     let dragStart = { x: 0, y: 0, lat: 0, lng: 0 };
     let lastTs = performance.now();
+    let lastDrawTs = 0;
+    let lastReadoutTs = 0;
+    const isCoarsePointer = window.matchMedia?.("(pointer: coarse)").matches ?? false;
 
     const fit = () => {
       const r = box.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const maxDpr = isCoarsePointer ? 1 : 1.5;
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       W = r.width;
       H = r.height;
       canvas.width = Math.round(W * dpr);
@@ -517,12 +523,28 @@ export function BengaluruStudioMap({
     ro.observe(box);
 
     const drawFrame = (now: number) => {
-      if (destroyed) return;
-      const dt = Math.min((now - lastTs) / 1000, 0.05);
+      raf = 0;
+      if (destroyed || !isInViewport || !isPageVisible) return;
+
+      const cam = camRef.current;
+      const isMoving =
+        isDragging ||
+        Math.abs(cam.targetLat - cam.lat) > 0.00001 ||
+        Math.abs(cam.targetLng - cam.lng) > 0.00001 ||
+        Math.abs(cam.targetZoom - cam.zoom) > 0.005;
+
+      // Throttle idle pulse redraws to ~12fps (~80ms) while keeping drag/zoom at full 60fps
+      const minIntervalMs = isMoving ? 0 : isCoarsePointer ? 110 : 80;
+      if (minIntervalMs > 0 && now - lastDrawTs < minIntervalMs) {
+        raf = requestAnimationFrame(drawFrame);
+        return;
+      }
+      lastDrawTs = now;
+
+      const dt = Math.min((now - lastTs) / 1000, 0.08);
       lastTs = now;
       pulse += dt * 2.4;
 
-      const cam = camRef.current;
       cam.lat += (cam.targetLat - cam.lat) * Math.min(1, dt * 10);
       cam.lng += (cam.targetLng - cam.lng) * Math.min(1, dt * 10);
       cam.zoom += (cam.targetZoom - cam.zoom) * Math.min(1, dt * 10);
@@ -784,10 +806,43 @@ export function BengaluruStudioMap({
         }
       });
 
-      raf = requestAnimationFrame(drawFrame);
+      if (isInViewport && isPageVisible && !destroyed) {
+        raf = requestAnimationFrame(drawFrame);
+      }
     };
 
-    raf = requestAnimationFrame(drawFrame);
+    const ensureRunning = () => {
+      if (!raf && isInViewport && isPageVisible && !destroyed) {
+        lastTs = performance.now();
+        lastDrawTs = 0;
+        raf = requestAnimationFrame(drawFrame);
+      }
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isInViewport = Boolean(entry?.isIntersecting);
+        if (isInViewport) {
+          ensureRunning();
+        } else if (raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      },
+      { rootMargin: "120px 0px", threshold: 0.01 }
+    );
+    io.observe(box);
+
+    const onVisibilityChange = () => {
+      isPageVisible = !document.hidden;
+      if (isPageVisible) {
+        ensureRunning();
+      } else if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     // Interactive Drag & Pinch-free Wheel/Click Handlers
     const onPointerDown = (e: PointerEvent) => {
@@ -824,15 +879,23 @@ export function BengaluruStudioMap({
         const nLng = Math.max(77.610, Math.min(77.672, dragStart.lng - dx / pxPerDegLng));
         camRef.current.targetLat = nLat;
         camRef.current.targetLng = nLng;
-        setReadout({
-          lat: nLat,
-          lng: nLng,
-          zoom: camRef.current.zoom,
-          scaleMeters: Math.round(9000 / Math.pow(2, camRef.current.zoom - 12)),
-        });
+        ensureRunning();
+        const now = performance.now();
+        if (now - lastReadoutTs > 80) {
+          lastReadoutTs = now;
+          setReadout({
+            lat: nLat,
+            lng: nLng,
+            zoom: camRef.current.zoom,
+            scaleMeters: Math.round(9000 / Math.pow(2, camRef.current.zoom - 12)),
+          });
+        }
         return;
       }
 
+      const now = performance.now();
+      if (now - lastReadoutTs < 120) return;
+      lastReadoutTs = now;
       const geo = unproject(px, py, W, H, camRef.current.lat, camRef.current.lng, camRef.current.zoom);
       setReadout((prev) => ({
         ...prev,
@@ -873,7 +936,9 @@ export function BengaluruStudioMap({
 
     return () => {
       destroyed = true;
-      cancelAnimationFrame(raf);
+      if (raf) cancelAnimationFrame(raf);
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       ro.disconnect();
       canvas.removeEventListener("pointerdown", onPointerDown);
       canvas.removeEventListener("pointermove", onPointerMove);

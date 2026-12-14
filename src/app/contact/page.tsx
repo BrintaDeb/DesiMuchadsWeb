@@ -22,6 +22,7 @@ import { Navbar } from "@/components/navigation/Navbar";
 import { Footer } from "@/components/footer/Footer";
 import { BengaluruStudioMap } from "@/components/footer/BengaluruStudioMap";
 import { BrandKundliModal } from "@/components/kundli/BrandKundliModal";
+import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
 
 interface DateOption {
   date: Date;
@@ -341,13 +342,33 @@ export default function ContactPage() {
     }
 
     const message = generateWhatsAppMessage();
-    window.open(`https://wa.me/91${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
+    const fallbackUrl = `https://wa.me/91${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    const popup = window.open(fallbackUrl, "_blank", "noopener,noreferrer");
+    if (!popup) {
+      window.location.assign(fallbackUrl);
+    }
   };
+
+  useBodyScrollLock(Boolean(bookingModalData));
+
+  useEffect(() => {
+    if (!bookingModalData) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setBookingModalData(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [bookingModalData]);
 
   const handleAddToCalendar = async () => {
     sound.playChime();
     if (bookingModalData?.googleCalendarUrl) {
-      window.open(bookingModalData.googleCalendarUrl, "_blank");
+      const popup = window.open(bookingModalData.googleCalendarUrl, "_blank", "noopener,noreferrer");
+      if (!popup) {
+        window.location.assign(bookingModalData.googleCalendarUrl);
+      }
       return;
     }
 
@@ -365,10 +386,11 @@ export default function ContactPage() {
         ? "Desi Muchads Studio, Hosapalaya, Bengaluru"
         : "Google Meet / Video Call"
     );
-    window.open(
-      `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}&location=${location}`,
-      "_blank"
-    );
+    const calUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}&location=${location}`;
+    const popup = window.open(calUrl, "_blank", "noopener,noreferrer");
+    if (!popup) {
+      window.location.assign(calUrl);
+    }
   };
 
   return (
@@ -832,6 +854,9 @@ export default function ContactPage() {
 
       {bookingModalData && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Strategy session confirmation"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               sound.playPluck(120);

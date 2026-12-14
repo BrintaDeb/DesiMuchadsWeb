@@ -207,6 +207,7 @@ export function DevStackGuruSection({ className = "" }: DevStackGuruSectionProps
               alt="Desi Muchads Indian Dev Guru meditating on a flying carpet with software tech stack logos"
               width={1182}
               height={776}
+              loading="eager"
               sizes="(max-width: 640px) 58vw, 565px"
               className="w-full h-full object-contain drop-shadow-[0_14px_28px_rgba(0,0,0,0.65)]"
             />

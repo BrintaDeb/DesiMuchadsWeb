@@ -66,16 +66,17 @@ export function ConstellationCanvas() {
       });
     }
 
+    const shouldAnimate = !prefersReducedMotion && !isCoarsePointer;
     let animId = 0;
     let isVisible = true;
     let isPageVisible = !document.hidden;
     let lastFrameTime = 0;
-    // Cap mobile animation frame pace (~18fps ambient drift) to preserve touch scrolling headroom
-    const minFrameMs = isCoarsePointer ? 55 : 0;
+    // Cap desktop ambient drift at ~30fps so main thread & GPU stay cool
+    const minFrameMs = 33;
 
     const render = (now: number) => {
-      if (minFrameMs > 0 && now - lastFrameTime < minFrameMs) {
-        if (isVisible && isPageVisible && !prefersReducedMotion) {
+      if (shouldAnimate && minFrameMs > 0 && now - lastFrameTime < minFrameMs) {
+        if (isVisible && isPageVisible) {
           animId = requestAnimationFrame(render);
         }
         return;
@@ -97,21 +98,24 @@ export function ConstellationCanvas() {
           if (star.y > height) star.y = 0;
         }
 
-        // Draw star core
+        // Draw star core (warm rose-champagne glint over burgundy velvet)
         ctx.beginPath();
         ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${star.baseAlpha})`;
+        ctx.fillStyle =
+          i % 5 === 0
+            ? `rgba(200, 230, 28, ${star.baseAlpha * 0.72})`
+            : `rgba(241, 197, 201, ${star.baseAlpha * 0.92})`;
         ctx.fill();
 
         // Connect star to nearby desktop cursor
         if (!isCoarsePointer && mouse.x > -500) {
           const dMouse = Math.hypot(star.x - mouse.x, star.y - mouse.y);
           if (dMouse < 140) {
-            const alpha = (1 - dMouse / 140) * 0.25;
+            const alpha = (1 - dMouse / 140) * 0.28;
             ctx.beginPath();
             ctx.moveTo(star.x, star.y);
             ctx.lineTo(mouse.x, mouse.y);
-            ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+            ctx.strokeStyle = `rgba(241, 197, 201, ${alpha})`;
             ctx.lineWidth = 0.8;
             ctx.stroke();
           }
@@ -122,25 +126,25 @@ export function ConstellationCanvas() {
           const star2 = stars[j];
           const dist = Math.hypot(star.x - star2.x, star.y - star2.y);
           if (dist < 110) {
-            const alpha = (1 - dist / 110) * 0.08;
+            const alpha = (1 - dist / 110) * 0.09;
             ctx.beginPath();
             ctx.moveTo(star.x, star.y);
             ctx.lineTo(star2.x, star2.y);
-            ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+            ctx.strokeStyle = `rgba(243, 229, 171, ${alpha})`;
             ctx.lineWidth = 0.6;
             ctx.stroke();
           }
         }
       }
 
-      if (isVisible && isPageVisible && !prefersReducedMotion) {
+      if (isVisible && isPageVisible && shouldAnimate) {
         animId = requestAnimationFrame(render);
       }
     };
 
     const scheduleLoop = () => {
       cancelAnimationFrame(animId);
-      if (isVisible && isPageVisible && !prefersReducedMotion) {
+      if (isVisible && isPageVisible && shouldAnimate) {
         animId = requestAnimationFrame(render);
       }
     };
@@ -163,7 +167,8 @@ export function ConstellationCanvas() {
     );
     observer.observe(canvas);
 
-    if (prefersReducedMotion) {
+    if (!shouldAnimate) {
+      // Static crisp constellation frame on phones & reduced-motion (zero ongoing scroll CPU cost)
       render(performance.now());
     } else {
       animId = requestAnimationFrame(render);

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
+import dynamic from "next/dynamic";
 import { motion, useReducedMotion } from "framer-motion";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { CustomCursor } from "@/components/common/CustomCursor";
@@ -11,19 +12,33 @@ import { Navbar } from "@/components/navigation/Navbar";
 import { HeroSection } from "@/components/hero/HeroSection";
 import { ClientsTrustStrip } from "@/components/clients/ClientsTrustStrip";
 import { Footer } from "@/components/footer/Footer";
-import { BrandKundliModal } from "@/components/kundli/BrandKundliModal";
 import { ProposalFloatingBar } from "@/components/proposal/ProposalFloatingBar";
 import { SectionDivider } from "@/components/common/SectionDivider";
-import { ProjectPreviewShowcase } from "@/components/casestudies/ProjectPreviewShowcase";
 import { StardustCursorTrail } from "@/components/common/StardustCursorTrail";
 import { BreydaqsButton } from "@/components/common/BreydaqsButton";
 import { WorkAutoCarousel } from "@/components/work/WorkAutoCarousel";
-import { DevStackGuruSection } from "@/components/services/DevStackGuruSection";
 import { ServicesSlideCarousel } from "@/components/services/ServicesSlideCarousel";
-import { Two26ServicesRibbonSection } from "@/components/services/Two26ServicesRibbonSection";
 import { AGENCY_PROJECTS, ProjectItem } from "@/data/projectsData";
 import { AGENCY_SERVICES } from "@/data/servicesData";
 import { sound } from "@/lib/sound";
+import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
+
+const BrandKundliModal = dynamic(
+  () => import("@/components/kundli/BrandKundliModal").then((m) => m.BrandKundliModal),
+  { ssr: false }
+);
+const ProjectPreviewShowcase = dynamic(
+  () => import("@/components/casestudies/ProjectPreviewShowcase").then((m) => m.ProjectPreviewShowcase),
+  { ssr: false }
+);
+const Two26ServicesRibbonSection = dynamic(
+  () => import("@/components/services/Two26ServicesRibbonSection").then((m) => m.Two26ServicesRibbonSection),
+  { ssr: false }
+);
+const DevStackGuruSection = dynamic(
+  () => import("@/components/services/DevStackGuruSection").then((m) => m.DevStackGuruSection),
+  { ssr: false }
+);
 
 export default function Home() {
   const prefersReduced = useReducedMotion();
@@ -31,7 +46,19 @@ export default function Home() {
   const [isKundliOpen, setIsKundliOpen] = useState(false);
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
 
+  useBodyScrollLock(Boolean(activeProject));
+
+  const markPreloaderDone = useCallback(() => {
+    setPreloaderDone(true);
+    try {
+      sessionStorage.setItem("dm_intro_seen", "1");
+    } catch {
+      // Ignore storage restrictions in private browsing
+    }
+  }, []);
+
   useEffect(() => {
+    if (!activeProject) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setActiveProject(null);
@@ -39,11 +66,18 @@ export default function Home() {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [activeProject]);
 
-  // Ensure direct section hash links (#work) or ?autostart=1 land immediately without waiting on Preloader
+  // Ensure direct section hash links (#work), ?autostart=1, or repeat same-session visits land immediately
   useEffect(() => {
-    const shouldBypass = shouldBypassPreloader(window.location.search, window.location.hash);
+    let seenBefore = false;
+    try {
+      seenBefore = sessionStorage.getItem("dm_intro_seen") === "1";
+    } catch {
+      seenBefore = false;
+    }
+    const shouldBypass =
+      seenBefore || shouldBypassPreloader(window.location.search, window.location.hash);
     if (!shouldBypass) return;
     const hash = window.location.hash?.replace("#", "");
     const raf = requestAnimationFrame(() => {
@@ -81,7 +115,7 @@ export default function Home() {
 
       {/* Theatrical Preloader */}
       {!preloaderDone && (
-        <Preloader onComplete={() => setPreloaderDone(true)} />
+        <Preloader onComplete={markPreloaderDone} />
       )}
 
       {/* Main Experience Container (no scale transform on fixed-nav ancestor) */}
@@ -105,18 +139,18 @@ export default function Home() {
 
           {/* Section 2: Services Showcase */}
           <section id="services" className="relative w-full px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-12 sm:py-22 scroll-mt-24 overflow-hidden">
-            {/* Subtle Ambient Brass-Gold Stage Glow */}
+            {/* Subtle Ambient Rose-Blush & Gold Velvet Stage Glow */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[min(90vw,700px)] h-64 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(212,175,55,0.07)_0%,transparent_70%)] blur-3xl"
+              className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[min(90vw,700px)] h-64 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(241,197,201,0.09)_0%,rgba(212,175,55,0.05)_48%,transparent_72%)] blur-3xl"
             />
 
             <motion.div
               {...sectionHeaderMotion}
-              className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-5 mb-10 border-b border-white/[0.1] pb-6"
+              className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-5 mb-10 border-b border-[#F1C5C9]/[0.16] pb-6"
             >
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#F3E5AB]/80 mb-2 tabular-nums">
+                <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#C8E61C]/90 mb-2 tabular-nums">
                   01 &middot; Capabilities
                 </p>
                 <h2 className="dm-display-heading font-display font-bold text-3xl sm:text-5xl uppercase tracking-[-0.02em]">
@@ -125,7 +159,7 @@ export default function Home() {
               </div>
 
               <div className="flex flex-wrap items-center gap-4">
-                <span className="hidden sm:inline-block font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400 tabular-nums">
+                <span className="hidden sm:inline-block font-mono text-[11px] uppercase tracking-[0.2em] text-[#F1C5C9]/80 tabular-nums">
                   {AGENCY_SERVICES.length} Core Disciplines
                 </span>
                 <BreydaqsButton href="/services" variant="white">
@@ -148,10 +182,10 @@ export default function Home() {
           <section id="work" className="relative w-full px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-12 sm:py-24 scroll-mt-24 dm-scroll-reveal">
             <motion.div
               {...sectionHeaderMotion}
-              className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-8 sm:mb-10 border-b border-white/[0.1] pb-5 sm:pb-6"
+              className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-8 sm:mb-10 border-b border-[#F1C5C9]/[0.16] pb-5 sm:pb-6"
             >
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#F3E5AB]/80 mb-2 tabular-nums">
+                <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#C8E61C]/90 mb-2 tabular-nums">
                   02 &middot; Selected Work
                 </p>
                 <h2 className="dm-display-heading font-display font-bold text-3xl sm:text-5xl uppercase tracking-[-0.02em]">
@@ -160,7 +194,7 @@ export default function Home() {
               </div>
 
               <div className="flex flex-wrap items-center gap-4">
-                <span className="hidden sm:inline-block font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400 tabular-nums">
+                <span className="hidden sm:inline-block font-mono text-[11px] uppercase tracking-[0.2em] text-[#F1C5C9]/80 tabular-nums">
                   {AGENCY_PROJECTS.length} Flagships Shipped
                 </span>
                 <BreydaqsButton href="/work" variant="white">

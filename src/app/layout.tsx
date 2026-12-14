@@ -56,7 +56,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: "cover",
-  themeColor: "#09090b",
+  themeColor: "#5E1A2E",
 };
 
 export const metadata: Metadata = {
@@ -485,7 +485,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteNavigationJsonLd) }}
         />
       </head>
-      <body className="bg-[#080807] text-white selection:bg-white selection:text-black min-h-[100dvh] overflow-x-clip font-sans">
+      <body className="bg-[#240711] text-[#FFF9F9] selection:bg-[#C8E61C] selection:text-[#240711] min-h-[100dvh] overflow-x-clip font-sans">
         <ThemeProvider>
           <AgencyProposalProvider>
             {/* Automatic PWA Service Worker Registration & Push Controller */}

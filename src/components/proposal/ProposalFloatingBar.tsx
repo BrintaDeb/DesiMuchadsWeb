@@ -14,7 +14,6 @@ import { haptics } from "@/lib/haptics";
 export function ProposalFloatingBar() {
   const { proposal, generateWhatsAppPayload } = useProposal();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [isOnLastSection, setIsOnLastSection] = useState(false);
   const [manualExpanded, setManualExpanded] = useState(false);
   const expandedScrollYRef = useRef<number>(0);
 
@@ -29,65 +28,17 @@ export function ProposalFloatingBar() {
   }, []);
 
   useEffect(() => {
-    const footerEl =
-      document.getElementById("footer") || document.querySelector("footer");
-    let observer: IntersectionObserver | null = null;
-    let footerIntersecting = false;
-    let rafId = 0;
+    if (!manualExpanded) return;
 
-    const evaluateLastSection = () => {
-      rafId = 0;
-      const root = document.documentElement;
-      const nearBottom =
-        root.scrollHeight > window.innerHeight + 120 &&
-        window.scrollY + window.innerHeight >=
-          root.scrollHeight - Math.max(window.innerHeight * 0.28, 220);
-
-      let footerVisible = footerIntersecting;
-      if (footerEl) {
-        const rect = footerEl.getBoundingClientRect();
-        footerVisible = rect.top <= window.innerHeight * 0.88 && rect.bottom > 0;
-      }
-
-      const active = footerVisible || nearBottom;
-      setIsOnLastSection(active);
-
-      if (
-        !active &&
-        Math.abs(window.scrollY - expandedScrollYRef.current) > 60
-      ) {
+    const handleScroll = () => {
+      if (Math.abs(window.scrollY - expandedScrollYRef.current) > 80) {
         setManualExpanded(false);
       }
     };
 
-    const scheduleEval = () => {
-      if (!rafId && !document.hidden) {
-        rafId = requestAnimationFrame(evaluateLastSection);
-      }
-    };
-
-    if (footerEl && typeof IntersectionObserver !== "undefined") {
-      observer = new IntersectionObserver(
-        (entries) => {
-          footerIntersecting = entries[0]?.isIntersecting ?? false;
-          scheduleEval();
-        },
-        { threshold: 0.05 }
-      );
-      observer.observe(footerEl);
-    }
-
-    evaluateLastSection();
-    window.addEventListener("scroll", scheduleEval, { passive: true });
-    window.addEventListener("resize", scheduleEval, { passive: true });
-
-    return () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      observer?.disconnect();
-      window.removeEventListener("scroll", scheduleEval);
-      window.removeEventListener("resize", scheduleEval);
-    };
-  }, []);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [manualExpanded]);
 
   const formatINR = (val: number) => {
     return new Intl.NumberFormat("en-IN", {
@@ -131,7 +82,7 @@ export function ProposalFloatingBar() {
     window.open(generateWhatsAppPayload(), "_blank");
   };
 
-  const isExpanded = !isDrawerOpen && (isOnLastSection || manualExpanded);
+  const isExpanded = !isDrawerOpen && manualExpanded;
 
   useEffect(() => {
     window.dispatchEvent(
@@ -157,28 +108,28 @@ export function ProposalFloatingBar() {
             setManualExpanded(true);
           }}
           aria-label="Expand Quick Connect (Call & WhatsApp)"
-          className="group flex items-center gap-2 px-4 py-2 min-h-[42px] sm:min-h-[38px] rounded-full bg-[#0a0a0c]/88 hover:bg-[#141418] backdrop-blur-md border border-white/15 hover:border-[#D4AF37]/45 text-zinc-200 hover:text-white transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.97] cursor-pointer shadow-[0_10px_28px_rgba(0,0,0,0.8)] touch-manipulation"
+          className="group flex items-center gap-2 px-4 py-2 min-h-[42px] sm:min-h-[38px] rounded-full bg-[#2a0814]/92 hover:bg-[#491224] backdrop-blur-xl border border-[#F1C5C9]/26 hover:border-[#C8E61C]/70 text-[#FFF5F6] hover:text-white transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.97] cursor-pointer shadow-[0_12px_32px_rgba(16,3,8,0.88)] touch-manipulation"
         >
-          <PhoneCall className="w-3.5 h-3.5 text-[#F3E5AB] shrink-0" />
+          <PhoneCall className="w-3.5 h-3.5 text-[#C8E61C] shrink-0" />
           <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] whitespace-nowrap">
             Connect
           </span>
-          <MessageCircle className="w-3.5 h-3.5 text-zinc-300 group-hover:text-white transition-colors shrink-0" />
-          <ChevronUp className="w-3.5 h-3.5 text-zinc-400 group-hover:-translate-y-0.5 transition-transform shrink-0" />
+          <MessageCircle className="w-3.5 h-3.5 text-[#F1C5C9] group-hover:text-white transition-colors shrink-0" />
+          <ChevronUp className="w-3.5 h-3.5 text-[#F1C5C9]/70 group-hover:-translate-y-0.5 transition-transform shrink-0" />
         </button>
       ) : (
-        <div className="rounded-full bg-[#0a0a0c]/95 backdrop-blur-xl border border-white/20 p-1 flex items-center justify-center gap-1 sm:gap-1.5 shadow-[0_14px_38px_rgba(0,0,0,0.9)]">
+        <div className="rounded-full bg-[#290814]/95 backdrop-blur-xl border border-[#F1C5C9]/28 p-1 flex items-center justify-center gap-1 sm:gap-1.5 shadow-[0_16px_42px_rgba(16,3,8,0.92)]">
           {/* 1. Compact Direct Strategy Call */}
           <a
             href="tel:+919180252831"
             onClick={handleDirectCall}
-            className="group relative flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-[#141418] hover:bg-[#1c1c22] border border-white/15 hover:border-[#D4AF37]/45 text-white transition-[background-color,border-color,transform] duration-200 active:scale-[0.97] shrink-0 min-h-[42px] sm:min-h-[38px] touch-manipulation"
+            className="group relative flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-[#3a0f1f] hover:bg-[#5E1A2E] border border-[#F1C5C9]/22 hover:border-[#D4AF37]/60 text-white transition-[background-color,border-color,transform] duration-200 active:scale-[0.97] shrink-0 min-h-[42px] sm:min-h-[38px] touch-manipulation"
             title="Direct Strategy Call: +91 91802 52831"
           >
             <PhoneCall className="w-3.5 h-3.5 text-[#F3E5AB] shrink-0" />
 
             <span className="font-mono text-[10.5px] sm:text-[11px] font-bold tracking-wide whitespace-nowrap tabular-nums">
-              <span className="hidden sm:inline text-zinc-400 mr-1">Call</span>
+              <span className="hidden sm:inline text-[#F1C5C9]/75 mr-1">Call</span>
               <span className="text-white">+91 91802 52831</span>
             </span>
           </a>
@@ -187,30 +138,28 @@ export function ProposalFloatingBar() {
           <button
             type="button"
             onClick={handleWhatsAppClick}
-            className="group relative flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-white hover:bg-[#F3E5AB] text-black transition-[background-color,transform] duration-200 active:scale-[0.97] shadow-[0_0_16px_rgba(255,255,255,0.16)] shrink-0 min-h-[42px] sm:min-h-[38px] cursor-pointer touch-manipulation"
+            className="group relative flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-gradient-to-b from-[#FFF6F7] to-[#F1C5C9] hover:from-[#D7F338] hover:to-[#C8E61C] text-[#240711] transition-[background-color,transform] duration-200 active:scale-[0.97] shadow-[0_0_20px_rgba(241,197,201,0.22)] shrink-0 min-h-[42px] sm:min-h-[38px] cursor-pointer touch-manipulation"
             title="Send Growth Proposal on WhatsApp"
           >
-            <MessageCircle className="w-3.5 h-3.5 text-black shrink-0" />
-            <span className="font-display font-black text-[10.5px] sm:text-[11px] tracking-wider uppercase text-black whitespace-nowrap">
+            <MessageCircle className="w-3.5 h-3.5 text-[#240711] shrink-0" />
+            <span className="font-display font-black text-[10.5px] sm:text-[11px] tracking-wider uppercase text-[#240711] whitespace-nowrap">
               <span className="hidden sm:inline">WhatsApp Proposal</span>
               <span className="sm:hidden">WhatsApp</span>
             </span>
           </button>
 
-          {/* Collapse button when manually opened outside the last section */}
-          {!isOnLastSection && (
-            <button
-              type="button"
-              onClick={() => {
-                sound.playPluck(130);
-                setManualExpanded(false);
-              }}
-              aria-label="Minimize Quick Connect"
-              className="w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 text-zinc-300 hover:text-white flex items-center justify-center transition-[background-color,color,transform] duration-200 active:scale-95 shrink-0 cursor-pointer touch-manipulation"
-            >
-              <ChevronDown className="w-4 h-4" />
-            </button>
-          )}
+          {/* Always allow collapsing Quick Connect */}
+          <button
+            type="button"
+            onClick={() => {
+              sound.playPluck(130);
+              setManualExpanded(false);
+            }}
+            aria-label="Minimize Quick Connect"
+            className="w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-[#3a0f1f]/80 hover:bg-[#5E1A2E] border border-[#F1C5C9]/22 text-[#F1C5C9] hover:text-white flex items-center justify-center transition-[background-color,color,transform] duration-200 active:scale-95 shrink-0 cursor-pointer touch-manipulation"
+          >
+            <ChevronDown className="w-4 h-4" />
+          </button>
         </div>
       )}
     </aside>

@@ -23,7 +23,7 @@ export function SectionDivider({
           whileInView={{ scaleX: 1, opacity: 1 }}
           viewport={{ once: true, amount: 0.6 }}
           transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-          className="h-[1px] flex-1 origin-right bg-gradient-to-r from-transparent via-white/[0.1] to-[#D4AF37]/40 will-change-transform"
+          className="h-[1px] flex-1 origin-right bg-gradient-to-r from-transparent via-[#F1C5C9]/22 to-[#D4AF37]/50 will-change-transform"
         />
 
         {label ? (
@@ -32,7 +32,7 @@ export function SectionDivider({
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.6 }}
             transition={{ duration: 0.45, delay: 0.12 }}
-            className="font-mono text-[10px] tracking-[0.26em] text-zinc-400 uppercase"
+            className="font-mono text-[10px] tracking-[0.26em] text-[#F1C5C9]/80 uppercase"
           >
             {label}
           </motion.span>
@@ -42,7 +42,7 @@ export function SectionDivider({
             whileInView={{ scale: 1, opacity: 1 }}
             viewport={{ once: true, amount: 0.6 }}
             transition={{ duration: 0.45, delay: 0.15 }}
-            className="w-1.5 h-1.5 rotate-45 bg-[#F3E5AB]/75 shadow-[0_0_12px_rgba(212,175,55,0.55)] shrink-0"
+            className="w-1.5 h-1.5 rotate-45 bg-[#C8E61C]/90 shadow-[0_0_12px_rgba(200,230,28,0.55)] shrink-0"
           />
         )}
 
@@ -51,7 +51,7 @@ export function SectionDivider({
           whileInView={{ scaleX: 1, opacity: 1 }}
           viewport={{ once: true, amount: 0.6 }}
           transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-          className="h-[1px] flex-1 origin-left bg-gradient-to-l from-transparent via-white/[0.1] to-[#D4AF37]/40 will-change-transform"
+          className="h-[1px] flex-1 origin-left bg-gradient-to-l from-transparent via-[#F1C5C9]/22 to-[#D4AF37]/50 will-change-transform"
         />
       </div>
 

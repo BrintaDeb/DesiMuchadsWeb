@@ -11,6 +11,8 @@ import {
   CheckCircle2,
   RotateCw,
   Film,
+  Play,
+  Pause,
 } from "lucide-react";
 import { ProjectItem } from "@/data/projectsData";
 import { sound } from "@/lib/sound";
@@ -27,26 +29,38 @@ import {
   WeichieCurvedCarouselHandle,
   CurvedSlideItem,
 } from "@/components/common/WeichieCurvedCarousel3D";
+import {
+  shouldHandleGlobalArrowKey,
+  isElementInPrimaryViewport,
+  hasActiveDialogInDom,
+} from "@/lib/devicePerformance";
 
 interface WorkAutoCarouselProps {
   projects: ProjectItem[];
   onOpenPreview: (project: ProjectItem) => void;
   className?: string;
+  /** When true (e.g. on /work page), slides through the externally filtered `projects` list directly */
+  useExternalProjects?: boolean;
 }
 
 export function WorkAutoCarousel({
   projects,
   onOpenPreview,
   className = "",
+  useExternalProjects = false,
 }: WorkAutoCarouselProps) {
   const [activeFilter, setActiveFilter] = useState<HomepageWorkFilterId>("all");
   const [activeIndex, setActiveIndex] = useState(0);
   const [showSpecs, setShowSpecs] = useState(false);
+  const [isAutoOrbit, setIsAutoOrbit] = useState(true);
   const carouselRef = useRef<WeichieCurvedCarouselHandle>(null);
 
   const visibleProjects = useMemo(
-    () => filterHomepageProjects(projects, activeFilter, 10),
-    [projects, activeFilter]
+    () =>
+      useExternalProjects
+        ? projects
+        : filterHomepageProjects(projects, activeFilter, 10),
+    [projects, activeFilter, useExternalProjects]
   );
 
   const safeActiveIndex =
@@ -93,10 +107,23 @@ export function WorkAutoCarousel({
     navigateTo(safeActiveIndex + 1);
   }, [safeActiveIndex, navigateTo]);
 
-  // Keyboard arrow navigation
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // Keyboard arrow navigation (scoped to active viewport section & suppressed inside dialogs/inputs)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const target = e.target as HTMLElement | null;
+      if (
+        !shouldHandleGlobalArrowKey({
+          targetTagName: target?.tagName,
+          isContentEditable: target?.isContentEditable,
+          hasOpenDialog: hasActiveDialogInDom(),
+          sectionInView: isElementInPrimaryViewport(rootRef.current),
+        })
+      ) {
+        return;
+      }
       if (e.key === "ArrowLeft") handlePrev();
       if (e.key === "ArrowRight") handleNext();
     };
@@ -109,42 +136,48 @@ export function WorkAutoCarousel({
   }
 
   const activeProject = visibleProjects[safeActiveIndex] || visibleProjects[0];
+  const carouselKey = useExternalProjects
+    ? `ext-${visibleProjects.length}-${visibleProjects[0]?.id ?? 0}`
+    : activeFilter;
 
   return (
     <div
+      ref={rootRef}
       className={`w-full max-w-full relative flex flex-col items-center overflow-x-clip select-none ${className}`}
     >
-      {/* 0. Functional Discipline Filter Tabs */}
-      <div
-        data-testid="work-category-filters"
-        className="w-full max-w-4xl overflow-x-auto scrollbar-none pb-2 mb-1 px-1"
-      >
-        <div className="flex items-center justify-start sm:justify-center gap-1.5 w-max mx-auto">
-          {HOMEPAGE_WORK_FILTERS.map((opt) => {
-            const isSelected = activeFilter === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                data-testid={`work-filter-${opt.id}`}
-                aria-pressed={isSelected}
-                onClick={() => handleSelectFilter(opt.id)}
-                className={`px-4 py-2 min-h-[44px] rounded-xl border font-mono text-[11px] uppercase tracking-[0.14em] whitespace-nowrap transition-all active:scale-[0.98] cursor-pointer touch-manipulation ${
-                  isSelected
-                    ? "bg-[#F3E5AB] text-[#09090b] border-[#F3E5AB] font-bold shadow-[0_8px_24px_rgba(243,229,171,0.22)]"
-                    : "bg-[#0d0d10]/70 text-zinc-400 hover:text-white border-white/[0.1] hover:border-[#D4AF37]/45"
-                }`}
-              >
-                {opt.label}
-              </button>
-            );
-          })}
+      {/* 0. Functional Discipline Filter Tabs (Homepage mode) */}
+      {!useExternalProjects && (
+        <div
+          data-testid="work-category-filters"
+          className="w-full max-w-4xl overflow-x-auto scrollbar-none pb-2 mb-1 px-1"
+        >
+          <div className="flex items-center justify-start sm:justify-center gap-1.5 w-max mx-auto">
+            {HOMEPAGE_WORK_FILTERS.map((opt) => {
+              const isSelected = activeFilter === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  data-testid={`work-filter-${opt.id}`}
+                  aria-pressed={isSelected}
+                  onClick={() => handleSelectFilter(opt.id)}
+                  className={`px-4 py-2 min-h-[44px] rounded-xl border font-mono text-[11px] uppercase tracking-[0.14em] whitespace-nowrap transition-all active:scale-[0.98] cursor-pointer touch-manipulation ${
+                    isSelected
+                      ? "bg-[#C8E61C] text-[#240711] border-[#C8E61C] font-bold shadow-[0_8px_26px_rgba(200,230,28,0.28)]"
+                      : "bg-[#2c0915]/78 text-[#F1C5C9]/80 hover:text-white border-[#F1C5C9]/[0.18] hover:border-[#D4AF37]/60 backdrop-blur-md"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* 1. Exact Weichie.com 3D Curved Panorama WebGL Stage */}
+      {/* 1. Sculptural 3D Curved Panorama WebGL Stage */}
       <WeichieCurvedCarousel3D
-        key={activeFilter}
+        key={carouselKey}
         ref={carouselRef}
         items={slideItems}
         activeIndex={safeActiveIndex}
@@ -160,43 +193,62 @@ export function WorkAutoCarousel({
             onOpenPreview(target);
           }
         }}
-        planeWidth={1.6}
-        planeHeight={1.6}
+        planeWidth={1.64}
+        planeHeight={1.64}
         borderRadius={0.08}
-        bendAmount={0.12}
+        bendAmount={0.18}
         carouselRadius={4.3}
-        carouselTiltDeg={-13}
-        autoRotateSpeed={-0.04}
-        heightClassName="h-[255px] xs:h-[290px] sm:h-[400px] md:h-[505px]"
+        carouselTiltDeg={-14}
+        autoRotateSpeed={-0.13}
+        autoRotatePaused={!isAutoOrbit}
+        heightClassName="h-[265px] xs:h-[300px] sm:h-[410px] md:h-[515px]"
         ariaLabel="3D Curved Showcase of Desi Muchads Client Work"
       />
 
-      {/* 2. Arrow & Counter Scrubber */}
+      {/* 2. Arrow, 3D Orbit Toggle & Counter Scrubber */}
       <div className="w-full max-w-5xl px-4 mt-1 mb-5 flex flex-col items-center gap-4">
-        <div className="flex items-center justify-between w-full max-w-sm">
+        <div className="flex items-center justify-between w-full max-w-md">
           <button
             type="button"
             onClick={handlePrev}
             aria-label="Previous Project Slide"
-            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-[#0d0d10]/80 hover:bg-white/[0.1] border border-white/15 hover:border-[#D4AF37]/55 text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-lg backdrop-blur-md"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-[#2e0a16]/85 hover:bg-[#5E1A2E] border border-[#F1C5C9]/22 hover:border-[#C8E61C]/70 text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-lg backdrop-blur-md"
           >
             <ChevronLeft className="w-5 h-5 text-white" />
           </button>
 
-          <div className="flex items-center gap-2 font-mono text-[11px] text-zinc-300 tracking-widest uppercase">
-            <span className="text-[#F3E5AB] font-bold tabular-nums">
+          <div className="flex items-center gap-2.5 font-mono text-[11px] text-[#F1C5C9]/85 tracking-widest uppercase">
+            <span className="text-[#C8E61C] font-bold tabular-nums">
               {String(safeActiveIndex + 1).padStart(2, "0")}
             </span>
-            <span className="text-zinc-500">/</span>
-            <span className="tabular-nums">{String(visibleProjects.length).padStart(2, "0")}</span>
-            <span className="hidden sm:inline text-zinc-400">&middot; Drag to spin</span>
+            <span className="text-[#F1C5C9]/45">/</span>
+            <span className="tabular-nums text-white">{String(visibleProjects.length).padStart(2, "0")}</span>
+            <span className="hidden sm:inline text-[#F1C5C9]/65">&middot; Drag 3D</span>
+            <button
+              type="button"
+              onClick={() => {
+                sound.playTick();
+                haptics.light();
+                setIsAutoOrbit((v) => !v);
+              }}
+              aria-pressed={isAutoOrbit}
+              aria-label={isAutoOrbit ? "Pause 3D auto-rotation" : "Resume 3D auto-rotation"}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 min-h-[30px] rounded-full border text-[10px] font-mono tracking-wider uppercase transition-colors cursor-pointer touch-manipulation ${
+                isAutoOrbit
+                  ? "bg-[#C8E61C]/18 text-[#C8E61C] border-[#C8E61C]/50 hover:bg-[#C8E61C]/28"
+                  : "bg-[#2c0915]/80 text-[#F1C5C9]/75 border-[#F1C5C9]/20 hover:text-white"
+              }`}
+            >
+              {isAutoOrbit ? <Pause className="w-2.5 h-2.5" /> : <Play className="w-2.5 h-2.5" />}
+              <span>{isAutoOrbit ? "3D Auto" : "Paused"}</span>
+            </button>
           </div>
 
           <button
             type="button"
             onClick={handleNext}
             aria-label="Next Project Slide"
-            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-[#0d0d10]/80 hover:bg-white/[0.1] border border-white/15 hover:border-[#D4AF37]/55 text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-lg backdrop-blur-md"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-[#2e0a16]/85 hover:bg-[#5E1A2E] border border-[#F1C5C9]/22 hover:border-[#C8E61C]/70 text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-lg backdrop-blur-md"
           >
             <ChevronRight className="w-5 h-5 text-white" />
           </button>
@@ -214,8 +266,8 @@ export function WorkAutoCarousel({
                   onClick={() => navigateTo(idx)}
                   className={`px-3 py-2 min-h-[38px] rounded-lg text-[10.5px] font-mono uppercase tracking-wider whitespace-nowrap transition-all active:scale-[0.98] cursor-pointer touch-manipulation border ${
                     isCurrent
-                      ? "bg-[#F3E5AB] text-[#09090b] border-[#F3E5AB] font-bold shadow-sm"
-                      : "bg-white/[0.03] text-zinc-400 hover:text-white border-white/10 hover:border-white/25"
+                      ? "bg-[#F1C5C9] text-[#240711] border-[#F1C5C9] font-bold shadow-[0_6px_18px_rgba(241,197,201,0.28)]"
+                      : "bg-[#2a0814]/65 text-[#F1C5C9]/75 hover:text-white border-[#F1C5C9]/16 hover:border-[#D4AF37]/50 backdrop-blur-sm"
                   }`}
                 >
                   <span className="opacity-65 mr-1.5 tabular-nums">
@@ -321,7 +373,7 @@ export function WorkAutoCarousel({
                 <button
                   type="button"
                   onClick={() => onOpenPreview(activeProject)}
-                  className="flex-1 sm:flex-initial py-2.5 px-4 rounded-full bg-[#f5f3ec] hover:bg-[#F3E5AB] text-[#09090b] text-[11px] font-display font-bold tracking-wider uppercase whitespace-nowrap text-center transition-all active:scale-[0.98] flex items-center justify-center gap-1.5 cursor-pointer min-h-[44px] shadow-sm touch-manipulation"
+                  className="flex-1 sm:flex-initial py-2.5 px-4 rounded-full bg-gradient-to-b from-[#FFF6F7] to-[#F1C5C9] hover:from-[#D7F338] hover:to-[#C8E61C] text-[#240711] text-[11px] font-display font-bold tracking-wider uppercase whitespace-nowrap text-center transition-all active:scale-[0.98] flex items-center justify-center gap-1.5 cursor-pointer min-h-[44px] shadow-[0_8px_24px_rgba(241,197,201,0.22)] touch-manipulation"
                 >
                   <Eye className="w-3.5 h-3.5" />
                   <span>Preview</span>
@@ -329,7 +381,7 @@ export function WorkAutoCarousel({
 
                 <Link
                   href={`/work/${activeProject.slug}`}
-                  className="flex-1 sm:flex-initial py-2.5 px-4 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/15 hover:border-[#D4AF37]/50 text-zinc-200 hover:text-white text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition-all active:scale-[0.98] text-center flex items-center justify-center gap-1.5 min-h-[44px] touch-manipulation"
+                  className="flex-1 sm:flex-initial py-2.5 px-4 rounded-full bg-[#360d1c]/70 hover:bg-[#5E1A2E] border border-[#F1C5C9]/24 hover:border-[#C8E61C]/65 text-[#FFF5F6] hover:text-white text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition-all active:scale-[0.98] text-center flex items-center justify-center gap-1.5 min-h-[44px] touch-manipulation"
                 >
                   <span>Details</span>
                   <ArrowRight className="w-3.5 h-3.5" />

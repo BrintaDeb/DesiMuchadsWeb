@@ -25,6 +25,7 @@ import { ProjectPreviewShowcase } from "@/components/casestudies/ProjectPreviewS
 import { WorkAutoCarousel } from "@/components/work/WorkAutoCarousel";
 import { AGENCY_PROJECTS, ProjectItem } from "@/data/projectsData";
 import { sound } from "@/lib/sound";
+import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
 
 const isDemoWork = (p: ProjectItem) =>
   p.liveUrl.startsWith("/demos/") ||
@@ -85,8 +86,16 @@ function WorkThumbnailMedia({
         }}
         src={project.thumbnail}
         alt={project.client}
+        decoding="async"
         onLoad={() => setLoadedSrc(project.thumbnail)}
-        onError={() => setLoadedSrc(project.thumbnail)}
+        onError={(e) => {
+          const img = e.currentTarget;
+          if (!img.dataset.fallbackApplied) {
+            img.dataset.fallbackApplied = "1";
+            img.src = "/projects/north-6-hero.jpg";
+          }
+          setLoadedSrc(project.thumbnail);
+        }}
         className={`w-full h-full object-cover group-hover:scale-105 transition-[transform,opacity] duration-500 ${
           isLoaded ? "opacity-100" : "opacity-0"
         }`}
@@ -114,10 +123,13 @@ export default function WorkPage() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
   const [activeModalTab, setActiveModalTab] = useState<"preview" | "theory">("preview");
-  const [viewMode, setViewMode] = useState<"carousel" | "grid" | "showcase">("grid");
+  const [viewMode, setViewMode] = useState<"carousel" | "grid" | "showcase">("carousel");
   const [hoveredProjectId, setHoveredProjectId] = useState<number | null>(null);
 
+  useBodyScrollLock(Boolean(activeProject));
+
   useEffect(() => {
+    if (!activeProject) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setActiveProject(null);
@@ -125,7 +137,7 @@ export default function WorkPage() {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [activeProject]);
 
   const isDemoProject = (p: ProjectItem) => isDemoWork(p);
 
@@ -196,7 +208,7 @@ export default function WorkPage() {
 
         {/* 2. Filter, Instant Search & View Mode Switcher Toolbar */}
         <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto my-8 sm:my-12 text-left">
-          <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3.5 sm:gap-4 p-3.5 sm:p-4 rounded-2xl bg-[#121215] border border-white/10 shadow-lg">
+          <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3.5 sm:gap-4 p-3.5 sm:p-4 rounded-2xl bg-[#2a0814]/88 backdrop-blur-xl border border-[#F1C5C9]/22 shadow-[0_18px_48px_rgba(16,3,8,0.75)]">
             {/* Filter Pills */}
             <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-1.5 lg:pb-0 pr-8 scrollbar-none [mask-image:linear-gradient(to_right,black_88%,transparent)]">
               {FILTER_PILLS.map((pill) => (
@@ -207,8 +219,8 @@ export default function WorkPage() {
                     setSelectedCategory(pill.id);
                   }}
                   className={`px-3.5 py-2 min-h-[44px] sm:min-h-[40px] rounded-xl text-xs font-mono uppercase tracking-wider transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.97] whitespace-nowrap shrink-0 cursor-pointer touch-manipulation ${selectedCategory === pill.id
-                    ? "bg-white text-black font-bold shadow-md"
-                    : "text-zinc-400 hover:text-white bg-white/[0.02] border border-white/5 hover:border-white/15"
+                    ? "bg-[#C8E61C] text-[#240711] font-bold shadow-[0_6px_22px_rgba(200,230,28,0.28)]"
+                    : "text-[#F1C5C9]/80 hover:text-white bg-[#3c0f20]/60 border border-[#F1C5C9]/14 hover:border-[#D4AF37]/50"
                     }`}
                 >
                   {pill.label}
@@ -219,7 +231,7 @@ export default function WorkPage() {
             {/* Right Tools: View Mode Toggle & Instant Search */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
               {/* View Mode Toggle Switcher (Clear mobile labels & full-width ergonomics) */}
-              <div className="flex items-center p-1 rounded-xl bg-black/60 border border-white/10 shrink-0">
+              <div className="flex items-center p-1 rounded-xl bg-[#1d050e]/85 border border-[#F1C5C9]/18 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -227,14 +239,14 @@ export default function WorkPage() {
                     setViewMode("carousel");
                   }}
                   className={`flex-1 sm:flex-initial px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg text-[11px] sm:text-xs font-mono font-bold uppercase transition-[background-color,color,transform] duration-200 active:scale-[0.97] flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation ${viewMode === "carousel"
-                    ? "bg-white text-black shadow"
-                    : "text-zinc-400 hover:text-white"
+                    ? "bg-[#C8E61C] text-[#240711] shadow"
+                    : "text-[#F1C5C9]/75 hover:text-white"
                     }`}
                   title="Interactive 3D Auto-Slider"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" />
-                  <span className="sm:hidden">Slider</span>
-                  <span className="hidden sm:inline">Auto-Slider</span>
+                  <span className="sm:hidden">3D Slide</span>
+                  <span className="hidden sm:inline">3D Slider</span>
                 </button>
                 <button
                   type="button"
@@ -243,8 +255,8 @@ export default function WorkPage() {
                     setViewMode("grid");
                   }}
                   className={`flex-1 sm:flex-initial px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg text-[11px] sm:text-xs font-mono font-bold uppercase transition-[background-color,color,transform] duration-200 active:scale-[0.97] flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation ${viewMode === "grid"
-                    ? "bg-white text-black shadow"
-                    : "text-zinc-400 hover:text-white"
+                    ? "bg-[#F1C5C9] text-[#240711] shadow"
+                    : "text-[#F1C5C9]/75 hover:text-white"
                     }`}
                   title="Grid Bento View"
                 >
@@ -258,8 +270,8 @@ export default function WorkPage() {
                     setViewMode("showcase");
                   }}
                   className={`flex-1 sm:flex-initial px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg text-[11px] sm:text-xs font-mono font-bold uppercase transition-[background-color,color,transform] duration-200 active:scale-[0.97] flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation ${viewMode === "showcase"
-                    ? "bg-white text-black shadow"
-                    : "text-zinc-400 hover:text-white"
+                    ? "bg-[#F1C5C9] text-[#240711] shadow"
+                    : "text-[#F1C5C9]/75 hover:text-white"
                     }`}
                   title="Cinematic Showcase View"
                 >
@@ -271,7 +283,7 @@ export default function WorkPage() {
 
               {/* Instant Search Bar */}
               <div className="relative shrink-0 w-full sm:w-64">
-                <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#F1C5C9]/65 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   id="workSearchInput"
                   name="workSearchInput"
@@ -280,12 +292,12 @@ export default function WorkPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search works, brands, tags..."
-                  className="w-full pl-10 pr-4 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/40 transition-all font-mono"
+                  className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#3c0f20]/65 border border-[#F1C5C9]/18 text-xs text-white placeholder-[#F1C5C9]/55 focus:outline-none focus:border-[#C8E61C]/70 transition-all font-mono"
                 />
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery("")}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono text-zinc-400 hover:text-white"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono text-[#F1C5C9]/80 hover:text-white"
                   >
                     Clear
                   </button>
@@ -295,16 +307,16 @@ export default function WorkPage() {
           </div>
         </section>
 
-        {/* 4. The Work Showcase (50 Works in Auto-Slider, Grid, or Showcase View) */}
+        {/* 4. The Work Showcase (3D Auto-Slider, Grid, or Showcase View) */}
         <section id="featured" className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto mb-20 text-left">
           <h2 className="sr-only">Portfolio Works</h2>
           {filteredProjects.length === 0 ? (
-            <div className="py-24 text-center rounded-3xl bg-[#121215] border border-white/10 p-8 space-y-4">
-              <Compass className="w-10 h-10 text-zinc-500 mx-auto" />
+            <div className="py-24 text-center rounded-3xl dm-surface-panel p-8 space-y-4">
+              <Compass className="w-10 h-10 text-[#F1C5C9]/70 mx-auto" />
               <h3 className="font-display font-bold text-lg text-white uppercase">
                 No Projects Found Matching Your Criteria
               </h3>
-              <p className="text-xs font-mono text-zinc-400 max-w-md mx-auto">
+              <p className="text-xs font-mono text-[#F1C5C9]/75 max-w-md mx-auto">
                 Try clearing your search query or selecting another discipline filter pill above.
               </p>
               <button
@@ -312,7 +324,7 @@ export default function WorkPage() {
                   setSelectedCategory("all");
                   setSearchQuery("");
                 }}
-                className="px-5 py-2 rounded-xl bg-white text-black text-xs font-bold font-mono uppercase"
+                className="px-5 py-2 rounded-xl bg-[#C8E61C] text-[#240711] text-xs font-bold font-mono uppercase cursor-pointer"
               >
                 Reset Filters
               </button>
@@ -323,6 +335,7 @@ export default function WorkPage() {
               <WorkAutoCarousel
                 projects={filteredProjects}
                 onOpenPreview={handleOpenPreview}
+                useExternalProjects={true}
               />
             </div>
           ) : viewMode === "grid" ? (
@@ -492,8 +505,7 @@ export default function WorkPage() {
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              sound.playChime();
-                              setActiveProject(proj);
+                              handleOpenPreview(proj);
                             }}
                             className="px-4 py-2 rounded-xl bg-white hover:bg-zinc-200 text-black font-display font-bold text-xs uppercase flex items-center gap-1.5 shadow-xl hover:scale-105 active:scale-95 transition-all"
                           >
@@ -567,12 +579,12 @@ export default function WorkPage() {
 
         {/* 5. Direct CTA */}
         <section className="px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto mt-24 text-center">
-          <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-b from-white/[0.08] to-white/[0.02] border border-white/20 space-y-6 shadow-2xl relative overflow-hidden">
-            <h2 className="font-display font-black text-3xl sm:text-5xl text-white uppercase tracking-tight max-w-2xl mx-auto">
+          <div className="p-8 sm:p-12 rounded-3xl dm-surface-panel space-y-6 shadow-2xl relative overflow-hidden">
+            <h2 className="dm-display-heading font-display font-black text-3xl sm:text-5xl text-white uppercase tracking-tight max-w-2xl mx-auto">
               Ready to Scale Your Brand to Category Dominance?
             </h2>
 
-            <p className="font-sans text-sm sm:text-base text-zinc-300 max-w-xl mx-auto leading-relaxed">
+            <p className="font-sans text-sm sm:text-base text-[#F1C5C9]/82 max-w-xl mx-auto leading-relaxed">
               We take on a maximum of 4 new brand scaling partners per quarter to maintain our obsession with obsessive craft and extraordinary ROAS.
             </p>
 
@@ -583,14 +595,14 @@ export default function WorkPage() {
                   setIsKundliOpen(true);
                 }}
                 type="button"
-                className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-white hover:bg-zinc-200 text-black font-display font-black text-xs tracking-wider uppercase transition-all shadow-[0_0_30px_rgba(255,255,255,0.3)] active:scale-95 cursor-pointer"
+                className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-gradient-to-b from-[#FFF6F7] to-[#F1C5C9] hover:from-[#D7F338] hover:to-[#C8E61C] text-[#240711] font-display font-black text-xs tracking-wider uppercase transition-all shadow-[0_12px_34px_rgba(241,197,201,0.28)] active:scale-95 cursor-pointer"
               >
                 START A CONVERSATION &gt;
               </button>
 
               <Link
                 href="/services"
-                className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/20 text-white font-mono text-xs uppercase tracking-wider transition-all"
+                className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-[#360d1c]/75 hover:bg-[#5E1A2E] border border-[#F1C5C9]/26 hover:border-[#C8E61C]/65 text-white font-mono text-xs uppercase tracking-wider transition-all"
               >
                 EXPLORE ALL SERVICES
               </Link>
@@ -602,6 +614,9 @@ export default function WorkPage() {
       {/* 6. Dual-Mode Lightbox Modal Shell (Preview vs Design Theory Dossier) */}
       {activeProject && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${activeProject.client} project preview`}
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               sound.playPluck(120);

@@ -31,7 +31,7 @@ import { AGENCY_PROJECTS } from "@/data/projectsData";
 import { SonicToggle } from "./SonicToggle";
 import { CommandMenu } from "../common/CommandMenu";
 import { BreydaqsButton } from "../common/BreydaqsButton";
-import { ReadingProgressBar } from "../common/ReadingProgressBar";
+import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
 
 interface NavbarProps {
   onOpenKundli: () => void;
@@ -40,7 +40,6 @@ interface NavbarProps {
 export function Navbar({ onOpenKundli }: NavbarProps) {
   const pathname = usePathname() || "/";
   const [isScrolled, setIsScrolled] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [scrollDir, setScrollDir] = useState<"up" | "down">("up");
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -50,10 +49,20 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
   const [hoveredServiceIdx, setHoveredServiceIdx] = useState<number>(0);
   const [isCommandOpen, setIsCommandOpen] = useState(false);
   const [headerHeight, setHeaderHeight] = useState<number>(84);
+  const [trackedPathname, setTrackedPathname] = useState(pathname);
+
+  if (trackedPathname !== pathname) {
+    setTrackedPathname(pathname);
+    if (activeDropdown !== null) setActiveDropdown(null);
+    if (mobileMenuOpen) setMobileMenuOpen(false);
+  }
 
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastScrollYRef = useRef<number>(0);
+  const isScrolledRef = useRef<boolean>(false);
+  const scrollDirRef = useRef<"up" | "down">("up");
 
   const activeRouteKey = pathname.startsWith("/about")
     ? "about"
@@ -83,18 +92,28 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
     const syncScroll = () => {
       rafId = 0;
       const y = window.scrollY;
-      setIsScrolled(y > 20);
+      const nextScrolled = y > 20;
+      if (nextScrolled !== isScrolledRef.current) {
+        isScrolledRef.current = nextScrolled;
+        setIsScrolled(nextScrolled);
+      }
+
       const maxScroll = Math.max(
         1,
         document.documentElement.scrollHeight - window.innerHeight
       );
-      setScrollProgress(Math.max(0, Math.min(1, y / maxScroll)));
-      if (Math.abs(y - lastScrollYRef.current) > 6) {
-        setScrollDir(y > lastScrollYRef.current ? "down" : "up");
-        lastScrollYRef.current = y;
+      const progress = Math.max(0, Math.min(1, y / maxScroll));
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
       }
-      if (dropdownRef.current) {
-        setHeaderHeight(dropdownRef.current.offsetHeight);
+
+      if (Math.abs(y - lastScrollYRef.current) > 12) {
+        const nextDir: "up" | "down" = y > lastScrollYRef.current ? "down" : "up";
+        if (nextDir !== scrollDirRef.current) {
+          scrollDirRef.current = nextDir;
+          setScrollDir(nextDir);
+        }
+        lastScrollYRef.current = y;
       }
     };
     const handleScroll = () => {
@@ -147,7 +166,9 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // Prevent background body scroll and notify floating docks when mobile drawer is open
+  useBodyScrollLock(mobileMenuOpen);
+
+  // Notify floating docks when mobile drawer opens/closes
   useEffect(() => {
     if (typeof window !== "undefined") {
       window.dispatchEvent(
@@ -156,15 +177,14 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
         })
       );
     }
-    if (mobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
-    return () => {
-      document.body.style.overflow = "unset";
-    };
   }, [mobileMenuOpen]);
+
+  // Clear pending dropdown close timer on unmount
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
 
   const handleMouseEnter = (menuName: string) => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
@@ -173,6 +193,7 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
   };
 
   const handleMouseLeave = () => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
     timeoutRef.current = setTimeout(() => {
       setActiveDropdown(null);
     }, 150);
@@ -222,29 +243,30 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
         dropdownRef.current?.style.setProperty("--nav-x", "-500px");
       }}
       className={`fixed top-0 inset-x-0 z-[100] transition-all duration-300 pt-[env(safe-area-inset-top,0px)] ${isScrolled
-        ? "bg-[#08080a]/88 backdrop-blur-2xl shadow-[0_18px_50px_rgba(0,0,0,0.88),inset_0_-1px_0_rgba(243,229,171,0.12)] border-b border-white/[0.12]"
-        : "bg-[#08080a]/76 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.45)] border-b border-white/[0.08]"
+        ? "bg-[#2b0915]/88 backdrop-blur-2xl shadow-[0_18px_50px_rgba(18,3,9,0.88),inset_0_-1px_0_rgba(241,197,201,0.16)] border-b border-[#F1C5C9]/[0.16]"
+        : "bg-[#2b0915]/74 backdrop-blur-xl shadow-[0_8px_32px_rgba(18,3,9,0.48)] border-b border-[#F1C5C9]/[0.12]"
         }`}
     >
-      {/* Pointer-Reactive Ambient Brass Gold Light Sweep */}
+      {/* Pointer-Reactive Ambient Blush & Gold Velvet Light Sweep */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 hidden lg:block transition-opacity duration-300"
         style={{
           background:
-            "radial-gradient(380px circle at var(--nav-x, -500px) 50%, rgba(212,175,55,0.11), transparent 72%)",
+            "radial-gradient(380px circle at var(--nav-x, -500px) 50%, rgba(241,197,201,0.14), rgba(200,230,28,0.04) 48%, transparent 74%)",
         }}
       />
 
       {/* Scroll-Reactive Metallic Progress Hairline Along Header Bottom */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] bg-white/[0.04] overflow-hidden"
+        className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#F1C5C9]/[0.08] overflow-hidden"
       >
         <div
-          className="h-full w-full bg-gradient-to-r from-[#D4AF37]/70 via-[#F3E5AB] to-white shadow-[0_0_14px_rgba(212,175,55,0.65)] transition-transform duration-150 ease-out"
+          ref={progressBarRef}
+          className="h-full w-full bg-gradient-to-r from-[#D4AF37]/80 via-[#F1C5C9] to-[#C8E61C] shadow-[0_0_14px_rgba(200,230,28,0.55)] will-change-transform"
           style={{
-            transform: `scaleX(${scrollProgress})`,
+            transform: "scaleX(0)",
             transformOrigin: "left",
           }}
         />
@@ -275,8 +297,8 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
           </div>
           <div className="flex flex-col text-left justify-center min-w-0">
             <div className="font-display font-black text-sm sm:text-lg tracking-[0.06em] sm:tracking-[0.08em] text-white uppercase flex items-center gap-1.5 leading-none whitespace-nowrap">
-              <span className="transition-colors group-hover:text-[#F3E5AB]">DESI</span>
-              <span className="text-zinc-300/90 transition-colors group-hover:text-white">MUCHADS</span>
+              <span className="transition-colors group-hover:text-[#C8E61C]">DESI</span>
+              <span className="text-[#F1C5C9]/90 transition-colors group-hover:text-white">MUCHADS</span>
             </div>
           </div>
         </Link>
@@ -345,13 +367,14 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
                 aria-label="Toggle Services Menu"
                 aria-expanded={activeDropdown === "services"}
                 onClick={() => {
+                  if (timeoutRef.current) clearTimeout(timeoutRef.current);
                   sound.playPluck(155);
                   setActiveDropdown((prev) => (prev === "services" ? null : "services"));
                 }}
-                className="p-1 text-zinc-400 hover:text-[#F3E5AB] transition-colors cursor-pointer"
+                className="p-1.5 min-w-[28px] min-h-[28px] flex items-center justify-center rounded-md text-zinc-400 hover:text-[#F3E5AB] hover:bg-white/[0.06] transition-colors cursor-pointer"
               >
                 <ChevronDown
-                  className={`w-3 h-3 transition-transform duration-200 ${activeDropdown === "services" ? "rotate-180 text-[#F3E5AB]" : "opacity-60"}`}
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${activeDropdown === "services" ? "rotate-180 text-[#F3E5AB]" : "opacity-70"}`}
                 />
               </button>
             </div>
@@ -368,7 +391,7 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
                     if (timeoutRef.current) clearTimeout(timeoutRef.current);
                   }}
                   onMouseLeave={handleMouseLeave}
-                  className="absolute top-full left-1/2 -translate-x-1/2 mt-2.5 w-[780px] max-w-[92vw] bg-[#0b0b0c]/98 backdrop-blur-2xl text-[#e8e8e3] rounded-2xl border border-white/15 p-5 z-50 shadow-[0_32px_96px_rgba(0,0,0,0.98)]"
+                  className="absolute top-full left-1/2 -translate-x-1/2 mt-2.5 w-[780px] max-w-[92vw] bg-[#2a0914]/96 backdrop-blur-2xl text-[#FFF5F6] rounded-2xl border border-[#F1C5C9]/22 p-5 z-50 shadow-[0_32px_96px_rgba(16,3,8,0.96)]"
                 >
                   <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/10 font-mono text-xs">
                     <span className="text-[10px] tracking-[0.22em] text-zinc-400 uppercase font-bold">
@@ -520,13 +543,14 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
                 aria-label="Toggle Work Menu"
                 aria-expanded={activeDropdown === "work"}
                 onClick={() => {
+                  if (timeoutRef.current) clearTimeout(timeoutRef.current);
                   sound.playPluck(155);
                   setActiveDropdown((prev) => (prev === "work" ? null : "work"));
                 }}
-                className="p-1 text-zinc-400 hover:text-[#F3E5AB] transition-colors cursor-pointer"
+                className="p-1.5 min-w-[28px] min-h-[28px] flex items-center justify-center rounded-md text-zinc-400 hover:text-[#F3E5AB] hover:bg-white/[0.06] transition-colors cursor-pointer"
               >
                 <ChevronDown
-                  className={`w-3 h-3 transition-transform duration-200 ${activeDropdown === "work" ? "rotate-180 text-[#F3E5AB]" : "opacity-60"}`}
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${activeDropdown === "work" ? "rotate-180 text-[#F3E5AB]" : "opacity-70"}`}
                 />
               </button>
             </div>
@@ -543,7 +567,7 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
                     if (timeoutRef.current) clearTimeout(timeoutRef.current);
                   }}
                   onMouseLeave={handleMouseLeave}
-                  className="absolute top-full left-1/2 -translate-x-1/2 mt-2.5 w-[700px] max-w-[92vw] bg-[#0b0b0c]/98 backdrop-blur-2xl text-[#e8e8e3] rounded-2xl border border-white/15 p-5 z-50 shadow-[0_32px_96px_rgba(0,0,0,0.98)]"
+                  className="absolute top-full left-1/2 -translate-x-1/2 mt-2.5 w-[700px] max-w-[92vw] bg-[#2a0914]/96 backdrop-blur-2xl text-[#FFF5F6] rounded-2xl border border-[#F1C5C9]/22 p-5 z-50 shadow-[0_32px_96px_rgba(16,3,8,0.96)]"
                 >
                   <div className="pb-3 mb-4 border-b border-white/10 flex items-center justify-between font-mono text-xs">
                     <div className="flex items-center gap-2">
@@ -790,9 +814,6 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
           </button>
         </div>
       </div>
-
-      {/* Top Scroll-Linked Reading Progress Bar (copied from segmentsix.de) */}
-      <ReadingProgressBar />
     </header>
 
       {/* Mobile Drawer Backdrop + Animated Interactive Drawer */}
@@ -829,7 +850,7 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
               top: `${headerHeight}px`,
               height: `calc(100dvh - ${headerHeight}px)`,
             }}
-            className="fixed inset-x-0 bottom-0 z-[95] lg:hidden bg-[#0a0a09]/98 backdrop-blur-xl border-t border-[rgba(232,232,227,0.15)] flex flex-col overflow-y-auto overscroll-contain"
+            className="fixed inset-x-0 bottom-0 z-[95] lg:hidden bg-[#290814]/97 backdrop-blur-xl border-t border-[#F1C5C9]/20 flex flex-col overflow-y-auto overscroll-contain"
           >
           <div className="p-4 sm:p-5 space-y-4 max-w-xl mx-auto w-full flex-1 flex flex-col justify-between pb-[calc(2rem+env(safe-area-inset-bottom,0px))]">
             <div className="space-y-3.5">

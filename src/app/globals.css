@@ -27,24 +27,29 @@
 
 @theme {
   --breakpoint-xs: 23.75rem;
-  --color-canvas: #09090b;
-  --color-canvas-subtle: #0c0c0e;
-  --color-surface: #121214;
-  --color-surface-hover: #18181c;
-  --color-surface-elevated: #1f1f24;
+  --color-canvas: #240711;
+  --color-canvas-subtle: #320b18;
+  --color-surface: #3d0f1e;
+  --color-surface-hover: #5e1a2e;
+  --color-surface-elevated: #4c1425;
 
-  --color-border-subtle: rgba(255, 255, 255, 0.08);
-  --color-border-default: rgba(255, 255, 255, 0.14);
-  --color-border-highlight: rgba(255, 255, 255, 0.30);
-  --color-border-active: rgba(255, 255, 255, 0.60);
+  --color-velvet-burgundy: #5e1a2e;
+  --color-velvet-deep: #240711;
+  --color-velvet-blush: #f1c5c9;
+  --color-velvet-lime: #c8e61c;
 
-  --color-text-primary: #ffffff;
-  --color-text-secondary: #e4e4e7;
-  --color-text-tertiary: #a1a1aa;
-  --color-text-muted: #71717a;
+  --color-border-subtle: rgba(241, 197, 201, 0.14);
+  --color-border-default: rgba(241, 197, 201, 0.22);
+  --color-border-highlight: rgba(241, 197, 201, 0.42);
+  --color-border-active: rgba(200, 230, 28, 0.65);
+
+  --color-text-primary: #fff9f9;
+  --color-text-secondary: #f1c5c9;
+  --color-text-tertiary: #d4aeb3;
+  --color-text-muted: #a67c83;
 
   --color-accent-white: #ffffff;
-  --color-accent-black: #000000;
+  --color-accent-black: #1c050d;
   --color-accent-gold: #d4af37;
   --color-accent-gold-light: #f3e5ab;
 
@@ -59,18 +64,21 @@
 }
 
 :root {
-  --background: #09090b;
-  --foreground: #ffffff;
+  --background: #240711;
+  --foreground: #fff9f9;
+  --velvet-burgundy: #5e1a2e;
+  --velvet-blush: #f1c5c9;
+  --velvet-lime: #c8e61c;
   --target-size: 24px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
 
-  /* Modern Web Guidance: High-Contrast Monochrome Scrollbar & Progress Tokens */
-  --scrollbar-thumb: #e4e4e7;
-  --scrollbar-track: #09090b;
-  --dm-scroll-accent: #ffffff;
+  /* Velvet Couture Scrollbar & Progress Tokens */
+  --scrollbar-thumb: #f1c5c9;
+  --scrollbar-track: #240711;
+  --dm-scroll-accent: #c8e61c;
   --scroll-progress: 0;
 
   /* Modern Web Guidance: Design Token Reactivity (Density Tokens) */
@@ -138,8 +146,8 @@
 }
 
 html {
-  background-color: #09090b;
-  color: #ffffff;
+  background-color: #240711;
+  color: #fff9f9;
   scroll-behavior: smooth;
   scroll-padding-top: 96px;
   scrollbar-width: thin;
@@ -194,8 +202,8 @@ html[data-theme="din"] {
 }
 
 body {
-  background-color: #09090b;
-  color: #ffffff;
+  background-color: #240711;
+  color: #fff9f9;
   font-family: var(--font-jakarta), system-ui, sans-serif;
   max-width: 100vw;
   overflow-x: clip;
@@ -327,18 +335,18 @@ iframe {
   display: block;
 }
 
-/* Opaque Solid Obsidian Dropdown Navigation Panels (Prevents underlying text blur & transparency bleed) */
+/* Opaque Solid Burgundy Velvet Dropdown Navigation Panels */
 .nav-dropdown-solid {
-  background-color: #0b0b0e !important;
-  background: #0b0b0e !important;
+  background-color: #2a0914 !important;
+  background: linear-gradient(155deg, rgba(94, 26, 46, 0.96) 0%, rgba(36, 7, 17, 0.98) 100%) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border: 1px solid rgba(255, 255, 255, 0.22) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.45) !important;
+  border: 1px solid rgba(241, 197, 201, 0.24) !important;
+  border-top: 1px solid rgba(241, 197, 201, 0.45) !important;
   box-shadow: 
-    0 30px 90px -10px rgba(0, 0, 0, 0.98),
-    0 0 0 1px rgba(255, 255, 255, 0.08),
-    0 10px 40px rgba(0, 0, 0, 0.8) !important;
+    0 30px 90px -10px rgba(18, 3, 8, 0.96),
+    0 0 0 1px rgba(241, 197, 201, 0.08),
+    0 10px 40px rgba(18, 3, 8, 0.85) !important;
 }
 
 /* Modern Web Guidance: Form-factor adaptation touch targets */
@@ -374,27 +382,7 @@ iframe {
   display: none;
 }
 
-/* Mobile iOS Safari & Android Performance: lightweight crisp surfaces instead of stacked 20px backdrop blurs + static will-change layers */
-@media (hover: none) and (pointer: coarse) {
-  .ios-glass-panel,
-  .ios-glass-card,
-  .glass-specular {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: rgba(14, 14, 18, 0.94);
-    will-change: auto;
-  }
-
-  .glass-panel,
-  .drawer-glass {
-    backdrop-filter: blur(10px) saturate(140%);
-    -webkit-backdrop-filter: blur(10px) saturate(140%);
-  }
-
-  .btn-luxury-shine::after {
-    display: none;
-  }
-}
+/* Mobile performance overrides live at the end of globals.css so they cleanly override panel & card declarations */
 
 /* Native CSS Scroll-Driven Section Reveal (Compositor-only, zero JS scroll listener lag) */
 @media (prefers-reduced-motion: no-preference) {
@@ -419,14 +407,14 @@ iframe {
 }
 
 ::selection {
-  background-color: #f3e5ab;
-  color: #09090b;
+  background-color: #c8e61c;
+  color: #240711;
 }
 
-/* Editorial Display Heading Optical Polish */
+/* Editorial Display Heading Optical Polish (Warm Blush-Ivory Sheen over Burgundy Velvet) */
 .dm-display-heading {
   word-spacing: 0.08em;
-  background: linear-gradient(180deg, #ffffff 0%, #f5f3ec 68%, #d6d0be 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #fff2f3 58%, #f1c5c9 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -437,76 +425,92 @@ html.theme-din .dm-display-heading {
   color: #121215;
 }
 
-/* Smoked Obsidian Architectural Surface */
+/* Plush Burgundy Velvet Architectural Surface (#5E1A2E authentic silk-velvet weave) */
 .dm-surface-panel {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.035) 0%,
-    rgba(12, 12, 15, 0.78) 28%,
-    rgba(9, 9, 12, 0.88) 100%
-  );
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background:
+    linear-gradient(
+      158deg,
+      rgba(241, 197, 201, 0.10) 0%,
+      rgba(94, 26, 46, 0.70) 26%,
+      rgba(44, 10, 22, 0.84) 70%,
+      rgba(26, 5, 13, 0.92) 100%
+    ),
+    url('/art/velvet-plush-weave.jpg');
+  background-size: cover, cover;
+  background-position: center, center;
+  background-blend-mode: normal, soft-light;
+  backdrop-filter: blur(22px) saturate(148%);
+  -webkit-backdrop-filter: blur(22px) saturate(148%);
+  border: 1px solid rgba(241, 197, 201, 0.20);
+  border-top-color: rgba(243, 229, 171, 0.36);
   box-shadow:
-    0 24px 64px -16px rgba(0, 0, 0, 0.72),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    0 26px 68px -16px rgba(18, 3, 9, 0.82),
+    inset 0 1px 0 rgba(241, 197, 201, 0.28),
+    inset 0 -1px 0 rgba(212, 175, 55, 0.08);
 }
 
-/* iOS & visionOS Glassmorphism Panel Utilities */
+/* Velvet-Glass Couture Panel Utilities */
 .ios-glass-panel {
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.065) 0%,
-    rgba(212, 175, 55, 0.02) 38%,
-    rgba(14, 14, 18, 0.88) 100%
-  ), rgba(10, 10, 13, 0.82);
-  backdrop-filter: blur(28px) saturate(175%) contrast(104%);
-  -webkit-backdrop-filter: blur(28px) saturate(175%) contrast(104%);
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  border-top: 1px solid rgba(243, 229, 171, 0.34);
-  border-left: 1px solid rgba(255, 255, 255, 0.18);
+  background:
+    linear-gradient(
+      145deg,
+      rgba(241, 197, 201, 0.10) 0%,
+      rgba(94, 26, 46, 0.78) 32%,
+      rgba(34, 7, 17, 0.92) 100%
+    ),
+    url('/art/velvet-plush-weave.jpg');
+  background-size: cover, cover;
+  background-position: center, center;
+  backdrop-filter: blur(28px) saturate(165%) contrast(104%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%) contrast(104%);
+  border: 1px solid rgba(241, 197, 201, 0.20);
+  border-top: 1px solid rgba(243, 229, 171, 0.40);
+  border-left: 1px solid rgba(241, 197, 201, 0.24);
   box-shadow:
-    0 32px 76px -18px rgba(0, 0, 0, 0.92),
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -1px 0 0 rgba(255, 255, 255, 0.05);
+    0 32px 76px -18px rgba(16, 3, 8, 0.92),
+    inset 0 1px 1px 0 rgba(241, 197, 201, 0.28),
+    inset 0 -1px 0 0 rgba(212, 175, 55, 0.08);
   transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .ios-glass-panel:hover {
-  border-color: rgba(212, 175, 55, 0.35);
-  border-top-color: rgba(243, 229, 171, 0.62);
+  border-color: rgba(241, 197, 201, 0.38);
+  border-top-color: rgba(200, 230, 28, 0.58);
   box-shadow:
-    0 38px 90px -16px rgba(0, 0, 0, 0.96),
-    0 0 38px rgba(212, 175, 55, 0.09),
-    inset 0 1px 1.5px 0 rgba(243, 229, 171, 0.32);
+    0 38px 90px -16px rgba(16, 3, 8, 0.96),
+    0 0 38px rgba(200, 230, 28, 0.09),
+    inset 0 1px 1.5px 0 rgba(241, 197, 201, 0.38);
 }
 
 .ios-glass-card {
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.06) 0%,
-    rgba(212, 175, 55, 0.015) 45%,
-    rgba(14, 14, 18, 0.86) 100%
-  ), rgba(14, 14, 18, 0.82);
-  backdrop-filter: blur(24px) saturate(165%);
-  -webkit-backdrop-filter: blur(24px) saturate(165%);
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  border-top: 1px solid rgba(243, 229, 171, 0.24);
+  background:
+    linear-gradient(
+      145deg,
+      rgba(241, 197, 201, 0.08) 0%,
+      rgba(94, 26, 46, 0.72) 38%,
+      rgba(34, 7, 17, 0.89) 100%
+    ),
+    url('/art/velvet-plush-weave.jpg');
+  background-size: cover, cover;
+  background-position: center, center;
+  backdrop-filter: blur(24px) saturate(155%);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  border: 1px solid rgba(241, 197, 201, 0.16);
+  border-top: 1px solid rgba(243, 229, 171, 0.32);
   box-shadow:
-    0 22px 54px -12px rgba(0, 0, 0, 0.78),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+    0 22px 54px -12px rgba(16, 3, 8, 0.84),
+    inset 0 1px 0 rgba(241, 197, 201, 0.24),
+    inset 0 -1px 0 rgba(212, 175, 55, 0.06);
   transition: all 0.32s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .ios-glass-card:hover {
-  border-color: rgba(255, 255, 255, 0.35);
-  border-top-color: rgba(255, 255, 255, 0.65);
-  box-shadow: 
-    0 26px 65px rgba(0, 0, 0, 0.9),
-    0 0 30px rgba(255, 255, 255, 0.07),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  border-color: rgba(241, 197, 201, 0.36);
+  border-top-color: rgba(200, 230, 28, 0.55);
+  box-shadow:
+    0 26px 65px rgba(16, 3, 8, 0.9),
+    0 0 28px rgba(200, 230, 28, 0.08),
+    inset 0 1px 0 rgba(241, 197, 201, 0.38);
 }
 
 .ios-3d-scene {
@@ -681,7 +685,7 @@ html[data-theme="din"] .dm-reading-progress {
   left: 50%;
   width: 1.5px;
   transform: translateX(-50%);
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(241, 197, 201, 0.22);
   border-radius: 9999px;
   overflow: hidden;
   z-index: 0;
@@ -692,7 +696,7 @@ html[data-theme="din"] .dm-reading-progress {
   display: block;
   width: 100%;
   height: 100%;
-  background: #ffffff;
+  background: linear-gradient(180deg, #f1c5c9 0%, #c8e61c 100%);
   transform-origin: top center;
   transform: scaleY(0);
 }
@@ -717,7 +721,7 @@ html[data-theme="din"] .dm-reading-progress {
 }
 
 .dm-chapter-rail > a:focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid #c8e61c;
   outline-offset: 2px;
   border-radius: 9999px;
 }
@@ -729,10 +733,10 @@ html[data-theme="din"] .dm-reading-progress {
   width: 28px;
   height: 28px;
   border-radius: 9999px;
-  background: #121215;
-  color: #e4e4e7;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.72);
+  background: #360c1a;
+  color: #f1c5c9;
+  border: 1px solid rgba(241, 197, 201, 0.32);
+  box-shadow: 0 2px 10px rgba(18, 3, 9, 0.72);
   font-family: var(--font-space), monospace;
   font-size: 10px;
   font-weight: 700;
@@ -748,10 +752,10 @@ html[data-theme="din"] .dm-reading-progress {
 }
 
 .dm-chapter-rail > a[aria-current="location"] .dm-rail-number {
-  background: #ffffff;
-  color: #09090b;
-  border-color: #ffffff;
-  box-shadow: 0 0 16px rgba(255, 255, 255, 0.42);
+  background: #c8e61c;
+  color: #240711;
+  border-color: #c8e61c;
+  box-shadow: 0 0 16px rgba(200, 230, 28, 0.45);
   transform: scale(1.12);
 }
 
@@ -761,7 +765,7 @@ html[data-theme="din"] .dm-reading-progress {
     position: absolute;
     inset: -3px;
     border-radius: 9999px;
-    border: 1px solid rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(200, 230, 28, 0.65);
     pointer-events: none;
     animation: dm-rail-halo 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
   }
@@ -1325,12 +1329,12 @@ html[data-theme="din"] .dm-chapter-rail .dm-rail-tooltip-num {
   text-transform: uppercase;
   white-space: nowrap;
   border-radius: 0.28rem;
-  border: 1px solid rgba(232, 232, 227, 0.22);
-  background: linear-gradient(180deg, rgba(24, 24, 28, 0.92) 0%, rgba(9, 9, 11, 0.96) 100%);
-  color: #f0efe9;
+  border: 1px solid rgba(241, 197, 201, 0.28);
+  background: linear-gradient(180deg, rgba(94, 26, 46, 0.88) 0%, rgba(38, 9, 19, 0.96) 100%);
+  color: #fff5f6;
   box-shadow:
-    0 8px 24px -8px rgba(0, 0, 0, 0.75),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    0 8px 24px -8px rgba(18, 3, 9, 0.78),
+    inset 0 1px 0 rgba(241, 197, 201, 0.22);
   overflow: hidden;
   cursor: pointer;
   transition: border-color 0.32s cubic-bezier(0.16, 1, 0.3, 1),
@@ -1342,35 +1346,35 @@ html[data-theme="din"] .dm-chapter-rail .dm-rail-tooltip-num {
 }
 
 .breydaqs-btn:focus-visible {
-  outline: 2px solid #f3e5ab;
+  outline: 2px solid #c8e61c;
   outline-offset: 3px;
 }
 
 .breydaqs-btn-white {
-  background: linear-gradient(180deg, #ffffff 0%, #eae7de 100%);
-  color: #09090b;
-  border-color: rgba(255, 255, 255, 0.9);
+  background: linear-gradient(180deg, #fff6f7 0%, #f1c5c9 100%);
+  color: #240711;
+  border-color: rgba(241, 197, 201, 0.92);
   box-shadow:
-    0 10px 28px -10px rgba(243, 229, 171, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 1);
+    0 10px 28px -10px rgba(241, 197, 201, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 .breydaqs-btn:hover {
-  border-color: rgba(243, 229, 171, 0.65);
+  border-color: rgba(200, 230, 28, 0.75);
   box-shadow:
-    0 12px 30px -8px rgba(0, 0, 0, 0.85),
-    0 0 22px rgba(212, 175, 55, 0.14),
-    inset 0 1px 0 rgba(243, 229, 171, 0.22);
+    0 12px 30px -8px rgba(18, 3, 9, 0.85),
+    0 0 22px rgba(200, 230, 28, 0.16),
+    inset 0 1px 0 rgba(241, 197, 201, 0.32);
   transform: translateY(-1px);
 }
 
 .breydaqs-btn-white:hover {
-  background: linear-gradient(180deg, #ffffff 0%, #f7f3e6 100%);
-  border-color: #f3e5ab;
-  color: #000000;
+  background: linear-gradient(180deg, #d7f338 0%, #c8e61c 100%);
+  border-color: #c8e61c;
+  color: #1f060e;
   box-shadow:
-    0 14px 34px -10px rgba(243, 229, 171, 0.45),
-    inset 0 1px 0 #ffffff;
+    0 14px 34px -10px rgba(200, 230, 28, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
 }
 
 .breydaqs-btn:active {
@@ -1723,12 +1727,12 @@ input[type="range"].dm-studio-range::-webkit-slider-runnable-track {
   border-radius: 9999px;
   background: linear-gradient(
     90deg,
-    rgba(243, 229, 171, 0.92) 0%,
-    rgba(212, 175, 55, 0.95) var(--dm-progress, 0%),
-    rgba(255, 255, 255, 0.14) var(--dm-progress, 0%),
-    rgba(255, 255, 255, 0.08) 100%
+    rgba(241, 197, 201, 0.92) 0%,
+    rgba(200, 230, 28, 0.95) var(--dm-progress, 0%),
+    rgba(241, 197, 201, 0.18) var(--dm-progress, 0%),
+    rgba(241, 197, 201, 0.08) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(241, 197, 201, 0.18);
 }
 
 input[type="range"].dm-studio-range::-moz-range-track {
@@ -1736,12 +1740,12 @@ input[type="range"].dm-studio-range::-moz-range-track {
   border-radius: 9999px;
   background: linear-gradient(
     90deg,
-    rgba(243, 229, 171, 0.92) 0%,
-    rgba(212, 175, 55, 0.95) var(--dm-progress, 0%),
-    rgba(255, 255, 255, 0.14) var(--dm-progress, 0%),
-    rgba(255, 255, 255, 0.08) 100%
+    rgba(241, 197, 201, 0.92) 0%,
+    rgba(200, 230, 28, 0.95) var(--dm-progress, 0%),
+    rgba(241, 197, 201, 0.18) var(--dm-progress, 0%),
+    rgba(241, 197, 201, 0.08) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(241, 197, 201, 0.18);
 }
 
 input[type="range"].dm-studio-range::-webkit-slider-thumb {
@@ -1751,28 +1755,28 @@ input[type="range"].dm-studio-range::-webkit-slider-thumb {
   height: 24px;
   margin-top: -10px;
   border-radius: 9999px;
-  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #f3e5ab 68%, #d4af37 100%);
-  border: 2px solid #09090b;
-  box-shadow: 0 0 16px rgba(212, 175, 55, 0.55), 0 2px 8px rgba(0, 0, 0, 0.7);
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #c8e61c 68%, #9cb512 100%);
+  border: 2px solid #240711;
+  box-shadow: 0 0 16px rgba(200, 230, 28, 0.52), 0 2px 8px rgba(18, 3, 9, 0.72);
   transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
 }
 
 input[type="range"].dm-studio-range:hover::-webkit-slider-thumb {
   transform: scale(1.12);
-  box-shadow: 0 0 22px rgba(243, 229, 171, 0.75), 0 4px 12px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 0 22px rgba(200, 230, 28, 0.75), 0 4px 12px rgba(18, 3, 9, 0.75);
 }
 
 input[type="range"].dm-studio-range:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 3px rgba(243, 229, 171, 0.4), 0 0 20px rgba(212, 175, 55, 0.65);
+  box-shadow: 0 0 0 3px rgba(200, 230, 28, 0.4), 0 0 20px rgba(241, 197, 201, 0.65);
 }
 
 input[type="range"].dm-studio-range::-moz-range-thumb {
   width: 24px;
   height: 24px;
   border-radius: 9999px;
-  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #f3e5ab 68%, #d4af37 100%);
-  border: 2px solid #09090b;
-  box-shadow: 0 0 16px rgba(212, 175, 55, 0.55), 0 2px 8px rgba(0, 0, 0, 0.7);
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #c8e61c 68%, #9cb512 100%);
+  border: 2px solid #240711;
+  box-shadow: 0 0 16px rgba(200, 230, 28, 0.52), 0 2px 8px rgba(18, 3, 9, 0.72);
   transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
 }
 
@@ -2059,9 +2063,10 @@ input[type="range"].dm-studio-range::-moz-range-thumb {
   border-radius: 9999px;
   background: radial-gradient(
     ellipse at 50% 42%,
-    rgba(212, 175, 55, 0.11) 0%,
-    rgba(238, 85, 32, 0.045) 38%,
-    transparent 74%
+    rgba(241, 197, 201, 0.14) 0%,
+    rgba(94, 26, 46, 0.12) 38%,
+    rgba(200, 230, 28, 0.045) 56%,
+    transparent 76%
   );
   pointer-events: none;
   z-index: 0;
@@ -2072,25 +2077,30 @@ input[type="range"].dm-studio-range::-moz-range-thumb {
   width: 100%;
   background: linear-gradient(
     90deg,
-    rgba(212, 175, 55, 0.48) 0%,
-    rgba(243, 229, 171, 0.24) 36%,
-    rgba(255, 255, 255, 0.08) 76%,
+    rgba(200, 230, 28, 0.55) 0%,
+    rgba(241, 197, 201, 0.36) 36%,
+    rgba(212, 175, 55, 0.24) 72%,
     transparent 100%
   );
 }
 
 .dm-card-luxe {
   position: relative;
-  background: linear-gradient(
-    160deg,
-    rgba(255, 255, 255, 0.04) 0%,
-    rgba(212, 175, 55, 0.018) 38%,
-    rgba(12, 12, 15, 0.72) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background:
+    linear-gradient(
+      160deg,
+      rgba(241, 197, 201, 0.09) 0%,
+      rgba(94, 26, 46, 0.68) 38%,
+      rgba(30, 7, 16, 0.86) 100%
+    ),
+    url('/art/velvet-plush-weave.jpg');
+  background-size: cover, cover;
+  background-position: center, center;
+  border: 1px solid rgba(241, 197, 201, 0.18);
+  border-top-color: rgba(243, 229, 171, 0.30);
   box-shadow:
-    0 18px 46px -18px rgba(0, 0, 0, 0.78),
-    inset 0 1px 0 rgba(243, 229, 171, 0.16);
+    0 18px 46px -18px rgba(18, 3, 9, 0.84),
+    inset 0 1px 0 rgba(241, 197, 201, 0.24);
   transition:
     transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
     border-color 0.28s cubic-bezier(0.16, 1, 0.3, 1),
@@ -2099,11 +2109,11 @@ input[type="range"].dm-studio-range::-moz-range-thumb {
 
 .dm-card-luxe:hover {
   transform: translateY(-2px);
-  border-color: rgba(243, 229, 171, 0.34);
+  border-color: rgba(200, 230, 28, 0.48);
   box-shadow:
-    0 24px 56px -16px rgba(0, 0, 0, 0.88),
-    0 0 28px rgba(212, 175, 55, 0.08),
-    inset 0 1px 0 rgba(243, 229, 171, 0.32);
+    0 24px 56px -16px rgba(18, 3, 9, 0.90),
+    0 0 28px rgba(200, 230, 28, 0.09),
+    inset 0 1px 0 rgba(241, 197, 201, 0.36);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2158,6 +2168,40 @@ input[type="range"].dm-studio-range::-moz-range-thumb {
     display: none;
   }
 }
+
+/* =========================================================================
+   SIMPLE PHONE & MOBILE TOUCH SCROLL PERFORMANCE OVERRIDES
+   Placed at end of stylesheet so cascade cleanly overrides desktop glass blur
+   ========================================================================= */
+@media (hover: none) and (pointer: coarse) {
+  .dm-surface-panel,
+  .ios-glass-panel,
+  .ios-glass-card,
+  .dm-card-luxe,
+  .glass-specular {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: linear-gradient(
+      158deg,
+      rgba(94, 26, 46, 0.90) 0%,
+      rgba(44, 10, 22, 0.95) 62%,
+      rgba(26, 5, 13, 0.98) 100%
+    );
+    will-change: auto;
+  }
+
+  .glass-panel,
+  .drawer-glass {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(28, 6, 14, 0.96);
+  }
+
+  .btn-luxury-shine::after {
+    display: none;
+  }
+}
+
 
 
 

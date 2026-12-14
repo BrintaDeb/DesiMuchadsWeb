@@ -16,6 +16,11 @@ import {
   WeichieCurvedCarouselHandle,
   CurvedSlideItem,
 } from "@/components/common/WeichieCurvedCarousel3D";
+import {
+  shouldHandleGlobalArrowKey,
+  isElementInPrimaryViewport,
+  hasActiveDialogInDom,
+} from "@/lib/devicePerformance";
 
 export interface Founder {
   id: number;
@@ -43,6 +48,7 @@ export function FounderSlideCarousel({ founders }: FounderSlideCarouselProps) {
   const prefersReducedMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
   const [dossierSpot, setDossierSpot] = useState({ x: 50, y: 50, active: false });
+  const rootRef = useRef<HTMLDivElement>(null);
   const carouselRef = useRef<WeichieCurvedCarouselHandle>(null);
   const dossierRef = useRef<HTMLDivElement>(null);
 
@@ -83,9 +89,21 @@ export function FounderSlideCarousel({ founders }: FounderSlideCarouselProps) {
     navigateTo(safeActiveIndex + 1);
   }, [safeActiveIndex, navigateTo]);
 
-  // Keyboard navigation
+  // Keyboard navigation (scoped to active viewport section & suppressed inside dialogs/inputs)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const target = e.target as HTMLElement | null;
+      if (
+        !shouldHandleGlobalArrowKey({
+          targetTagName: target?.tagName,
+          isContentEditable: target?.isContentEditable,
+          hasOpenDialog: hasActiveDialogInDom(),
+          sectionInView: isElementInPrimaryViewport(rootRef.current),
+        })
+      ) {
+        return;
+      }
       if (e.key === "ArrowLeft") handlePrev();
       else if (e.key === "ArrowRight") handleNext();
     };
@@ -104,7 +122,7 @@ export function FounderSlideCarousel({ founders }: FounderSlideCarouselProps) {
   const activeFounder = founders[safeActiveIndex] || founders[0];
 
   return (
-    <div className="w-full relative flex flex-col items-center overflow-x-clip">
+    <div ref={rootRef} className="w-full relative flex flex-col items-center overflow-x-clip">
       {/* 1. Exact Weichie.com 3D Curved Panorama WebGL Stage for Executive Founders */}
       <WeichieCurvedCarousel3D
         ref={carouselRef}

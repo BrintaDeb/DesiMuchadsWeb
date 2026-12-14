@@ -40,14 +40,14 @@ export function BreydaqsButton({
     variant === "white"
       ? "breydaqs-btn-white"
       : variant === "outline"
-      ? "bg-transparent border-white/20 text-white hover:border-white/60"
-      : "bg-[#080807] text-[#e8e8e3] border-[rgba(232,232,227,0.22)]";
+      ? "bg-transparent border-[#F1C5C9]/30 text-[#FFF5F6] hover:border-[#C8E61C]/75"
+      : "bg-[#350d1a]/90 text-[#FFF5F6] border-[#F1C5C9]/28";
 
   const content = (
     <>
       <span className="btn-text-track">
         <span>{children}</span>
-        <span>{children}</span>
+        <span aria-hidden="true">{children}</span>
       </span>
 
       {showIcon && (

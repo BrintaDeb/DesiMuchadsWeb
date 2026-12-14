@@ -220,7 +220,7 @@ async function ServiceDetailContent({ params }: PageProps) {
 
           <div className="flex items-center gap-2 sm:gap-3">
             <Link
-              href="/#services"
+              href="/services"
               className="text-xs font-mono font-medium text-zinc-300 hover:text-white transition-colors hidden sm:inline-flex items-center gap-1"
             >
               <ArrowLeft className="w-3.5 h-3.5" />

@@ -13,6 +13,7 @@ import {
   getLoaderPhase,
   LoaderPhase,
 } from "./preloaderTimeline";
+import { getBrowserPerformanceTier } from "@/lib/devicePerformance";
 
 interface PreloaderProps {
   onComplete: () => void;
@@ -160,10 +161,12 @@ export function Preloader({ onComplete }: PreloaderProps) {
   // Compositor-only rAF timeline loop with a guaranteed hard failsafe for throttled preview iframes
   useEffect(() => {
     const startTime = performance.now();
+    const isLiteDevice = getBrowserPerformanceTier() === "lite";
+    const fastMode = reducedMotion || isLiteDevice;
 
     const failsafeTimer = setTimeout(() => {
       beginExit(false);
-    }, reducedMotion ? 900 : 3400);
+    }, fastMode ? 850 : 2800);
     timersRef.current.push(failsafeTimer);
 
     const tick = (now: number) => {
@@ -172,7 +175,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
       const elapsed = now - startTime;
       const nextProgress = computeLoaderProgress(elapsed, {
         assetsReady: assetsReadyRef.current,
-        reducedMotion,
+        reducedMotion: fastMode,
         previousProgress: progressRef.current,
       });
 
@@ -236,16 +239,16 @@ export function Preloader({ onComplete }: PreloaderProps) {
         ease: [0.76, 0, 0.24, 1],
       }}
       className={`fixed inset-0 z-[999] overflow-hidden select-none min-h-[100dvh] flex flex-col items-center justify-center px-6 cursor-pointer ${
-        isLight ? "bg-[#f7f6f0] text-[#121215]" : "bg-[#09090b] text-[#f4f4f0]"
+        isLight ? "bg-[#f7f6f0] text-[#121215]" : "bg-[#240711] text-[#FFF5F6]"
       }`}
     >
-      {/* Subtle studio key-light vignette (no neon bloom) */}
+      {/* Subtle studio key-light vignette */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 ${
           isLight
             ? "bg-[radial-gradient(ellipse_48%_38%_at_50%_46%,rgba(154,118,40,0.06)_0%,transparent_72%)]"
-            : "bg-[radial-gradient(ellipse_48%_38%_at_50%_46%,rgba(212,175,55,0.055)_0%,transparent_72%)]"
+            : "bg-[radial-gradient(ellipse_56%_44%_at_50%_46%,rgba(94,26,46,0.48)_0%,rgba(241,197,201,0.06)_48%,transparent_76%)]"
         }`}
       />
 

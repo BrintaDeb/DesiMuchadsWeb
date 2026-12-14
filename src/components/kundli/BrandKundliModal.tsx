@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { sound } from "@/lib/sound";
 import { BreydaqsButton } from "../common/BreydaqsButton";
+import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
 
 interface BrandKundliModalProps {
   isOpen: boolean;
@@ -65,10 +66,10 @@ export function BrandKundliModal({ isOpen, onClose, defaultService }: BrandKundl
     onClose();
   }, [defaultService, onClose]);
 
+  useBodyScrollLock(isOpen);
+
   useEffect(() => {
     if (!isOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         resetForm();
@@ -76,7 +77,6 @@ export function BrandKundliModal({ isOpen, onClose, defaultService }: BrandKundl
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen, resetForm]);

@@ -70,16 +70,22 @@ export function CustomCursor() {
       setIsVisible(true);
     };
 
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    document.addEventListener("mouseleave", handleMouseLeave);
-    document.addEventListener("mouseenter", handleMouseEnter);
-
-    let animationFrameId: number;
-    const lerpFactor = 0.18;
+    let animationFrameId = 0;
+    const lerpFactor = 0.2;
 
     const render = () => {
-      ringPos.current.x += (mousePos.current.x - ringPos.current.x) * lerpFactor;
-      ringPos.current.y += (mousePos.current.y - ringPos.current.y) * lerpFactor;
+      animationFrameId = 0;
+      const dx = mousePos.current.x - ringPos.current.x;
+      const dy = mousePos.current.y - ringPos.current.y;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist < 0.35) {
+        ringPos.current.x = mousePos.current.x;
+        ringPos.current.y = mousePos.current.y;
+      } else {
+        ringPos.current.x += dx * lerpFactor;
+        ringPos.current.y += dy * lerpFactor;
+      }
 
       if (dotRef.current) {
         dotRef.current.style.transform = `translate3d(${mousePos.current.x}px, ${mousePos.current.y}px, 0) translate(-50%, -50%)`;
@@ -88,17 +94,32 @@ export function CustomCursor() {
         ringRef.current.style.transform = `translate3d(${ringPos.current.x}px, ${ringPos.current.y}px, 0) translate(-50%, -50%)`;
       }
 
-      animationFrameId = requestAnimationFrame(render);
+      if (dist >= 0.35 && isVisibleRef.current) {
+        animationFrameId = requestAnimationFrame(render);
+      }
     };
 
-    animationFrameId = requestAnimationFrame(render);
+    const wakeCursor = () => {
+      if (!animationFrameId) {
+        animationFrameId = requestAnimationFrame(render);
+      }
+    };
+
+    const onMoveWrapped = (e: MouseEvent) => {
+      handleMouseMove(e);
+      wakeCursor();
+    };
+
+    window.addEventListener("mousemove", onMoveWrapped, { passive: true });
+    document.addEventListener("mouseleave", handleMouseLeave);
+    document.addEventListener("mouseenter", handleMouseEnter);
 
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mousemove", onMoveWrapped);
       document.removeEventListener("mouseleave", handleMouseLeave);
       document.removeEventListener("mouseenter", handleMouseEnter);
-      cancelAnimationFrame(animationFrameId);
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
     };
   }, []);
 

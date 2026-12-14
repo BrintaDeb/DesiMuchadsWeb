@@ -497,8 +497,10 @@ export function Two26ServicesRibbonSection() {
       }
     };
 
-    const updatePenPoint = (p: number) => {
-      if (desktopActivePathRef.current && dLen > 0) {
+    let lastCommittedP = -1;
+
+    const updatePenPoint = (p: number, isMobileView: boolean) => {
+      if (!isMobileView && desktopActivePathRef.current && dLen > 0) {
         try {
           const lenAt = p * dLen;
           const pt = desktopActivePathRef.current.getPointAtLength(lenAt);
@@ -506,8 +508,7 @@ export function Two26ServicesRibbonSection() {
           const angle = (Math.atan2(ptNext.y - pt.y, ptNext.x - pt.x) * 180) / Math.PI;
           setPenPointDesk({ x: pt.x, y: pt.y, angle });
         } catch { }
-      }
-      if (mobileActivePathRef.current && mLen > 0) {
+      } else if (isMobileView && mobileActivePathRef.current && mLen > 0) {
         try {
           const lenM = p * mLen;
           const ptM = mobileActivePathRef.current.getPointAtLength(lenM);
@@ -545,18 +546,22 @@ export function Two26ServicesRibbonSection() {
 
       const diff = targetP - currentP;
       const gain = Math.abs(diff) > 0.3 ? 0.42 : 0.24;
-      const nextP = Math.abs(diff) > 0.0008 ? currentP + diff * gain : targetP;
+      const nextP = Math.abs(diff) > 0.0012 ? currentP + diff * gain : targetP;
       const vel = (nextP - prevP) / dt;
       prevP = nextP;
       currentP = nextP;
       progressRef.current = nextP;
 
-      setProgress(nextP);
-      updatePenPoint(nextP);
+      const isMobileView = window.innerWidth < 768;
+      if (Math.abs(nextP - lastCommittedP) > 0.0025 || nextP === targetP) {
+        lastCommittedP = nextP;
+        setProgress(nextP);
+        updatePenPoint(nextP, isMobileView);
+      }
 
       // Velocity streak + bidirectional photon physics
       const boost = Math.min(1, Math.abs(vel) * 1.15);
-      setPulseSpeedBoost((prev) => (Math.abs(prev - boost) > 0.04 ? boost : prev));
+      setPulseSpeedBoost((prev) => (Math.abs(prev - boost) > 0.06 ? boost : prev));
 
       if (vel < -0.045) {
         dirDebounce += 1;
@@ -569,7 +574,6 @@ export function Two26ServicesRibbonSection() {
       }
 
       // Milestone crossing bursts
-      const isMobileView = window.innerWidth < 768;
       RIBBON_STOPS.forEach((stop, idx) => {
         const trig = isMobileView ? stop.mobTrigger : stop.deskTrigger;
         if (nextP >= trig && !crossedRef.current.has(stop.id)) {
@@ -577,7 +581,7 @@ export function Two26ServicesRibbonSection() {
         }
       });
 
-      if (Math.abs(diff) > 0.0008 || autoPlayingRef.current) {
+      if (Math.abs(diff) > 0.0012 || autoPlayingRef.current) {
         raf = requestAnimationFrame(tick);
       } else {
         if (boost > 0.05) {
@@ -594,6 +598,9 @@ export function Two26ServicesRibbonSection() {
         setIsAutoPlaying(false);
       }
       measure();
+      if (Math.abs(targetP - currentP) <= 0.0012) {
+        return;
+      }
       if (!raf && !destroyed) {
         prevTime = performance.now();
         raf = requestAnimationFrame(tick);
@@ -785,10 +792,10 @@ export function Two26ServicesRibbonSection() {
       {/* Top Header Row */}
       <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span className="text-[10.5px] font-mono uppercase tracking-[0.22em] text-zinc-500 block mb-1">
-            INTERACTIVE TRAIL
+          <span className="text-[10.5px] font-mono uppercase tracking-[0.26em] text-[#C8E61C]/90 block mb-1.5">
+            03 · Interactive Trail
           </span>
-          <h2 className="font-display font-bold text-3xl sm:text-5xl text-white uppercase tracking-tight">
+          <h2 className="dm-display-heading font-display font-bold text-3xl sm:text-5xl text-white uppercase tracking-tight">
             Capabilities
           </h2>
         </div>
@@ -799,8 +806,8 @@ export function Two26ServicesRibbonSection() {
             onClick={handleToggleAutoPlay}
             aria-pressed={isAutoPlaying}
             className={`inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-full border font-mono text-xs font-bold uppercase tracking-wider transition-all cursor-pointer touch-manipulation ${isAutoPlaying
-              ? "bg-[#D4AF37]/20 border-[#D4AF37] text-[#F3E5AB] shadow-[0_0_24px_rgba(212,175,55,0.28)]"
-              : "bg-white/[0.04] border-white/25 hover:border-white text-white hover:bg-white hover:text-black"
+              ? "bg-[#C8E61C]/20 border-[#C8E61C] text-[#F5FFD0] shadow-[0_0_24px_rgba(200,230,28,0.28)]"
+              : "bg-[#2c0915]/80 border-[#F1C5C9]/28 hover:border-[#C8E61C] text-[#FFF5F6] hover:bg-[#C8E61C] hover:text-[#240711]"
               }`}
           >
             {isAutoPlaying ? (
@@ -822,7 +829,7 @@ export function Two26ServicesRibbonSection() {
               sound.playPluck(165);
               haptics.selection();
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-full border border-white/25 hover:border-white bg-white/[0.04] hover:bg-white hover:text-black text-white font-mono text-xs font-bold uppercase tracking-wider transition-all touch-manipulation"
+            className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-full border border-[#F1C5C9]/28 hover:border-[#F3E5AB] bg-[#2c0915]/80 hover:bg-[#F3E5AB] hover:text-[#240711] text-[#FFF5F6] font-mono text-xs font-bold uppercase tracking-wider transition-all touch-manipulation"
           >
             <span>All Disciplines</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -835,7 +842,7 @@ export function Two26ServicesRibbonSection() {
       {/* Rides smoothly below the main Navbar without colliding with bottom HUD */}
       {/* ===================================================================== */}
       <div className="sticky top-[62px] sm:top-[70px] z-30 px-3 sm:px-6 lg:px-8 max-w-7xl mx-auto mb-4 pointer-events-none">
-        <div className="pointer-events-auto rounded-2xl bg-[#0a0a0d]/92 backdrop-blur-xl border border-white/15 shadow-[0_14px_40px_rgba(0,0,0,0.85)] p-2 sm:p-2.5 space-y-2">
+        <div className="pointer-events-auto rounded-2xl bg-[#290814]/92 backdrop-blur-xl border border-[#F1C5C9]/24 shadow-[0_14px_40px_rgba(16,3,8,0.86),inset_0_1px_0_rgba(243,229,171,0.18)] p-2 sm:p-2.5 space-y-2">
           <div className="flex items-center justify-between gap-2">
             {/* Checkpoint Scrubber Rail (01 -> 08) */}
             <div
@@ -856,12 +863,12 @@ export function Two26ServicesRibbonSection() {
                     type="button"
                     onClick={() => handleJumpToStop(stop, idx, true)}
                     className={`px-2.5 py-1.5 min-h-[34px] rounded-full border font-mono text-[10.5px] font-bold uppercase tracking-wider whitespace-nowrap shrink-0 flex items-center gap-1.5 transition-all cursor-pointer touch-manipulation ${isFocused
-                      ? "bg-white text-black border-white shadow-[0_0_16px_rgba(255,255,255,0.28)]"
+                      ? "bg-[#C8E61C] text-[#240711] border-[#C8E61C] shadow-[0_0_16px_rgba(200,230,28,0.34)]"
                       : isPinned
-                        ? "bg-[#D4AF37]/20 text-[#F3E5AB] border-[#D4AF37]/70"
+                        ? "bg-[#D4AF37]/24 text-[#F3E5AB] border-[#D4AF37]/75"
                         : isReached
-                          ? "bg-white/[0.08] text-white border-white/30 hover:border-white/60"
-                          : "bg-white/[0.02] text-zinc-400 border-white/10 hover:text-zinc-200 hover:border-white/25"
+                          ? "bg-[#5E1A2E]/75 text-[#FFF5F6] border-[#F1C5C9]/36 hover:border-[#F3E5AB]/70"
+                          : "bg-[#3a0d1d]/45 text-[#F1C5C9]/70 border-[#F1C5C9]/14 hover:text-white hover:border-[#F1C5C9]/32"
                       }`}
                   >
                     <span
@@ -869,9 +876,9 @@ export function Two26ServicesRibbonSection() {
                         ? "bg-[#D4AF37]"
                         : isReached
                           ? isFocused
-                            ? "bg-black"
-                            : "bg-white"
-                          : "bg-zinc-600"
+                            ? "bg-[#240711]"
+                            : "bg-[#C8E61C]"
+                          : "bg-[#F1C5C9]/40"
                         }`}
                     />
                     <span>
@@ -883,15 +890,15 @@ export function Two26ServicesRibbonSection() {
             </div>
 
             {/* Live Progress Telemetry Pill */}
-            <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-white/10 shrink-0 font-mono text-[10.5px] text-zinc-300 tabular-nums">
-              <Compass className={`w-3.5 h-3.5 ${isAutoPlaying ? "text-[#D4AF37] animate-spin" : "text-zinc-400"}`} />
+            <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-[#F1C5C9]/18 shrink-0 font-mono text-[10.5px] text-[#F1C5C9]/85 tabular-nums">
+              <Compass className={`w-3.5 h-3.5 ${isAutoPlaying ? "text-[#C8E61C] animate-spin" : "text-[#D4AF37]"}`} />
               <span>{String(Math.round(progress * 100)).padStart(2, "0")}%</span>
             </div>
           </div>
 
           {/* Active Threaded Scope Summary Row */}
           {pinnedStops.length > 0 && (
-            <div className="pt-1.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-left">
+            <div className="pt-1.5 border-t border-[#F1C5C9]/16 flex flex-wrap items-center justify-between gap-2 text-left">
               <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                 <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#F3E5AB]">
                   THREADED ({pinnedStops.length}):
@@ -899,21 +906,21 @@ export function Two26ServicesRibbonSection() {
                 {pinnedStops.slice(0, 3).map((s) => (
                   <span
                     key={s.id}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono text-white"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#5E1A2E]/70 border border-[#F1C5C9]/24 text-[10px] font-mono text-[#FFF5F6]"
                   >
                     <span>{s.shortLabel}</span>
                     <button
                       type="button"
                       onClick={() => handleTogglePin(s.id)}
                       aria-label={`Remove ${s.leftWord} ${s.rightWord} from trail scope`}
-                      className="p-0.5 hover:text-[#F3E5AB] cursor-pointer touch-manipulation"
+                      className="p-0.5 hover:text-[#C8E61C] cursor-pointer touch-manipulation"
                     >
                       <X className="w-2.5 h-2.5" />
                     </button>
                   </span>
                 ))}
                 {pinnedStops.length > 3 && (
-                  <span className="font-mono text-[10px] text-zinc-400">
+                  <span className="font-mono text-[10px] text-[#F1C5C9]/70">
                     +{pinnedStops.length - 3} more
                   </span>
                 )}
@@ -926,7 +933,7 @@ export function Two26ServicesRibbonSection() {
                     sound.playPluck(125);
                     setPinnedIds([]);
                   }}
-                  className="px-2 py-1 min-h-[30px] font-mono text-[10px] text-zinc-400 hover:text-white underline cursor-pointer touch-manipulation"
+                  className="px-2 py-1 min-h-[30px] font-mono text-[10px] text-[#F1C5C9]/75 hover:text-white underline cursor-pointer touch-manipulation"
                 >
                   Clear
                 </button>
@@ -938,7 +945,7 @@ export function Two26ServicesRibbonSection() {
                     sound.playChime();
                     haptics.success();
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[32px] rounded-full bg-white hover:bg-zinc-200 text-black font-display font-black text-[10.5px] uppercase tracking-wider transition-all active:scale-95 shadow-[0_0_18px_rgba(255,255,255,0.2)] touch-manipulation"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[32px] rounded-full bg-[#C8E61C] hover:bg-[#d8f340] text-[#240711] font-display font-black text-[10.5px] uppercase tracking-wider transition-all active:scale-95 shadow-[0_0_18px_rgba(200,230,28,0.28)] touch-manipulation"
                 >
                   <MessageCircle className="w-3.5 h-3.5" />
                   <span>Send Brief ({pinnedStops.length}) ↗</span>

@@ -18,6 +18,7 @@ import { AGENCY_SERVICES } from "@/data/servicesData";
 import { AGENCY_PROJECTS } from "@/data/projectsData";
 import { DEMO_PROJECTS_DATABASE } from "@/data/demoProductsData";
 import { sound } from "@/lib/sound";
+import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
 
 interface CommandMenuProps {
   isOpen: boolean;
@@ -31,25 +32,24 @@ export function CommandMenu({ isOpen, onClose, onOpenKundli }: CommandMenuProps)
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
 
+  useBodyScrollLock(isOpen);
+
   // Focus input when opened
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 50);
-    }
+    if (!isOpen) return;
+    const timer = setTimeout(() => {
+      setSelectedIndex(0);
+      inputRef.current?.focus();
+    }, 40);
+    return () => clearTimeout(timer);
   }, [isOpen]);
 
-  // Handle global keyboard shortcut Cmd+K or Ctrl+K
+  // Close command menu on Escape (Cmd+K / Ctrl+K toggle is owned by Navbar)
   useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      if (e.key === "Escape") {
         e.preventDefault();
-        if (isOpen) onClose();
-        else {
-          sound.playPluck(160);
-          // If we had a global open trigger, we could call it
-        }
-      }
-      if (e.key === "Escape" && isOpen) {
         onClose();
       }
     };
@@ -113,11 +113,13 @@ export function CommandMenu({ isOpen, onClose, onOpenKundli }: CommandMenuProps)
       icon: PhoneCall,
       onSelect: () => {
         onClose();
-        window.open(
+        const url =
           "https://wa.me/919180252831?text=" +
-            encodeURIComponent("Hello Desi Muchads! I would like to schedule a strategy session."),
-          "_blank"
-        );
+          encodeURIComponent("Hello Desi Muchads! I would like to schedule a strategy session.");
+        const popup = window.open(url, "_blank", "noopener,noreferrer");
+        if (!popup) {
+          window.location.assign(url);
+        }
       },
     },
   ];
@@ -176,6 +178,9 @@ export function CommandMenu({ isOpen, onClose, onOpenKundli }: CommandMenuProps)
       )
     : allItems.slice(0, 8); // Top results when empty
 
+  const safeSelectedIndex =
+    filteredItems.length > 0 ? Math.min(selectedIndex, filteredItems.length - 1) : 0;
+
   // Arrow key navigation
   const handleKeyNav = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
@@ -190,9 +195,9 @@ export function CommandMenu({ isOpen, onClose, onOpenKundli }: CommandMenuProps)
       sound.playPluck(120);
     } else if (e.key === "Enter") {
       e.preventDefault();
-      if (filteredItems[selectedIndex]) {
+      if (filteredItems[safeSelectedIndex]) {
         sound.playChime();
-        filteredItems[selectedIndex].onSelect();
+        filteredItems[safeSelectedIndex].onSelect();
       }
     }
   };
@@ -257,7 +262,7 @@ export function CommandMenu({ isOpen, onClose, onOpenKundli }: CommandMenuProps)
           ) : (
             filteredItems.map((item, index) => {
               const Icon = item.icon;
-              const isSelected = index === selectedIndex;
+              const isSelected = index === safeSelectedIndex;
               return (
                 <button
                   type="button"

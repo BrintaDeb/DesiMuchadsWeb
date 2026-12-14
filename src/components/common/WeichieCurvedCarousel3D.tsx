@@ -2,6 +2,16 @@
 
 import React, { useEffect, useRef, useImperativeHandle, forwardRef, useState } from "react";
 import * as THREE from "three";
+import {
+  computeDrumSlideMetrics,
+  computePointerParallax3D,
+  computeCoverflow3DTransform,
+} from "@/lib/workCarousel3D";
+import {
+  getBrowserPerformanceTier,
+  getAdaptiveCarouselConfig,
+  PerformanceTier,
+} from "@/lib/devicePerformance";
 
 export interface CurvedSlideItem {
   id: string | number;
@@ -30,16 +40,32 @@ interface WeichieCurvedCarousel3DProps {
   carouselRadius?: number;
   carouselTiltDeg?: number;
   autoRotateSpeed?: number;
+  autoRotatePaused?: boolean;
   heightClassName?: string;
   ariaLabel?: string;
   showCaptionOnCard?: boolean;
 }
 
-const SLOT_COUNT = 15; // Exact Weichie.com 5 * N(=3) = 15 slots around 2π cylinder
+const SLOT_COUNT = 15; // Exact 5 * N(=3) = 15 slots around 2π cylinder
 const TAU = Math.PI * 2;
 const SLOT_ANGLE = TAU / SLOT_COUNT;
 
-// Exact Weichie.com vertex shader: cylindrical card bend along X axis
+function detectSoftwareGl(): boolean {
+  if (typeof document === "undefined") return false;
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    if (!gl) return true;
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+    const gpu = String(gl.getParameter(param));
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+  } catch {
+    return false;
+  }
+}
+
+// Cylindrical card bend along X axis + subtle vertical perspective crown
 const VERTEX_SHADER = `
 uniform float uBend;
 uniform vec2 uSize;
@@ -55,7 +81,7 @@ void main() {
 }
 `;
 
-// Exact Weichie.com SDF rounded rectangle + anti-aliased border + aspect cover fragment shader
+// SDF rounded rectangle + anti-aliased gilded champagne rim + aspect cover fragment shader
 const FRAGMENT_SHADER = `
 precision highp float;
 
@@ -92,9 +118,10 @@ void main() {
   float d = sdRoundedBox(p, uSize * 0.5, uRadius);
   float aa = max(fwidth(d), 0.0015);
   float maskAlpha = 1.0 - smoothstep(-aa, aa, d);
-  // Crisp rim highlight matching dark-mode studio depth
-  float rim = smoothstep(-0.014, -0.002, d) * (1.0 - smoothstep(-0.002, aa, d));
-  col = mix(col, vec3(0.95, 0.96, 0.99), rim * uBorderGlow);
+  // Warm champagne-gold & blush studio rim highlight that intensifies on the centered 3D card
+  float rim = smoothstep(-0.018, -0.002, d) * (1.0 - smoothstep(-0.002, aa, d));
+  vec3 rimCol = vec3(0.953, 0.898, 0.671);
+  col = mix(col, rimCol, rim * uBorderGlow);
 
   float alpha = maskAlpha * uOpacity;
   if (alpha <= 0.001) discard;
@@ -147,13 +174,14 @@ function renderCardToCanvas(
 
   ctx.clearRect(0, 0, W, H);
 
+  // Royal burgundy velvet studio card backing
   const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-  bgGrad.addColorStop(0, "#14151b");
-  bgGrad.addColorStop(1, "#090a0d");
+  bgGrad.addColorStop(0, "#2a0814");
+  bgGrad.addColorStop(1, "#140309");
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle studio radial key-light behind portrait cutouts
+  // Subtle rose-silk & zari gold radial key-light behind artwork
   const studioGlow = ctx.createRadialGradient(
     W * 0.5,
     H * 0.36,
@@ -162,9 +190,9 @@ function renderCardToCanvas(
     H * 0.38,
     W * 0.62
   );
-  studioGlow.addColorStop(0, "rgba(255, 255, 255, 0.14)");
-  studioGlow.addColorStop(0.55, "rgba(212, 175, 55, 0.05)");
-  studioGlow.addColorStop(1, "rgba(9, 10, 13, 0)");
+  studioGlow.addColorStop(0, "rgba(241, 197, 201, 0.16)");
+  studioGlow.addColorStop(0.55, "rgba(212, 175, 55, 0.08)");
+  studioGlow.addColorStop(1, "rgba(20, 3, 9, 0)");
   ctx.fillStyle = studioGlow;
   ctx.fillRect(0, 0, W, H);
 
@@ -188,22 +216,22 @@ function renderCardToCanvas(
 
     ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
   } else {
-    ctx.fillStyle = "rgba(255,255,255,0.05)";
+    ctx.fillStyle = "rgba(241,197,201,0.06)";
     for (let gx = 48; gx < W; gx += 72) {
       ctx.fillRect(gx, 0, 1, H);
     }
     ctx.font = `900 ${Math.round(W * 0.08)}px ui-sans-serif, system-ui, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "rgba(255,255,255,0.22)";
+    ctx.fillStyle = "rgba(243,229,171,0.28)";
     ctx.fillText(item.title.slice(0, 16).toUpperCase(), W / 2, H * 0.45);
   }
 
   if (showCaption) {
-    const scrim = ctx.createLinearGradient(0, H * 0.52, 0, H);
-    scrim.addColorStop(0, "rgba(7,7,9,0)");
-    scrim.addColorStop(0.54, "rgba(7,7,9,0.58)");
-    scrim.addColorStop(1, "rgba(7,7,9,0.92)");
+    const scrim = ctx.createLinearGradient(0, H * 0.5, 0, H);
+    scrim.addColorStop(0, "rgba(24,4,11,0)");
+    scrim.addColorStop(0.54, "rgba(24,4,11,0.62)");
+    scrim.addColorStop(1, "rgba(24,4,11,0.94)");
     ctx.fillStyle = scrim;
     ctx.fillRect(0, H * 0.5, W, H * 0.5);
 
@@ -215,13 +243,13 @@ function renderCardToCanvas(
       const bx = W - bw - 30;
       const by = 28;
       drawRoundedRectPath(ctx, bx, by, bw, bh, bh / 2);
-      ctx.fillStyle = "rgba(9,10,13,0.78)";
+      ctx.fillStyle = "rgba(38,9,19,0.82)";
       ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.24)";
+      ctx.strokeStyle = "rgba(241,197,201,0.34)";
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      ctx.fillStyle = "#E4E4E7";
+      ctx.fillStyle = "#F3E5AB";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(badgeText, bx + bw / 2, by + bh / 2 + 1, bw - 20);
@@ -239,7 +267,7 @@ function renderCardToCanvas(
     ctx.font = `900 ${Math.round(W * 0.056)}px ui-sans-serif, system-ui, sans-serif`;
     ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
-    ctx.fillStyle = "#FFFFFF";
+    ctx.fillStyle = "#FFF8F9";
     ctx.fillText(item.title.toUpperCase(), padX, H - Math.round(H * 0.042), W - padX * 2);
   }
 }
@@ -256,10 +284,11 @@ export const WeichieCurvedCarousel3D = forwardRef<
     planeWidth = 1.6,
     planeHeight = 1.6,
     borderRadius = 0.08,
-    bendAmount = 0.12,
+    bendAmount = 0.16,
     carouselRadius = 4.3,
-    carouselTiltDeg = -13,
-    autoRotateSpeed = -0.04,
+    carouselTiltDeg = -14,
+    autoRotateSpeed = -0.12,
+    autoRotatePaused = false,
     heightClassName = "h-[360px] sm:h-[430px] md:h-[500px]",
     ariaLabel = "Interactive 3D curved showcase slider",
     showCaptionOnCard = true,
@@ -271,6 +300,7 @@ export const WeichieCurvedCarousel3D = forwardRef<
   const onActiveChangeRef = useRef(onActiveChange);
   const onCardClickRef = useRef(onCardClick);
   const activeIdxRef = useRef(activeIndex);
+  const autoRotatePausedRef = useRef(autoRotatePaused);
 
   useEffect(() => {
     onActiveChangeRef.current = onActiveChange;
@@ -284,7 +314,11 @@ export const WeichieCurvedCarousel3D = forwardRef<
     activeIdxRef.current = activeIndex;
   }, [activeIndex]);
 
-  const [webGlSupported] = useState(() => {
+  useEffect(() => {
+    autoRotatePausedRef.current = autoRotatePaused;
+  }, [autoRotatePaused]);
+
+  const [webGlSupported, setWebGlSupported] = useState(() => {
     if (typeof window === "undefined") return true;
     try {
       const c = document.createElement("canvas");
@@ -293,6 +327,15 @@ export const WeichieCurvedCarousel3D = forwardRef<
       return false;
     }
   });
+  const [perfTier, setPerfTier] = useState<PerformanceTier>("full");
+  const coverflowTouchStartXRef = useRef<number | null>(null);
+  const coverflowTouchDeltaXRef = useRef<number>(0);
+
+  useEffect(() => {
+    setPerfTier(getBrowserPerformanceTier());
+  }, []);
+
+  const useCss3DMode = !webGlSupported || perfTier === "lite";
 
   const engineRef = useRef<{
     scrollToItem: (idx: number) => void;
@@ -300,18 +343,36 @@ export const WeichieCurvedCarousel3D = forwardRef<
   } | null>(null);
 
   useImperativeHandle(ref, () => ({
-    scrollToItem: (idx: number) => engineRef.current?.scrollToItem(idx),
-    step: (delta: number) => engineRef.current?.step(delta),
-  }));
+    scrollToItem: (idx: number) => {
+      if (engineRef.current) {
+        engineRef.current.scrollToItem(idx);
+      } else if (items.length > 0) {
+        const next = ((idx % items.length) + items.length) % items.length;
+        onActiveChangeRef.current?.(next);
+      }
+    },
+    step: (delta: number) => {
+      if (engineRef.current) {
+        engineRef.current.step(delta);
+      } else if (items.length > 0) {
+        const next = ((activeIdxRef.current + delta) % items.length + items.length) % items.length;
+        onActiveChangeRef.current?.(next);
+      }
+    },
+  }), [items.length]);
 
   useEffect(() => {
-    if (!webGlSupported || items.length === 0) return;
+    if (useCss3DMode || items.length === 0) {
+      engineRef.current = null;
+      return;
+    }
     const stage = stageRef.current;
     const mount = canvasMountRef.current;
     if (!stage || !mount) return;
 
     const prefersReduced =
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    const isSoftwareGl = detectSoftwareGl();
 
     const getResponsiveParams = () => {
       const w = window.innerWidth;
@@ -328,7 +389,7 @@ export const WeichieCurvedCarousel3D = forwardRef<
         };
       }
       return {
-        fov: 24,
+        fov: 25,
         radius: carouselRadius,
       };
     };
@@ -338,17 +399,27 @@ export const WeichieCurvedCarousel3D = forwardRef<
     const width = mount.clientWidth || 800;
     const height = mount.clientHeight || 460;
 
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: !isSoftwareGl,
+        powerPreference: "high-performance",
+      });
+    } catch {
+      setWebGlSupported(false);
+      return;
+    }
+
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(initial.fov, width / height, 0.1, 100);
     camera.position.set(0, 0, cameraZ);
 
-    const renderer = new THREE.WebGLRenderer({
-      alpha: true,
-      antialias: true,
-      powerPreference: "high-performance",
-    });
+    const adaptiveCfg = getAdaptiveCarouselConfig(perfTier, planeWidth, planeHeight);
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(
+      isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, adaptiveCfg.maxDpr)
+    );
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     mount.innerHTML = "";
     mount.appendChild(renderer.domElement);
@@ -356,22 +427,23 @@ export const WeichieCurvedCarousel3D = forwardRef<
     const carousel = new THREE.Group();
     scene.add(carousel);
 
+    let currentRadius = initial.radius;
     const applyTilt = (tiltDeg: number, radius: number) => {
       const tiltRad = THREE.MathUtils.degToRad(tiltDeg);
       carousel.rotation.x = tiltRad;
       carousel.position.y = radius * Math.sin(tiltRad);
     };
-    applyTilt(carouselTiltDeg, initial.radius);
+    applyTilt(carouselTiltDeg, currentRadius);
 
     const planeSizeVec = new THREE.Vector2(planeWidth, planeHeight);
     const sharedGeo = new THREE.PlaneGeometry(planeWidth, planeHeight, 24, 1);
 
-    const texW = planeHeight > planeWidth ? 768 : 896;
-    const texH = Math.round(texW * (planeHeight / planeWidth));
-    const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const texW = adaptiveCfg.texW;
+    const texH = adaptiveCfg.texH;
+    const maxAniso = Math.min(adaptiveCfg.maxAniso, renderer.capabilities.getMaxAnisotropy());
     let destroyed = false;
+    const deferredLoadTimers: ReturnType<typeof setTimeout>[] = [];
 
-    // Lazy + cached texture loader (caps memory gracefully even with 50+ projects)
     const textureCache = new Map<
       number,
       { canvas: HTMLCanvasElement; tex: THREE.CanvasTexture }
@@ -397,20 +469,34 @@ export const WeichieCurvedCarousel3D = forwardRef<
       textureCache.set(idx, { canvas: cvs, tex });
 
       if (item.image) {
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onload = () => {
+        const loadTextureImage = () => {
           if (destroyed) return;
-          renderCardToCanvas(cvs, item, img, showCaptionOnCard);
-          tex.needsUpdate = true;
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.decoding = "async";
+          img.onload = () => {
+            if (destroyed) return;
+            renderCardToCanvas(cvs, item, img, showCaptionOnCard);
+            tex.needsUpdate = true;
+          };
+          img.src = resolveSafeTextureUrl(item.image);
         };
-        img.src = resolveSafeTextureUrl(item.image);
+
+        const circularDist = Math.min(
+          Math.abs(idx - activeIdxRef.current),
+          items.length - Math.abs(idx - activeIdxRef.current)
+        );
+        if (circularDist <= adaptiveCfg.eagerImageRadius) {
+          loadTextureImage();
+        } else {
+          const t = setTimeout(loadTextureImage, 280 + circularDist * 75);
+          deferredLoadTimers.push(t);
+        }
       }
 
       return { idx, tex };
     };
 
-    // Pre-warm initial visible ring textures immediately
     for (let s = 0; s < Math.min(items.length, SLOT_COUNT); s++) {
       getTextureForItem(s);
     }
@@ -418,6 +504,8 @@ export const WeichieCurvedCarousel3D = forwardRef<
     interface PlaneUserData {
       slotIdx: number;
       baseAngle: number;
+      sinA: number;
+      cosA: number;
       itemIndex: number;
       material: THREE.ShaderMaterial;
     }
@@ -432,6 +520,8 @@ export const WeichieCurvedCarousel3D = forwardRef<
 
       for (let slotIdx = 0; slotIdx < SLOT_COUNT; slotIdx++) {
         const baseAngle = slotIdx * SLOT_ANGLE;
+        const sinA = Math.sin(baseAngle);
+        const cosA = Math.cos(baseAngle);
         const { idx, tex } = getTextureForItem(slotIdx);
 
         const mat = new THREE.ShaderMaterial({
@@ -442,7 +532,7 @@ export const WeichieCurvedCarousel3D = forwardRef<
           uniforms: {
             uMap: { value: tex },
             uHasMap: { value: 1.0 },
-            uColor: { value: new THREE.Color(0x14151b) },
+            uColor: { value: new THREE.Color(0x2a0814) },
             uSize: { value: planeSizeVec },
             uRadius: { value: borderRadius },
             uBend: { value: bendAmount },
@@ -453,23 +543,30 @@ export const WeichieCurvedCarousel3D = forwardRef<
         });
 
         const mesh = new THREE.Mesh(sharedGeo, mat);
-        mesh.position.set(Math.sin(baseAngle) * radius, 0, Math.cos(baseAngle) * radius);
+        mesh.position.set(sinA * radius, 0, cosA * radius);
         mesh.rotation.y = baseAngle;
-        mesh.userData = { slotIdx, baseAngle, itemIndex: idx, material: mat } satisfies PlaneUserData;
+        mesh.userData = {
+          slotIdx,
+          baseAngle,
+          sinA,
+          cosA,
+          itemIndex: idx,
+          material: mat,
+        } satisfies PlaneUserData;
         carousel.add(mesh);
         planes.push(mesh);
       }
     };
 
-    let currentRadius = initial.radius;
     buildRingMeshes(currentRadius);
 
-    // Exact Weichie.com continuous orbital motion & physics constants
+    // Continuous 3D orbital motion + drag physics + pointer parallax state
     const baseSpeed = prefersReduced ? 0 : autoRotateSpeed;
     let rotation = -activeIdxRef.current * SLOT_ANGLE;
     let targetRotation = rotation;
     let spinVelocity = baseSpeed;
     let isDragging = false;
+    let isStageHovered = false;
     let lastPointerX = 0;
     let pointerDownX = 0;
     let pointerDownY = 0;
@@ -478,6 +575,10 @@ export const WeichieCurvedCarousel3D = forwardRef<
     let holdTimer: ReturnType<typeof setTimeout> | null = null;
     let isPausedHold = true;
     let hasInitialHoldCompleted = false;
+    let targetParallax = { camX: 0, camY: 0, tiltDeltaDeg: 0 };
+    let currentCamX = 0;
+    let currentCamY = 0;
+    let currentTiltDeg = carouselTiltDeg;
     let tweenState: {
       startRot: number;
       endRot: number;
@@ -487,7 +588,7 @@ export const WeichieCurvedCarousel3D = forwardRef<
 
     const raycaster = new THREE.Raycaster();
     const pointerNDC = new THREE.Vector2();
-    const minOpacityThreshold = Math.cos(Math.PI / 3); // cos(pi/3) = 0.5 exact Weichie threshold
+    const minOpacityThreshold = Math.cos(Math.PI / 3);
 
     let lastReportedIndex = activeIdxRef.current;
 
@@ -498,7 +599,6 @@ export const WeichieCurvedCarousel3D = forwardRef<
       const normalizedTarget = ((targetItemIndex % items.length) + items.length) % items.length;
       const centerSlotFloat = -rotation / SLOT_ANGLE;
 
-      // Nearest virtual slot index whose modulo equals normalizedTarget
       const modCenter = ((Math.round(centerSlotFloat) % items.length) + items.length) % items.length;
       let deltaSlots = normalizedTarget - modCenter;
       if (deltaSlots > items.length / 2) deltaSlots -= items.length;
@@ -514,7 +614,7 @@ export const WeichieCurvedCarousel3D = forwardRef<
       isPausedHold = false;
       const distRad = Math.abs(bestTargetRot - rotation);
       const frac = Math.min(distRad / TAU, 1);
-      const durationMs = THREE.MathUtils.lerp(480, 1250, frac);
+      const durationMs = THREE.MathUtils.lerp(460, 1180, frac);
       tweenState = {
         startRot: rotation,
         endRot: bestTargetRot,
@@ -534,6 +634,24 @@ export const WeichieCurvedCarousel3D = forwardRef<
     engineRef.current = {
       scrollToItem: scrollToSlot,
       step: stepRelative,
+    };
+
+    const handleStagePointerEnter = () => {
+      isStageHovered = true;
+    };
+
+    const handleStagePointerLeave = () => {
+      isStageHovered = false;
+      targetParallax = { camX: 0, camY: 0, tiltDeltaDeg: 0 };
+    };
+
+    const handleStagePointerHover = (e: PointerEvent) => {
+      if (prefersReduced || e.pointerType === "touch") return;
+      const rect = stage.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+      targetParallax = computePointerParallax3D(nx, ny);
     };
 
     const handlePointerDown = (e: PointerEvent) => {
@@ -558,7 +676,7 @@ export const WeichieCurvedCarousel3D = forwardRef<
       if (!isDragging) return;
       const dx = e.clientX - lastPointerX;
       lastPointerX = e.clientX;
-      const deltaAngle = dx * 0.005;
+      const deltaAngle = dx * 0.0052;
       targetRotation += deltaAngle;
       const now = performance.now();
       const dtSec = Math.max(now - lastPointerTime, 1) / 1000;
@@ -572,7 +690,8 @@ export const WeichieCurvedCarousel3D = forwardRef<
       if (!isDragging) return;
       isDragging = false;
 
-      if (dragDistance < 6 && e.target === renderer.domElement) {
+      const tapTolerance = e.pointerType === "touch" ? 14 : 6;
+      if (dragDistance < tapTolerance && e.target === renderer.domElement) {
         const rect = renderer.domElement.getBoundingClientRect();
         if (rect.width > 0 && rect.height > 0) {
           pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -599,7 +718,24 @@ export const WeichieCurvedCarousel3D = forwardRef<
       spinVelocity = THREE.MathUtils.clamp(spinVelocity, -6, 6);
     };
 
+    // Horizontal wheel/trackpad gesture spins the 3D cylinder smoothly without blocking vertical scroll
+    const handleWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 2) {
+        e.preventDefault();
+        tweenState = null;
+        isPausedHold = false;
+        const deltaAngle = -e.deltaX * 0.0022;
+        rotation += deltaAngle;
+        targetRotation = rotation;
+        spinVelocity = THREE.MathUtils.clamp(deltaAngle * 8, -4.5, 4.5);
+      }
+    };
+
+    stage.addEventListener("pointerenter", handleStagePointerEnter);
+    stage.addEventListener("pointerleave", handleStagePointerLeave);
+    stage.addEventListener("pointermove", handleStagePointerHover, { passive: true });
     stage.addEventListener("pointerdown", handlePointerDown);
+    stage.addEventListener("wheel", handleWheel, { passive: false });
     window.addEventListener("pointermove", handlePointerMove);
     window.addEventListener("pointerup", handlePointerUp);
     window.addEventListener("pointercancel", handlePointerUp);
@@ -615,7 +751,7 @@ export const WeichieCurvedCarousel3D = forwardRef<
       renderer.setSize(nw, nh);
       if (Math.abs(resp.radius - currentRadius) > 0.05) {
         currentRadius = resp.radius;
-        applyTilt(carouselTiltDeg, currentRadius);
+        applyTilt(currentTiltDeg, currentRadius);
         buildRingMeshes(currentRadius);
       }
     };
@@ -624,9 +760,34 @@ export const WeichieCurvedCarousel3D = forwardRef<
     resizeObserver.observe(mount);
 
     let raf = 0;
+    let softTimer = 0;
     let prevTime = performance.now();
     let isStageVisible = false;
     let isPageVisible = !document.hidden;
+
+    const scheduleAfterSoftwareDraw = (cb: () => void) => {
+      const gl = renderer.getContext() as WebGL2RenderingContext;
+      if (gl && typeof gl.fenceSync === "function") {
+        const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        gl.flush();
+        const poll = () => {
+          if (destroyed || !isStageVisible || !isPageVisible) {
+            if (sync) gl.deleteSync(sync);
+            return;
+          }
+          const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
+          if (state === gl.UNSIGNALED) {
+            softTimer = window.setTimeout(poll, 5);
+          } else {
+            if (sync) gl.deleteSync(sync);
+            softTimer = window.setTimeout(cb, 45);
+          }
+        };
+        softTimer = window.setTimeout(poll, 5);
+      } else {
+        softTimer = window.setTimeout(cb, 55);
+      }
+    };
 
     const animate = (now: number) => {
       if (destroyed || !isStageVisible || !isPageVisible) {
@@ -635,6 +796,13 @@ export const WeichieCurvedCarousel3D = forwardRef<
       }
       const dt = Math.min((now - prevTime) / 1000, 0.05);
       prevTime = now;
+
+      const activeBaseSpeed =
+        autoRotatePausedRef.current || prefersReduced
+          ? 0
+          : isStageHovered
+          ? baseSpeed * 0.28
+          : baseSpeed;
 
       if (isDragging) {
         rotation = targetRotation;
@@ -653,22 +821,35 @@ export const WeichieCurvedCarousel3D = forwardRef<
           holdTimer = setTimeout(() => {
             isPausedHold = false;
             holdTimer = null;
-          }, 1500);
+          }, 900);
         }
       } else if (isPausedHold) {
-        spinVelocity = baseSpeed;
+        spinVelocity = activeBaseSpeed;
         targetRotation = rotation;
       } else {
         const damp = Math.pow(0.94, dt * 60);
-        spinVelocity = baseSpeed + (spinVelocity - baseSpeed) * damp;
-        if (Math.abs(spinVelocity - baseSpeed) < 0.001) {
-          spinVelocity = baseSpeed;
+        spinVelocity = activeBaseSpeed + (spinVelocity - activeBaseSpeed) * damp;
+        if (Math.abs(spinVelocity - activeBaseSpeed) < 0.001) {
+          spinVelocity = activeBaseSpeed;
         }
         rotation += spinVelocity * dt;
         targetRotation = rotation;
       }
 
       carousel.rotation.y = rotation;
+
+      // Smooth pointer-reactive 3D camera parallax and drum tilt
+      currentCamX = THREE.MathUtils.damp(currentCamX, targetParallax.camX, 5.5, dt);
+      currentCamY = THREE.MathUtils.damp(currentCamY, targetParallax.camY, 5.5, dt);
+      currentTiltDeg = THREE.MathUtils.damp(
+        currentTiltDeg,
+        carouselTiltDeg + targetParallax.tiltDeltaDeg,
+        5.5,
+        dt
+      );
+      camera.position.set(currentCamX, currentCamY, cameraZ);
+      camera.lookAt(0, 0, 0);
+      applyTilt(currentTiltDeg, currentRadius);
 
       const centerSlotFloat = -rotation / SLOT_ANGLE;
       let frontIdx = lastReportedIndex;
@@ -694,11 +875,12 @@ export const WeichieCurvedCarousel3D = forwardRef<
           frontIdx = data.itemIndex;
         }
 
-        const alpha =
-          cosA >= minOpacityThreshold
-            ? 1
-            : Math.max(0.05, ((cosA + 1) / (minOpacityThreshold + 1)) * 0.52);
-        data.material.uniforms.uOpacity.value = alpha;
+        const metrics = computeDrumSlideMetrics(cosA, minOpacityThreshold);
+        const effRadius = currentRadius + metrics.radialPop;
+        mesh.position.set(data.sinA * effRadius, 0, data.cosA * effRadius);
+        mesh.scale.setScalar(metrics.scale);
+        data.material.uniforms.uOpacity.value = metrics.opacity;
+        data.material.uniforms.uBorderGlow.value = metrics.borderGlow;
       }
 
       if (!tweenState && frontIdx !== lastReportedIndex) {
@@ -708,8 +890,18 @@ export const WeichieCurvedCarousel3D = forwardRef<
       }
 
       renderer.render(scene, camera);
+
       if (isStageVisible && isPageVisible && !destroyed) {
-        raf = requestAnimationFrame(animate);
+        if (isSoftwareGl) {
+          raf = 0;
+          scheduleAfterSoftwareDraw(() => {
+            if (!destroyed && isStageVisible && isPageVisible) {
+              animate(performance.now());
+            }
+          });
+        } else {
+          raf = requestAnimationFrame(animate);
+        }
       } else {
         raf = 0;
       }
@@ -725,9 +917,15 @@ export const WeichieCurvedCarousel3D = forwardRef<
 
     const handleVisibility = () => {
       isPageVisible = !document.hidden;
-      if (!isPageVisible && raf) {
-        cancelAnimationFrame(raf);
-        raf = 0;
+      if (!isPageVisible) {
+        if (raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+        if (softTimer) {
+          clearTimeout(softTimer);
+          softTimer = 0;
+        }
       } else {
         resumeCarousel();
       }
@@ -737,17 +935,23 @@ export const WeichieCurvedCarousel3D = forwardRef<
     const visibilityObserver = new IntersectionObserver(
       ([entry]) => {
         isStageVisible = entry ? entry.isIntersecting : true;
-        if (!isStageVisible && raf) {
-          cancelAnimationFrame(raf);
-          raf = 0;
-        } else if (isStageVisible) {
+        if (!isStageVisible) {
+          if (raf) {
+            cancelAnimationFrame(raf);
+            raf = 0;
+          }
+          if (softTimer) {
+            clearTimeout(softTimer);
+            softTimer = 0;
+          }
+        } else {
           if (!hasInitialHoldCompleted && !holdTimer) {
             isPausedHold = true;
             holdTimer = setTimeout(() => {
               hasInitialHoldCompleted = true;
               isPausedHold = false;
               holdTimer = null;
-            }, 3200);
+            }, 420);
           }
           resumeCarousel();
         }
@@ -761,11 +965,17 @@ export const WeichieCurvedCarousel3D = forwardRef<
     return () => {
       destroyed = true;
       cancelAnimationFrame(raf);
+      if (softTimer) clearTimeout(softTimer);
       if (holdTimer) clearTimeout(holdTimer);
+      for (const timer of deferredLoadTimers) clearTimeout(timer);
       visibilityObserver.disconnect();
       document.removeEventListener("visibilitychange", handleVisibility);
       resizeObserver.disconnect();
+      stage.removeEventListener("pointerenter", handleStagePointerEnter);
+      stage.removeEventListener("pointerleave", handleStagePointerLeave);
+      stage.removeEventListener("pointermove", handleStagePointerHover);
       stage.removeEventListener("pointerdown", handlePointerDown);
+      stage.removeEventListener("wheel", handleWheel);
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerup", handlePointerUp);
       window.removeEventListener("pointercancel", handlePointerUp);
@@ -779,7 +989,8 @@ export const WeichieCurvedCarousel3D = forwardRef<
       renderer.dispose();
     };
   }, [
-    webGlSupported,
+    useCss3DMode,
+    perfTier,
     items,
     planeWidth,
     planeHeight,
@@ -791,26 +1002,91 @@ export const WeichieCurvedCarousel3D = forwardRef<
     showCaptionOnCard,
   ]);
 
-  if (!webGlSupported) {
+  // Genuine GPU-composited CSS 3D Perspective Coverflow (used on lite/simple phones & when WebGL is unavailable)
+  if (useCss3DMode) {
+    const isMobileFallback = typeof window !== "undefined" && window.innerWidth < 768;
+    const handleCoverflowTouchStart = (e: React.TouchEvent) => {
+      coverflowTouchStartXRef.current = e.touches[0].clientX;
+      coverflowTouchDeltaXRef.current = 0;
+    };
+    const handleCoverflowTouchMove = (e: React.TouchEvent) => {
+      if (coverflowTouchStartXRef.current !== null) {
+        coverflowTouchDeltaXRef.current = e.touches[0].clientX - coverflowTouchStartXRef.current;
+      }
+    };
+    const handleCoverflowTouchEnd = () => {
+      if (coverflowTouchStartXRef.current !== null && items.length > 1) {
+        const delta = coverflowTouchDeltaXRef.current;
+        if (delta > 36) {
+          onActiveChange?.((activeIndex - 1 + items.length) % items.length);
+        } else if (delta < -36) {
+          onActiveChange?.((activeIndex + 1) % items.length);
+        }
+      }
+      coverflowTouchStartXRef.current = null;
+      coverflowTouchDeltaXRef.current = 0;
+    };
+
     return (
       <div
         role="region"
+        aria-roledescription="carousel"
         aria-label={ariaLabel}
-        className={`relative w-full ${heightClassName} flex items-center justify-center overflow-x-auto gap-4 px-4`}
+        onTouchStart={handleCoverflowTouchStart}
+        onTouchMove={handleCoverflowTouchMove}
+        onTouchEnd={handleCoverflowTouchEnd}
+        style={{ perspective: isMobileFallback ? "950px" : "1400px" }}
+        className={`relative w-full ${heightClassName} flex items-center justify-center overflow-hidden select-none touch-pan-y`}
       >
-        {items.slice(0, 6).map((item, idx) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => onCardClick?.(idx)}
-            className="shrink-0 w-64 h-64 rounded-2xl overflow-hidden border border-white/20 bg-[#121215] relative"
-          >
-            <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
-            <span className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black to-transparent text-white font-display font-bold text-sm uppercase">
-              {item.title}
-            </span>
-          </button>
-        ))}
+        {items.map((item, idx) => {
+          const t = computeCoverflow3DTransform(idx, activeIndex, items.length, isMobileFallback);
+          const isCenter = t.offset === 0;
+          const isNear = Math.abs(t.offset) <= 2;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                if (!isCenter) {
+                  onActiveChange?.(idx);
+                } else {
+                  onCardClick?.(idx);
+                }
+              }}
+              style={{
+                zIndex: t.zIndex,
+                opacity: t.opacity,
+                pointerEvents: isNear ? "auto" : "none",
+                transform: `translate(-50%, -50%) translateX(${t.translateX}px) translateZ(${t.translateZ}px) rotateY(${t.rotateYDeg}deg) scale(${t.scale})`,
+                transition:
+                  "transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1)",
+              }}
+              className={`absolute top-1/2 left-1/2 w-[250px] h-[250px] sm:w-[340px] sm:h-[340px] rounded-2xl overflow-hidden bg-[#220610] cursor-pointer ${
+                isCenter
+                  ? "border border-[#F3E5AB]/70 shadow-[0_28px_72px_rgba(16,3,8,0.92),0_0_40px_rgba(212,175,55,0.22)]"
+                  : "border border-[#F1C5C9]/20"
+              }`}
+            >
+              <img
+                src={item.image}
+                alt={item.title}
+                loading={isNear ? "eager" : "lazy"}
+                decoding="async"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#1a040b] via-[#1a040b]/70 to-transparent text-left">
+                {item.badge && (
+                  <span className="inline-block mb-1 text-[10px] font-mono uppercase tracking-widest text-[#F3E5AB]">
+                    {item.badge}
+                  </span>
+                )}
+                <span className="block text-white font-display font-bold text-sm uppercase truncate">
+                  {item.title}
+                </span>
+              </div>
+            </button>
+          );
+        })}
       </div>
     );
   }
@@ -823,10 +1099,10 @@ export const WeichieCurvedCarousel3D = forwardRef<
       aria-label={ariaLabel}
       className={`relative w-full ${heightClassName} touch-pan-y select-none`}
     >
-      {/* Ambient Radial Studio Glow Behind Curved Drum */}
+      {/* Ambient Rose-Blush & Zari Gold Studio Glow Behind 3D Curved Drum */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[72%] h-[76%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.045)_0%,rgba(212,175,55,0.035)_45%,transparent_75%)] blur-[90px]"
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[74%] h-[76%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(241,197,201,0.09)_0%,rgba(212,175,55,0.06)_45%,transparent_75%)] blur-[90px]"
       />
       {/* Seamless Horizontal Edge Feathering Across Desktop & Ultrawide Displays */}
       <div

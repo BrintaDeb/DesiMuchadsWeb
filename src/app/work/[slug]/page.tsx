@@ -222,7 +222,7 @@ async function ProjectDetailContent({ params }: PageProps) {
 
           <div className="flex items-center gap-3">
             <Link
-              href="/#work"
+              href="/work"
               className="text-xs font-mono font-medium text-zinc-400 hover:text-white transition-colors hidden sm:inline-flex items-center gap-1"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -299,7 +299,7 @@ async function ProjectDetailContent({ params }: PageProps) {
                 <a
                   href={project.liveUrl}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="px-6 sm:px-8 py-3.5 sm:py-4 min-h-[48px] rounded-xl bg-white hover:bg-[#F3E5AB] text-black font-display text-xs sm:text-sm font-black tracking-wider uppercase transition-[background-color,transform] duration-200 shadow-[0_0_25px_rgba(255,255,255,0.16)] active:scale-[0.98] inline-flex items-center justify-center gap-2 touch-manipulation"
                 >
                   <span>Open Live Preview</span>

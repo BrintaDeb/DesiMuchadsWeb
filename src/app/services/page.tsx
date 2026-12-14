@@ -217,7 +217,8 @@ export default function ServicesPage() {
                         <img
                           src={heroImg}
                           alt={service.title}
-                          loading="lazy"
+                          loading="eager"
+                          decoding="async"
                           className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105 opacity-65"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d11] via-[#0d0d11]/55 to-black/20" />

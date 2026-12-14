@@ -18,11 +18,11 @@ const TECH_LETTERS = ["T", "E", "C", "H"];
 const CIPHER_GLYPHS = "01<>/{}_;#=";
 
 const STACK_FRAME_STYLES = [
-  { rot: -6, accent: "border-[#D4AF37]/50 bg-[#18150f]" },
-  { rot: 8, accent: "border-[#EE5520]/55 bg-[#1e120c]" },
-  { rot: -3, accent: "border-[#F3E5AB]/45 bg-[#161510]" },
-  { rot: 10, accent: "border-white/30 bg-[#141418]" },
-  { rot: 2, accent: "border-[#D4AF37]/40 bg-[#111114]" },
+  { rot: -6, accent: "border-[#D4AF37]/55 bg-[#2d0a16]" },
+  { rot: 8, accent: "border-[#C8E61C]/55 bg-[#260913]" },
+  { rot: -3, accent: "border-[#F1C5C9]/50 bg-[#350d1b]" },
+  { rot: 10, accent: "border-[#F3E5AB]/40 bg-[#2a0914]" },
+  { rot: 2, accent: "border-[#D4AF37]/45 bg-[#240711]" },
 ];
 
 /**
@@ -329,8 +329,8 @@ function MoustacheDropStack({
           strokeWidth="0.9"
           strokeDasharray="2 4"
         />
-        <circle cx="110" cy="24" r="2.2" fill="#EE5520" opacity="0.9" />
-        <circle cx="110" cy="196" r="2.2" fill="#D4AF37" opacity="0.85" />
+        <circle cx="110" cy="24" r="2.4" fill="#C8E61C" opacity="0.95" />
+        <circle cx="110" cy="196" r="2.2" fill="#F1C5C9" opacity="0.9" />
       </svg>
       {/* 5 Stacked Real Portfolio Project Cards Directly Behind Moustache Emblem */}
       {behindProjects.map(({ k, project, frame }, layerIdx) => {
@@ -363,8 +363,15 @@ function MoustacheDropStack({
               <img
                 src={project.thumbnail}
                 alt={project.client}
-                loading="lazy"
+                loading="eager"
+                decoding="async"
                 draggable={false}
+                onError={(e) => {
+                  const img = e.currentTarget;
+                  if (img.dataset.fallbackApplied) return;
+                  img.dataset.fallbackApplied = "1";
+                  img.src = "/projects/north-6-hero.jpg";
+                }}
                 className="w-full h-full object-cover opacity-85 hover:opacity-100 transition-opacity"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20" />
@@ -390,14 +397,14 @@ function MoustacheDropStack({
               onCycleProject(1);
             }
           }}
-          className={`w-full h-full rounded-2xl rotate-[4deg] bg-gradient-to-br from-[#17161a]/95 via-[#0d0d10]/96 to-[#070709]/98 border border-[#D4AF37]/38 ring-1 ring-inset ring-white/15 shadow-[0_28px_72px_rgba(0,0,0,0.92),0_0_38px_rgba(212,175,55,0.14)] overflow-hidden relative flex flex-col items-center justify-center p-3 sm:p-4 touch-pan-y transition-all duration-300 group/front ${drag.isGrabbing
-            ? "cursor-grabbing ring-2 ring-[#F3E5AB]/70 border-[#F3E5AB]/80"
-            : "cursor-grab hover:border-[#F3E5AB]/70 hover:shadow-[0_32px_80px_rgba(0,0,0,0.95),0_0_48px_rgba(212,175,55,0.22)]"
+          className={`w-full h-full rounded-2xl rotate-[4deg] bg-gradient-to-br from-[#5E1A2E]/95 via-[#350d1a]/96 to-[#21060f]/98 border border-[#F1C5C9]/38 ring-1 ring-inset ring-[#F1C5C9]/18 shadow-[0_28px_72px_rgba(18,3,9,0.92),0_0_38px_rgba(94,26,46,0.45)] overflow-hidden relative flex flex-col items-center justify-center p-3 sm:p-4 touch-pan-y transition-all duration-300 group/front ${drag.isGrabbing
+            ? "cursor-grabbing ring-2 ring-[#C8E61C]/80 border-[#C8E61C]/85"
+            : "cursor-grab hover:border-[#C8E61C]/70 hover:shadow-[0_32px_80px_rgba(18,3,9,0.95),0_0_44px_rgba(200,230,28,0.20)]"
             }`}
           title="Drag to reveal stacked projects · Click to cycle through all projects behind emblem"
         >
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_35%_22%,rgba(243,229,171,0.18)_0%,rgba(212,175,55,0.07)_36%,rgba(9,9,11,0.9)_82%)] pointer-events-none" />
-          <div className="absolute inset-x-4 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#F3E5AB]/55 to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_35%_22%,rgba(241,197,201,0.22)_0%,rgba(94,26,46,0.28)_40%,rgba(28,6,14,0.90)_84%)] pointer-events-none" />
+          <div className="absolute inset-x-4 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#F1C5C9]/70 to-transparent pointer-events-none" />
 
           <img
             src="/desi-muchads-cropped-logo@2x.png"
@@ -554,27 +561,27 @@ export function HeroSection({
       id="hero"
       className="relative min-h-[calc(100svh-3.5rem)] lg:min-h-[92svh] pt-16 xs:pt-20 sm:pt-32 lg:pt-36 pb-14 sm:pb-18 flex flex-col items-center justify-center overflow-hidden bg-transparent text-[#e8e8e3] font-display scroll-mt-24"
     >
-      {/* Soft Center Readability Vignette (keeps Indian art pattern vivid at edges while making typography razor sharp) */}
+      {/* Soft Center Burgundy Readability Vignette (keeps velvet + golden filigree vivid while making typography razor sharp) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_62%_50%_at_50%_48%,rgba(8,8,10,0.72)_0%,rgba(8,8,10,0.34)_52%,transparent_80%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_68%_56%_at_50%_48%,rgba(22,4,11,0.72)_0%,rgba(36,7,17,0.38)_54%,transparent_84%)]"
       />
 
-      {/* Desktop Pointer-Tracked Warm Brass Stage Spotlight */}
+      {/* Desktop Pointer-Tracked Rose-Silk & Gold Velvet Sheen Spotlight */}
       <div
         aria-hidden="true"
         className="pointer-events-none hidden lg:block absolute inset-0 transition-opacity duration-700"
         style={{
           background:
-            "radial-gradient(520px circle at var(--hero-x, 50%) var(--hero-y, 42%), rgba(212,175,55,0.11), transparent 72%)",
+            "radial-gradient(520px circle at var(--hero-x, 50%) var(--hero-y, 42%), rgba(241,197,201,0.13), rgba(212,175,55,0.06) 42%, transparent 72%)",
         }}
       />
 
-      {/* Architectural Poster Corner Brackets (Complementary to Preloader's Radial Chakra) */}
+      {/* Architectural Poster Corner Brackets */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-x-3 sm:inset-x-8 lg:inset-x-12 top-20 sm:top-24 bottom-8 sm:bottom-10 transition-opacity duration-1000 ${
-          heroReady ? "opacity-55" : "opacity-0"
+          heroReady ? "opacity-65" : "opacity-0"
         }`}
       >
         {(
@@ -591,9 +598,9 @@ export function HeroSection({
             fill="none"
             className={`absolute ${pos} w-9 h-9 sm:w-14 sm:h-14 text-[#D4AF37]`}
           >
-            <path d="M 1 32 L 1 1 L 32 1" stroke="currentColor" strokeWidth="1" opacity="0.55" />
-            <path d="M 7 22 L 7 7 L 22 7" stroke="currentColor" strokeWidth="0.6" strokeDasharray="2 3" opacity="0.45" />
-            <circle cx="7" cy="7" r="1.5" fill="#EE5520" opacity="0.85" />
+            <path d="M 1 32 L 1 1 L 32 1" stroke="currentColor" strokeWidth="1" opacity="0.62" />
+            <path d="M 7 22 L 7 7 L 22 7" stroke="#F1C5C9" strokeWidth="0.65" strokeDasharray="2 3" opacity="0.55" />
+            <circle cx="7" cy="7" r="1.6" fill="#C8E61C" opacity="0.92" />
           </svg>
         ))}
       </div>
@@ -605,15 +612,15 @@ export function HeroSection({
           fill="none"
           aria-hidden="true"
           className={`w-48 xs:w-56 sm:w-72 md:w-80 h-auto mb-2.5 sm:mb-4 text-[#D4AF37] transition-all duration-700 ${
-            heroReady ? "opacity-75 scale-x-100" : "opacity-0 scale-x-50"
+            heroReady ? "opacity-85 scale-x-100" : "opacity-0 scale-x-50"
           }`}
         >
-          <path d="M 10 15 Q 115 15 190 7" stroke="currentColor" strokeWidth="0.75" strokeDasharray="2 3" opacity="0.55" />
-          <path d="M 410 15 Q 305 15 230 7" stroke="currentColor" strokeWidth="0.75" strokeDasharray="2 3" opacity="0.55" />
-          <path d="M 168 15 C 185 4, 198 4, 210 14 C 222 4, 235 4, 252 15" stroke="currentColor" strokeWidth="1" opacity="0.8" />
-          <circle cx="210" cy="5" r="2.2" fill="#EE5520" opacity="0.95" />
-          <circle cx="194" cy="14" r="1.2" fill="#F3E5AB" opacity="0.75" />
-          <circle cx="226" cy="14" r="1.2" fill="#F3E5AB" opacity="0.75" />
+          <path d="M 10 15 Q 115 15 190 7" stroke="currentColor" strokeWidth="0.75" strokeDasharray="2 3" opacity="0.6" />
+          <path d="M 410 15 Q 305 15 230 7" stroke="currentColor" strokeWidth="0.75" strokeDasharray="2 3" opacity="0.6" />
+          <path d="M 168 15 C 185 4, 198 4, 210 14 C 222 4, 235 4, 252 15" stroke="currentColor" strokeWidth="1.05" opacity="0.85" />
+          <circle cx="210" cy="5" r="2.3" fill="#C8E61C" opacity="0.98" />
+          <circle cx="194" cy="14" r="1.3" fill="#F1C5C9" opacity="0.88" />
+          <circle cx="226" cy="14" r="1.3" fill="#F1C5C9" opacity="0.88" />
         </svg>
 
         {/* Main Bitwip-Style Kinetic Lockup */}
@@ -630,7 +637,7 @@ export function HeroSection({
           {/* Eyebrow Lead */}
           <span
             aria-hidden="true"
-            className={`font-sans font-medium text-xs xs:text-sm sm:text-xl md:text-2xl tracking-[-0.01em] text-zinc-200 mb-3.5 sm:mb-7 ${heroReady ? "dm-mj-lead-reveal" : "opacity-0"
+            className={`font-sans font-medium text-xs xs:text-sm sm:text-xl md:text-2xl tracking-[-0.01em] text-[#F1C5C9] mb-3.5 sm:mb-7 ${heroReady ? "dm-mj-lead-reveal" : "opacity-0"
               }`}
           >
             The creative &amp; growth agency where
@@ -673,17 +680,17 @@ export function HeroSection({
             {/* Right Word: MEETS */}
             <span
               style={{ "--dm-rap": "0.52em" } as React.CSSProperties}
-              className={`inline-block bg-gradient-to-b from-white via-[#f7f4ec] to-[#d9d3c3] bg-clip-text text-transparent drop-shadow-[0_6px_24px_rgba(0,0,0,0.45)] ${heroReady ? "dm-mj-part-right" : ""}`}
+              className={`inline-block bg-gradient-to-b from-white via-[#FFF2F3] to-[#F1C5C9] bg-clip-text text-transparent drop-shadow-[0_6px_24px_rgba(24,4,11,0.55)] ${heroReady ? "dm-mj-part-right" : ""}`}
             >
               MEETS
             </span>
           </span>
 
-          {/* Line 2: CREATIVITY + Clean White KA on Interactive Orange Star */}
+          {/* Line 2: CREATIVITY + Clean Burgundy KA on Interactive Chartreuse Star */}
           <span className="mt-1.5 sm:mt-4 inline-flex items-center justify-center font-expressive font-black uppercase text-[clamp(1.75rem,8.8vw,3.9rem)] lg:text-[clamp(4.5rem,8.6vw,7.8rem)] leading-[0.88] tracking-[-0.02em] text-white whitespace-nowrap">
             <span
               aria-hidden="true"
-              className="bg-gradient-to-b from-white via-[#f7f4ec] to-[#d9d3c3] bg-clip-text text-transparent drop-shadow-[0_8px_28px_rgba(0,0,0,0.5)]"
+              className="bg-gradient-to-b from-white via-[#FFF2F3] to-[#F1C5C9] bg-clip-text text-transparent drop-shadow-[0_8px_28px_rgba(24,4,11,0.55)]"
             >
               CREATIVITY
             </span>
@@ -707,7 +714,7 @@ export function HeroSection({
                         x: (rect.left + rect.width / 2) / window.innerWidth,
                         y: (rect.top + rect.height / 2) / window.innerHeight,
                       },
-                      colors: ["#EE5520", "#FFFFFF", "#F3E5AB"],
+                      colors: ["#C8E61C", "#F1C5C9", "#F3E5AB", "#5E1A2E"],
                       scalar: 0.72,
                     });
                   }
@@ -720,15 +727,15 @@ export function HeroSection({
                   viewBox="0 0 100 100"
                   aria-hidden="true"
                   style={{ transform: `rotate(${starRotation}deg)` }}
-                  className="w-[0.52em] h-[0.52em] sm:w-[0.48em] sm:h-[0.48em] lg:w-[0.46em] lg:h-[0.46em] text-[#EE5520] fill-current drop-shadow-[0_0_20px_rgba(238,85,32,0.55)] transition-transform duration-500 ease-out"
+                  className="w-[0.60em] h-[0.60em] sm:w-[0.48em] sm:h-[0.48em] lg:w-[0.46em] lg:h-[0.46em] text-[#C8E61C] fill-current drop-shadow-[0_0_20px_rgba(200,230,28,0.45)] transition-transform duration-500 ease-out"
                 >
                   <polygon points="50,2 60,28 84,14 72,40 98,50 72,60 84,86 60,72 50,98 40,72 16,86 28,60 2,50 28,40 16,14 40,28" />
                 </svg>
 
-                {/* Clean White "KA" Typography Only */}
+                {/* Crisp Deep Burgundy "KA" Typography on Chartreuse Star (13:1+ contrast) */}
                 <span
                   aria-hidden="true"
-                  className="absolute inset-0 flex items-center justify-center font-display font-black text-white text-[10px] sm:text-[14px] lg:text-[18px] tracking-tight leading-none pointer-events-none select-none"
+                  className="absolute inset-0 flex items-center justify-center font-display font-black text-[#240711] text-[9.5px] sm:text-[14px] lg:text-[18px] tracking-tight leading-none pointer-events-none select-none"
                 >
                   KA
                 </span>
@@ -751,7 +758,7 @@ export function HeroSection({
           className={`mt-4 sm:mt-10 flex flex-col items-center space-y-4 sm:space-y-6 w-full max-w-2xl ${heroReady ? "dm-mj-cta-reveal" : "opacity-0"
             }`}
         >
-          <p className="text-xs sm:text-sm md:text-base text-zinc-300/90 font-sans font-light leading-relaxed max-w-md px-2 sm:px-0">
+          <p className="text-xs sm:text-sm md:text-base text-[#FFF5F6]/95 font-sans font-normal leading-relaxed max-w-md px-2 sm:px-0 drop-shadow-[0_2px_10px_rgba(14,2,7,0.92)]">
             Performance marketing, Next.js storefronts, and visual identity engineered in Bengaluru.
           </p>
 
@@ -774,12 +781,12 @@ export function HeroSection({
           </div>
 
           {/* Unboxed Hairline Studio Proof Strip */}
-          <div className="w-full pt-4 sm:pt-5 border-t border-white/[0.09] grid grid-cols-2 sm:grid-cols-4 gap-y-3 sm:gap-y-0 sm:divide-x sm:divide-white/[0.09] text-center">
+          <div className="w-full pt-4 sm:pt-5 border-t border-[#F1C5C9]/[0.22] grid grid-cols-2 sm:grid-cols-4 gap-y-3 sm:gap-y-0 sm:divide-x sm:divide-[#F1C5C9]/[0.18] text-center drop-shadow-[0_2px_10px_rgba(14,2,7,0.92)]">
             <div className="px-2">
-              <div className="font-display font-bold text-sm sm:text-base text-[#F3E5AB] tabular-nums tracking-tight">
+              <div className="font-display font-bold text-sm sm:text-base text-[#C8E61C] tabular-nums tracking-tight">
                 5.8X
               </div>
-              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
+              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FFF5F6]/88">
                 Blended ROAS
               </div>
             </div>
@@ -787,15 +794,15 @@ export function HeroSection({
               <div className="font-display font-bold text-sm sm:text-base text-white tabular-nums tracking-tight">
                 {totalProjects}
               </div>
-              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
+              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FFF5F6]/88">
                 Flagships Shipped
               </div>
             </div>
             <div className="px-2">
-              <div className="font-display font-bold text-sm sm:text-base text-white tabular-nums tracking-tight">
+              <div className="font-display font-bold text-sm sm:text-base text-[#F3E5AB] tabular-nums tracking-tight">
                 99
               </div>
-              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
+              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FFF5F6]/88">
                 PageSpeed Core
               </div>
             </div>
@@ -803,7 +810,7 @@ export function HeroSection({
               <div className="font-display font-bold text-sm sm:text-base text-white tracking-[0.08em]">
                 BLR &middot; DEL &middot; BOM
               </div>
-              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
+              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FFF5F6]/88">
                 Pan-India Studio
               </div>
             </div>

@@ -75,7 +75,7 @@ test("resolveApkWidgetMode compacts on mobile and yields when proposal bar expan
   );
 });
 
-test("resolveApkWidgetMode auto-compacts on desktop past hero threshold and respects manual mode", () => {
+test("resolveApkWidgetMode always stays compact on desktop regardless of scroll, page, or manual mode", () => {
   assert.equal(
     resolveApkWidgetMode({
       isStandalone: false,
@@ -86,7 +86,7 @@ test("resolveApkWidgetMode auto-compacts on desktop past hero threshold and resp
       scrollY: APK_SCROLL_COMPACT_THRESHOLD_PX - 1,
       manualMode: "auto",
     }),
-    "expanded"
+    "compact"
   );
 
   assert.equal(
@@ -126,7 +126,7 @@ test("resolveApkWidgetMode auto-compacts on desktop past hero threshold and resp
       scrollY: 900,
       manualMode: "expanded",
     }),
-    "expanded"
+    "compact"
   );
 });
 
