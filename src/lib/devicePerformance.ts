@@ -85,14 +85,14 @@ export function getAdaptiveCarouselConfig(
   }
 
   if (tier === "balanced") {
-    const texW = 512;
+    const texW = 384;
     return {
       texW,
       texH: Math.max(256, Math.round(texW * aspectRatio)),
-      maxDpr: 1.25,
+      maxDpr: 1,
       maxAniso: 2,
       preferCss3D: false,
-      eagerImageRadius: 3,
+      eagerImageRadius: 2,
     };
   }
 

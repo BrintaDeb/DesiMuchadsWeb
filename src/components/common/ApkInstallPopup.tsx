@@ -372,16 +372,16 @@ export function ApkInstallPopup() {
               setIsModalOpen(false);
             }
           }}
-          className="fixed inset-0 z-[150] bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200 cursor-pointer overflow-y-auto"
+          className="fixed inset-0 z-[150] bg-[#140309]/92 sm:backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200 cursor-pointer overflow-y-auto"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg bg-[#0c0c10] border-t sm:border border-white/20 rounded-t-3xl sm:rounded-3xl p-5 sm:p-7 space-y-5 text-left text-white shadow-[0_25px_80px_rgba(0,0,0,0.95)] relative cursor-default max-h-[92dvh] overflow-y-auto my-auto pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
+            className="w-full max-w-lg bg-gradient-to-b from-[#2b0915] via-[#220610] to-[#19040b] border-t sm:border border-[#F1C5C9]/24 rounded-t-3xl sm:rounded-3xl p-5 sm:p-7 space-y-5 text-left text-[#FFF6F7] shadow-[0_28px_84px_rgba(10,1,5,0.96)] relative cursor-default max-h-[92dvh] overflow-y-auto my-auto pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
           >
             {/* Modal Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-white/10 gap-2">
+            <div className="flex items-center justify-between pb-4 border-b border-[#F1C5C9]/18 gap-2">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-11 h-11 rounded-2xl bg-[#09090b] border border-white/25 overflow-hidden p-1 shadow-lg shrink-0">
+                <div className="w-11 h-11 rounded-2xl bg-[#18040b] border border-[#F1C5C9]/30 overflow-hidden p-1 shadow-lg shrink-0">
                   <img
                     src="/icon-192.png"
                     alt="Desi Muchads Official App Icon"
@@ -391,11 +391,11 @@ export function ApkInstallPopup() {
                 <div className="min-w-0">
                   <h3
                     id="dm-app-installer-title"
-                    className="font-display font-black text-base sm:text-lg uppercase text-white tracking-tight leading-none truncate"
+                    className="font-display font-black text-base sm:text-lg uppercase text-[#FFF6F7] tracking-tight leading-none truncate"
                   >
                     Desi Muchads Mobile App
                   </h3>
-                  <p className="text-[11px] font-mono text-zinc-400 mt-1 truncate">
+                  <p className="text-[11px] font-mono text-[#F1C5C9]/72 mt-1 truncate">
                     v2.5 Signed Android APK &amp; Standalone Web App (iOS / Android)
                   </p>
                 </div>
@@ -408,7 +408,7 @@ export function ApkInstallPopup() {
                   setIsModalOpen(false);
                 }}
                 aria-label="Close App Installer"
-                className="px-3 py-2 min-h-[40px] rounded-xl bg-white/5 hover:bg-white/15 text-zinc-300 hover:text-white transition-all text-xs font-mono cursor-pointer shrink-0"
+                className="px-3 py-2 min-h-[40px] rounded-xl bg-[#3c0f20] hover:bg-[#F1C5C9] text-[#FFF6F7] hover:text-[#240711] border border-[#F1C5C9]/20 transition-colors text-xs font-mono font-bold cursor-pointer shrink-0"
               >
                 ✕ CLOSE
               </button>
@@ -441,7 +441,7 @@ export function ApkInstallPopup() {
             <div
               role="tablist"
               aria-label="Choose installation platform"
-              className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-white/[0.04] border border-white/10 font-mono text-[11px]"
+              className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#18040b] border border-[#F1C5C9]/18 font-mono text-[11px]"
             >
               <button
                 type="button"
@@ -452,10 +452,10 @@ export function ApkInstallPopup() {
                   haptics.selection();
                   setTabOverride("android");
                 }}
-                className={`py-2 px-2 min-h-[42px] rounded-xl font-bold transition-all cursor-pointer touch-manipulation ${
+                className={`py-2 px-2 min-h-[42px] rounded-xl font-bold transition-colors cursor-pointer touch-manipulation ${
                   activeTab === "android"
-                    ? "bg-white text-black shadow-md"
-                    : "text-zinc-400 hover:text-white"
+                    ? "bg-[#C8E61C] text-[#240711] shadow-md"
+                    : "text-[#F1C5C9]/75 hover:text-white"
                 }`}
               >
                 Android / APK
@@ -469,10 +469,10 @@ export function ApkInstallPopup() {
                   haptics.selection();
                   setTabOverride("ios");
                 }}
-                className={`py-2 px-2 min-h-[42px] rounded-xl font-bold transition-all cursor-pointer touch-manipulation ${
+                className={`py-2 px-2 min-h-[42px] rounded-xl font-bold transition-colors cursor-pointer touch-manipulation ${
                   activeTab === "ios"
-                    ? "bg-white text-black shadow-md"
-                    : "text-zinc-400 hover:text-white"
+                    ? "bg-[#C8E61C] text-[#240711] shadow-md"
+                    : "text-[#F1C5C9]/75 hover:text-white"
                 }`}
               >
                 iPhone / iPad
@@ -486,10 +486,10 @@ export function ApkInstallPopup() {
                   haptics.selection();
                   setTabOverride("desktop");
                 }}
-                className={`py-2 px-2 min-h-[42px] rounded-xl font-bold transition-all cursor-pointer flex items-center justify-center gap-1 touch-manipulation ${
+                className={`py-2 px-2 min-h-[42px] rounded-xl font-bold transition-colors cursor-pointer flex items-center justify-center gap-1 touch-manipulation ${
                   activeTab === "desktop"
-                    ? "bg-white text-black shadow-md"
-                    : "text-zinc-400 hover:text-white"
+                    ? "bg-[#C8E61C] text-[#240711] shadow-md"
+                    : "text-[#F1C5C9]/75 hover:text-white"
                 }`}
               >
                 <QrCode className="w-3.5 h-3.5" />
@@ -768,21 +768,21 @@ export function ApkInstallPopup() {
             )}
 
             {/* Performance Pillars */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-white/10 text-[10px] font-mono text-zinc-400">
-              <div className="p-2 rounded-xl bg-white/[0.02] border border-white/5 text-center">
-                <span className="block text-white font-bold">⚡ 120 FPS</span>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-[#F1C5C9]/14 text-[10px] font-mono text-[#F1C5C9]/70">
+              <div className="p-2 rounded-xl bg-[#340b19]/75 border border-[#F1C5C9]/12 text-center">
+                <span className="block text-[#FFF6F7] font-bold">120 FPS</span>
                 <span>ProMotion</span>
               </div>
-              <div className="p-2 rounded-xl bg-white/[0.02] border border-white/5 text-center">
-                <span className="block text-white font-bold">📶 Offline</span>
+              <div className="p-2 rounded-xl bg-[#340b19]/75 border border-[#F1C5C9]/12 text-center">
+                <span className="block text-[#FFF6F7] font-bold">Offline</span>
                 <span>Pre-Cached</span>
               </div>
-              <div className="p-2 rounded-xl bg-white/[0.02] border border-white/5 text-center">
-                <span className="block text-white font-bold">📲 Phone App</span>
+              <div className="p-2 rounded-xl bg-[#340b19]/75 border border-[#F1C5C9]/12 text-center">
+                <span className="block text-[#FFF6F7] font-bold">Phone App</span>
                 <span>iOS + APK</span>
               </div>
-              <div className="p-2 rounded-xl bg-white/[0.02] border border-white/5 text-center">
-                <span className="block text-white font-bold">🔒 Signed</span>
+              <div className="p-2 rounded-xl bg-[#340b19]/75 border border-[#F1C5C9]/12 text-center">
+                <span className="block text-[#FFF6F7] font-bold">Signed</span>
                 <span>v2/v3 APK</span>
               </div>
             </div>

@@ -830,7 +830,7 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
               setMobileMenuOpen(false);
             }}
             style={{ top: `${headerHeight}px` }}
-            className="fixed inset-x-0 bottom-0 bg-black/80 backdrop-blur-md z-[90] lg:hidden"
+            className="fixed inset-x-0 bottom-0 bg-[#140309]/88 z-[90] lg:hidden"
             aria-hidden="true"
           />
         )}
@@ -850,7 +850,7 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
               top: `${headerHeight}px`,
               height: `calc(100dvh - ${headerHeight}px)`,
             }}
-            className="fixed inset-x-0 bottom-0 z-[95] lg:hidden bg-[#290814]/97 backdrop-blur-xl border-t border-[#F1C5C9]/20 flex flex-col overflow-y-auto overscroll-contain"
+            className="fixed inset-x-0 bottom-0 z-[95] lg:hidden bg-gradient-to-b from-[#2b0915] via-[#220610] to-[#17040b] border-t border-[#F1C5C9]/22 flex flex-col overflow-y-auto overscroll-contain"
           >
           <div className="p-4 sm:p-5 space-y-4 max-w-xl mx-auto w-full flex-1 flex flex-col justify-between pb-[calc(2rem+env(safe-area-inset-bottom,0px))]">
             <div className="space-y-3.5">
@@ -863,7 +863,7 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
                     haptics.selection();
                     setMobileMenuOpen(false);
                   }}
-                  className="p-2.5 min-h-[60px] rounded-xl bg-[#121211] hover:bg-white/10 active:scale-[0.98] border border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all touch-manipulation"
+                  className="p-2.5 min-h-[60px] rounded-xl bg-[#350b1a] hover:bg-white/10 active:scale-[0.98] border border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all touch-manipulation"
                 >
                   <Calendar className="w-4 h-4 text-[#F3E5AB]" />
                   <span className="text-[10px] uppercase font-bold text-white leading-none">Book Call</span>
@@ -877,7 +877,7 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
                     setMobileMenuOpen(false);
                     onOpenKundli();
                   }}
-                  className="p-2.5 min-h-[60px] rounded-xl bg-[#121211] hover:bg-white/10 active:scale-[0.98] border border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer touch-manipulation"
+                  className="p-2.5 min-h-[60px] rounded-xl bg-[#350b1a] hover:bg-white/10 active:scale-[0.98] border border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer touch-manipulation"
                 >
                   <ShieldCheck className="w-4 h-4 text-[#F3E5AB]" />
                   <span className="text-[10px] uppercase font-bold text-white leading-none">Audit</span>
@@ -890,7 +890,7 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
                     haptics.selection();
                     setMobileMenuOpen(false);
                   }}
-                  className="p-2.5 min-h-[60px] rounded-xl bg-[#121211] hover:bg-white/10 active:scale-[0.98] border border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all touch-manipulation"
+                  className="p-2.5 min-h-[60px] rounded-xl bg-[#350b1a] hover:bg-white/10 active:scale-[0.98] border border-white/10 flex flex-col items-center justify-center text-center gap-1.5 transition-all touch-manipulation"
                 >
                   <Users className="w-4 h-4 text-[#F3E5AB]" />
                   <span className="text-[10px] uppercase font-bold text-white leading-none">Team</span>
@@ -906,7 +906,7 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
                       window.dispatchEvent(new CustomEvent("dm_open_app_installer"));
                     }
                   }}
-                  className="p-2.5 min-h-[60px] rounded-xl bg-[#121211] hover:bg-white/10 active:scale-[0.98] border border-[#D4AF37]/30 flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer touch-manipulation"
+                  className="p-2.5 min-h-[60px] rounded-xl bg-[#350b1a] hover:bg-white/10 active:scale-[0.98] border border-[#D4AF37]/30 flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer touch-manipulation"
                 >
                   <Download className="w-4 h-4 text-[#D4AF37]" />
                   <span className="text-[10px] uppercase font-bold text-[#F3E5AB] leading-none">Get App</span>
@@ -924,7 +924,7 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
                   }}
                   className={`flex items-center justify-between px-4 py-3 min-h-[46px] rounded-xl border uppercase transition-all touch-manipulation ${pathname === "/"
                     ? "bg-white/[0.08] border-[#D4AF37]/50 text-white font-bold"
-                    : "bg-[#121211] hover:bg-white/10 border-white/10 text-zinc-200"
+                    : "bg-[#350b1a] hover:bg-white/10 border-white/10 text-zinc-200"
                     }`}
                 >
                   <span className="flex items-center gap-2">
@@ -942,7 +942,7 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
                   }}
                   className={`flex items-center justify-between px-4 py-3 min-h-[46px] rounded-xl border uppercase transition-all touch-manipulation ${activeRouteKey === "about"
                     ? "bg-white/[0.08] border-[#D4AF37]/50 text-white font-bold"
-                    : "bg-[#121211] hover:bg-white/10 border-white/10 text-zinc-200"
+                    : "bg-[#350b1a] hover:bg-white/10 border-white/10 text-zinc-200"
                     }`}
                 >
                   <span className="flex items-center gap-2">
@@ -952,7 +952,7 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
                 </Link>
 
                 {/* Expandable Services Accordion */}
-                <div className={`rounded-xl border transition-colors ${activeRouteKey === "services" ? "bg-white/[0.05] border-[#D4AF37]/45" : "bg-[#121211] border-white/10"}`}>
+                <div className={`rounded-xl border transition-colors ${activeRouteKey === "services" ? "bg-white/[0.05] border-[#D4AF37]/45" : "bg-[#350b1a] border-white/10"}`}>
                   <div className="flex items-center justify-between px-4 min-h-[46px]">
                     <Link
                       href="/services"
@@ -1001,7 +1001,7 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
                 </div>
 
                 {/* Expandable Selected Work & Live Demos Accordion */}
-                <div className={`rounded-xl border transition-colors ${activeRouteKey === "work" ? "bg-white/[0.05] border-[#D4AF37]/45" : "bg-[#121211] border-white/10"}`}>
+                <div className={`rounded-xl border transition-colors ${activeRouteKey === "work" ? "bg-white/[0.05] border-[#D4AF37]/45" : "bg-[#350b1a] border-white/10"}`}>
                   <div className="flex items-center justify-between px-4 min-h-[46px]">
                     <Link
                       href="/work"
@@ -1084,7 +1084,7 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
                   }}
                   className={`flex items-center justify-between px-4 py-3 min-h-[46px] rounded-xl border uppercase font-bold transition-all touch-manipulation ${activeRouteKey === "contact"
                     ? "bg-white/[0.08] border-[#D4AF37]/50 text-white"
-                    : "bg-[#121211] hover:bg-white/10 border-white/20 text-white"
+                    : "bg-[#350b1a] hover:bg-white/10 border-white/20 text-white"
                     }`}
                 >
                   <span className="flex items-center gap-2">

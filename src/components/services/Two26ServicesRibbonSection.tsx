@@ -1600,30 +1600,30 @@ export function Two26ServicesRibbonSection() {
             sound.playPluck(120);
             setInspectedId(null);
           }}
-          className="fixed inset-0 z-[130] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150 overscroll-contain"
+          className="fixed inset-0 z-[130] bg-[#140309]/88 sm:backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150 overscroll-contain"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl bg-[#0c0c10] border-t sm:border border-white/20 rounded-t-3xl sm:rounded-3xl p-5 sm:p-7 space-y-5 text-left text-white shadow-[0_28px_90px_rgba(0,0,0,0.96)] max-h-[88dvh] overflow-y-auto pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
+            className="w-full max-w-xl bg-gradient-to-b from-[#2b0915] via-[#220610] to-[#18040b] border-t sm:border border-[#F1C5C9]/24 rounded-t-3xl sm:rounded-3xl p-5 sm:p-7 space-y-5 text-left text-[#FFF6F7] shadow-[0_28px_90px_rgba(10,1,5,0.96)] max-h-[88dvh] overflow-y-auto pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
           >
             {/* Header */}
-            <div className="flex items-start justify-between gap-3 pb-4 border-b border-white/10">
+            <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#F1C5C9]/16">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-12 h-12 shrink-0">
                   <ServiceStickerIcon id={inspectedStop.id} />
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#F3E5AB]">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-[#C8E61C]/15 border border-[#C8E61C]/45 text-[#C8E61C]">
                       STOP {String(inspectedIdx + 1).padStart(2, "0")} / 08
                     </span>
-                    <span className="font-mono text-[10.5px] font-bold text-zinc-300">
+                    <span className="font-mono text-[10.5px] font-bold text-[#F1C5C9]/85">
                       {inspectedSpec.metric}
                     </span>
                   </div>
                   <h3
                     id="dm-swirl-inspect-title"
-                    className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-white mt-1 leading-tight"
+                    className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-[#FFF6F7] mt-1 leading-tight"
                   >
                     {inspectedSpec.title}
                   </h3>
@@ -1637,32 +1637,32 @@ export function Two26ServicesRibbonSection() {
                   setInspectedId(null);
                 }}
                 aria-label="Close discipline inspector"
-                className="p-2 min-w-[40px] min-h-[40px] rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer touch-manipulation shrink-0"
+                className="p-2 min-w-[40px] min-h-[40px] rounded-xl bg-[#3c0f20] hover:bg-[#F1C5C9] border border-[#F1C5C9]/20 text-[#F1C5C9] hover:text-[#240711] flex items-center justify-center cursor-pointer touch-manipulation shrink-0 transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Summary */}
-            <p className="font-sans text-xs sm:text-sm text-zinc-300 leading-relaxed">
+            <p className="font-sans text-xs sm:text-sm text-[#F1C5C9]/85 leading-relaxed">
               {inspectedSpec.summary}
             </p>
 
             {/* Target KPI & Turnaround */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-              <div className="p-3 rounded-2xl bg-white/[0.04] border border-white/10 space-y-1">
-                <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[#F3E5AB] font-bold">
+              <div className="p-3 rounded-2xl bg-[#310a18]/85 border border-[#F1C5C9]/16 space-y-1">
+                <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[#C8E61C] font-bold">
                   <Target className="w-3.5 h-3.5" />
                   <span>Target Outcome</span>
                 </div>
-                <p className="font-sans text-white font-medium">{inspectedSpec.targetKpi}</p>
+                <p className="font-sans text-[#FFF6F7] font-medium">{inspectedSpec.targetKpi}</p>
               </div>
-              <div className="p-3 rounded-2xl bg-white/[0.04] border border-white/10 space-y-1">
-                <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400 font-bold">
-                  <Clock className="w-3.5 h-3.5 text-[#D4AF37]" />
+              <div className="p-3 rounded-2xl bg-[#310a18]/85 border border-[#F1C5C9]/16 space-y-1">
+                <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[#F1C5C9]/75 font-bold">
+                  <Clock className="w-3.5 h-3.5 text-[#F3E5AB]" />
                   <span>Cadence &amp; Speed</span>
                 </div>
-                <p className="font-sans text-zinc-200 font-medium">{inspectedSpec.turnaround}</p>
+                <p className="font-sans text-[#FFF6F7]/90 font-medium">{inspectedSpec.turnaround}</p>
               </div>
             </div>
 

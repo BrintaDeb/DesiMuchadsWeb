@@ -23,6 +23,10 @@ export function ConstellationCanvas() {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
 
+    if (isCoarsePointer || prefersReducedMotion) {
+      return;
+    }
+
     let width = (canvas.width = canvas.parentElement?.clientWidth || window.innerWidth);
     let height = (canvas.height = canvas.parentElement?.clientHeight || 700);
     let rectCache = canvas.getBoundingClientRect();

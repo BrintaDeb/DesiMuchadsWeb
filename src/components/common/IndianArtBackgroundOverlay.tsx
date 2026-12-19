@@ -85,7 +85,7 @@ export function IndianArtBackgroundOverlay() {
         />
       </picture>
 
-      {/* 2. Continuous Plush Silk-Velvet Pile Micro-Texture (adds real tactile velvet depth without altering the motif) */}
+      {/* 2. Continuous Plush Silk-Velvet Pile Micro-Texture (desktop/tablet only to keep simple phones fast) */}
       <div
         className="hidden sm:block absolute inset-0 opacity-[0.22] mix-blend-soft-light"
         style={{
@@ -96,16 +96,16 @@ export function IndianArtBackgroundOverlay() {
         }}
       />
 
-      {/* Directional Studio Chiaroscuro & #5E1A2E Royal Burgundy Fold Depth Calibration */}
+      {/* Directional Studio Chiaroscuro & #5E1A2E Royal Burgundy Fold Depth Calibration (solid tint on mobile, multiply on desktop) */}
       <div
-        className="absolute inset-0 mix-blend-multiply opacity-45"
+        className="absolute inset-0 sm:mix-blend-multiply opacity-50 sm:opacity-45"
         style={{
           background:
             "linear-gradient(148deg, rgba(94, 26, 46, 0.58) 0%, rgba(46, 10, 22, 0.72) 52%, rgba(18, 3, 9, 0.88) 100%)",
         }}
       />
 
-      {/* 3. Interactive Studio Key-Light Specular Sheen (glints realistically off raised 24k gold bullion threads) */}
+      {/* 3. Interactive Studio Key-Light Specular Sheen (glints realistically off raised 24k gold bullion threads on desktop) */}
       <div
         className="hidden lg:block absolute inset-0 mix-blend-soft-light pointer-events-none transition-opacity duration-300"
         style={{
@@ -121,18 +121,18 @@ export function IndianArtBackgroundOverlay() {
         }}
       />
 
-      {/* Upper-Left Photoshoot Softbox Specular Highlight (#F1C5C9 pale rose-blush silk sheen) */}
+      {/* Upper-Left Photoshoot Softbox Specular Highlight (#F1C5C9 pale rose-blush silk sheen, desktop/tablet) */}
       <div
-        className="absolute inset-0 mix-blend-soft-light pointer-events-none"
+        className="hidden sm:block absolute inset-0 mix-blend-soft-light pointer-events-none"
         style={{
           background:
             "radial-gradient(ellipse 64% 46% at 15% 11%, rgba(241, 197, 201, 0.22) 0%, rgba(94, 26, 46, 0.10) 46%, transparent 74%)",
         }}
       />
 
-      {/* Restrained #C8E61C Chartreuse Gallery Rim Bounce (lower-right couture edge light) */}
+      {/* Restrained #C8E61C Chartreuse Gallery Rim Bounce (desktop/tablet couture edge light) */}
       <div
-        className="absolute -bottom-24 -right-24 w-[340px] h-[340px] sm:w-[540px] sm:h-[540px] rounded-full mix-blend-screen pointer-events-none"
+        className="hidden sm:block absolute -bottom-24 -right-24 w-[540px] h-[540px] rounded-full mix-blend-screen pointer-events-none"
         style={{
           background:
             "radial-gradient(circle, rgba(200, 230, 28, 0.08) 0%, rgba(200, 230, 28, 0.022) 42%, transparent 70%)",
@@ -144,24 +144,26 @@ export function IndianArtBackgroundOverlay() {
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "linear-gradient(180deg, rgba(18, 3, 9, 0.64) 0%, rgba(24, 5, 12, 0.36) 24%, rgba(24, 5, 12, 0.40) 74%, rgba(12, 2, 6, 0.80) 100%)",
+            "linear-gradient(180deg, rgba(18, 3, 9, 0.66) 0%, rgba(24, 5, 12, 0.38) 24%, rgba(24, 5, 12, 0.42) 74%, rgba(12, 2, 6, 0.82) 100%)",
         }}
       />
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "radial-gradient(ellipse 68% 58% at 50% 46%, rgba(18, 3, 9, 0.44) 0%, rgba(18, 3, 9, 0.22) 58%, rgba(10, 2, 5, 0.64) 100%)",
+            "radial-gradient(ellipse 68% 58% at 50% 46%, rgba(18, 3, 9, 0.46) 0%, rgba(18, 3, 9, 0.24) 58%, rgba(10, 2, 5, 0.66) 100%)",
         }}
       />
 
-      {/* Subtle Photoshoot Rim Shadow Depth Frame */}
+      {/* Subtle Photoshoot Rim Shadow Depth Frame (desktop/tablet) */}
       <div
-        className="absolute inset-0 pointer-events-none shadow-[inset_0_0_120px_rgba(12,2,6,0.72)]"
+        className="hidden sm:block absolute inset-0 pointer-events-none shadow-[inset_0_0_120px_rgba(12,2,6,0.72)]"
       />
 
-      {/* 5. Interactive Micro-Star Constellation Canvas */}
-      <ConstellationCanvas />
+      {/* 5. Interactive Micro-Star Constellation Canvas (desktop only) */}
+      <div className="hidden sm:block">
+        <ConstellationCanvas />
+      </div>
     </div>
   );
 }

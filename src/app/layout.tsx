@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, Cinzel, Space_Grotesk, Syne, Instrument_Serif, Fraun
 import { ThemeProvider } from "@/context/ThemeContext";
 import { AgencyProposalProvider } from "@/context/AgencyProposalContext";
 import { IndianArtBackgroundOverlay } from "@/components/common/IndianArtBackgroundOverlay";
+import { CustomCursor } from "@/components/common/CustomCursor";
 import { PwaRegistration } from "@/components/common/PwaRegistration";
 import { ApkInstallPopup } from "@/components/common/ApkInstallPopup";
 import "./globals.css";
@@ -494,6 +495,8 @@ export default function RootLayout({
             <ApkInstallPopup />
             {/* Authentic Cultural Indian Art Background across ALL pages & sections */}
             <IndianArtBackgroundOverlay />
+            {/* Global Morphing 8-Style Moustache Cursor on Desktop */}
+            <CustomCursor />
             <div className="relative w-full min-h-[100dvh]">
               {children}
             </div>

@@ -81,8 +81,9 @@ describe("devicePerformance utilities", () => {
 
     const balanced = getAdaptiveCarouselConfig("balanced", 4, 4);
     assert.equal(balanced.preferCss3D, false);
-    assert.equal(balanced.texW, 512);
-    assert.equal(balanced.maxDpr, 1.25);
+    assert.equal(balanced.texW, 384);
+    assert.equal(balanced.maxDpr, 1);
+    assert.equal(balanced.eagerImageRadius, 2);
 
     const full = getAdaptiveCarouselConfig("full", 4, 4);
     assert.equal(full.preferCss3D, false);

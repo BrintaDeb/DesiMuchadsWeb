@@ -863,31 +863,31 @@ export default function ContactPage() {
               setBookingModalData(null);
             }
           }}
-          className="fixed inset-0 z-[160] bg-black/90 backdrop-blur-xl flex items-center justify-center p-3 sm:p-6 cursor-pointer overflow-y-auto"
+          className="fixed inset-0 z-[160] bg-[#140309]/92 sm:backdrop-blur-md flex items-center justify-center p-3 sm:p-6 cursor-pointer overflow-y-auto"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-xl bg-[#0c0c10] border border-white/20 rounded-3xl p-6 sm:p-8 space-y-5 shadow-2xl text-left cursor-default my-auto"
+            className="relative w-full max-w-xl bg-gradient-to-b from-[#2b0915] via-[#220610] to-[#18040b] border border-[#F1C5C9]/24 rounded-3xl p-6 sm:p-8 space-y-5 shadow-[0_32px_90px_rgba(10,1,5,0.96)] text-left cursor-default my-auto"
           >
-            <div className="flex items-center justify-between pb-4 border-b border-white/10">
-              <div className="inline-flex items-center gap-2 text-xs font-mono font-bold text-white">
-                <CheckCircle2 className="w-4 h-4 text-white" />
+            <div className="flex items-center justify-between pb-4 border-b border-[#F1C5C9]/16">
+              <div className="inline-flex items-center gap-2 text-xs font-mono font-bold text-[#C8E61C]">
+                <CheckCircle2 className="w-4 h-4 text-[#C8E61C]" />
                 <span>{bookingModalData.dossierId} · Confirmed</span>
               </div>
               <button
                 type="button"
                 onClick={() => setBookingModalData(null)}
-                className="p-1.5 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-zinc-300 hover:text-white text-xs font-mono cursor-pointer"
+                className="p-1.5 px-3 rounded-xl bg-[#3c0f20] hover:bg-[#F1C5C9] text-[#FFF6F7] hover:text-[#240711] border border-[#F1C5C9]/20 text-xs font-mono font-bold cursor-pointer transition-colors"
               >
                 ✕ Close
               </button>
             </div>
 
             <div className="space-y-2">
-              <h3 className="font-display font-black text-2xl uppercase text-white tracking-tight">
+              <h3 className="font-display font-black text-2xl uppercase text-[#FFF6F7] tracking-tight">
                 Strategy Call Reserved
               </h3>
-              <p className="text-xs sm:text-sm text-zinc-300 font-sans">
+              <p className="text-xs sm:text-sm text-[#F1C5C9]/82 font-sans">
                 {bookingModalData.dossier.engagement.scheduledDate} at{" "}
                 {bookingModalData.dossier.engagement.scheduledSlot}
               </p>
@@ -899,9 +899,9 @@ export default function ContactPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => sound.playChime()}
-                className="py-3 px-4 rounded-xl bg-white text-black font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-zinc-200 transition-all"
+                className="py-3 px-4 rounded-xl bg-gradient-to-b from-[#FFF6F7] to-[#F1C5C9] hover:from-[#D7F338] hover:to-[#C8E61C] text-[#240711] font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
               >
-                <CalendarIcon className="w-4 h-4 text-black" />
+                <CalendarIcon className="w-4 h-4 text-[#240711]" />
                 <span>Add to Google Calendar</span>
               </a>
 
@@ -924,7 +924,7 @@ export default function ContactPage() {
                   document.body.removeChild(link);
                   URL.revokeObjectURL(url);
                 }}
-                className="py-3 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-white font-mono text-xs uppercase tracking-wider border border-white/20 flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="py-3 px-4 rounded-xl bg-[#3c0f20] hover:bg-[#5E1A2E] text-[#FFF6F7] font-mono text-xs uppercase tracking-wider border border-[#F1C5C9]/22 flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <Download className="w-4 h-4" />
                 <span>Download .ICS</span>
@@ -936,7 +936,7 @@ export default function ContactPage() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => sound.playChime()}
-              className="w-full py-3.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all"
+              className="w-full py-3.5 px-4 rounded-xl bg-[#3c0f20] hover:bg-[#C8E61C] text-[#FFF6F7] hover:text-[#240711] border border-[#F1C5C9]/22 hover:border-[#C8E61C] font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
             >
               <MessageCircle className="w-4 h-4" />
               <span>Open WhatsApp Desk ({WHATSAPP_DISPLAY})</span>

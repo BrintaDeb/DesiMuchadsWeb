@@ -251,7 +251,7 @@ export function ProjectPreviewShowcase({
       />
 
       {/* Top Controls Bar */}
-      <div className="w-full px-3 py-2 shrink-0 flex flex-wrap items-center justify-between gap-2 text-xs font-mono bg-black/40 backdrop-blur-md border-b border-white/10 z-20">
+      <div className="w-full px-3 py-2 shrink-0 flex flex-wrap items-center justify-between gap-2 text-xs font-mono bg-[#260812]/92 border-b border-[#F1C5C9]/16 z-20">
         {/* Left Side: Asset Type Pill */}
         <div className="flex items-center gap-2">
           {assetType === "video_reel" ? (
@@ -400,7 +400,7 @@ export function ProjectPreviewShowcase({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => sound.playChime()}
-            className="px-3 py-1 rounded-lg bg-white hover:bg-zinc-200 text-black font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-md shrink-0 cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-gradient-to-b from-[#FFF6F7] to-[#F1C5C9] hover:from-[#D7F338] hover:to-[#C8E61C] text-[#240711] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors shadow-md shrink-0 cursor-pointer"
             title="Launch Full Experience in New Window"
           >
             <span>Launch</span>
@@ -419,9 +419,9 @@ export function ProjectPreviewShowcase({
           /* =========================================================================
              DESKTOP STUDIO MONITOR SHELL (Expanded full-width macOS Window Chrome)
              ========================================================================= */
-          <div className="w-full h-full flex-1 min-h-0 rounded-2xl overflow-hidden border border-white/20 bg-zinc-950 shadow-[0_25px_70px_rgba(0,0,0,0.95)] relative flex flex-col">
+          <div className="w-full h-full flex-1 min-h-0 rounded-2xl overflow-hidden border border-[#F1C5C9]/22 bg-[#16040b] shadow-[0_25px_70px_rgba(10,1,5,0.92)] relative flex flex-col">
             {/* macOS Chrome Header Bar */}
-            <div className="px-4 py-2 bg-zinc-900/90 border-b border-white/10 flex items-center justify-between text-xs font-mono text-zinc-400 shrink-0 z-20 backdrop-blur-md">
+            <div className="px-4 py-2 bg-[#2b0915] border-b border-[#F1C5C9]/14 flex items-center justify-between text-xs font-mono text-[#F1C5C9]/75 shrink-0 z-20">
               <div className="flex items-center gap-2.5">
                 <div className="flex items-center gap-1.5">
                   <button
@@ -473,7 +473,7 @@ export function ProjectPreviewShowcase({
 
               {/* 2. VISUAL SHOWCASE (Artwork / Posters) */}
               {!showingStudioReel && assetType === "visual_showcase" && (
-                <div className="relative w-full h-full overflow-y-auto overscroll-contain bg-zinc-950 flex flex-col items-center">
+                <div className="relative w-full h-full overflow-y-auto overscroll-contain bg-[#16040b] flex flex-col items-center">
                   <ProjectViewportMediaSkeleton
                     variant="artwork"
                     deviceMode="desktop"
@@ -502,7 +502,7 @@ export function ProjectPreviewShowcase({
 
               {/* 3. CANVA DECK SHOWCASE */}
               {!showingStudioReel && assetType === "canva_deck" && (
-                <div className="relative w-full h-full flex flex-col items-center justify-between bg-zinc-950 p-4 sm:p-6 overflow-hidden">
+                <div className="relative w-full h-full flex flex-col items-center justify-between bg-[#16040b] p-4 sm:p-6 overflow-hidden">
                   <ProjectViewportMediaSkeleton
                     variant="deck"
                     deviceMode="desktop"
@@ -552,7 +552,7 @@ export function ProjectPreviewShowcase({
               {!showingStudioReel &&
                 (assetType === "internal_app" || assetType === "external_app") &&
                 (project.iframeBlocked ? (
-                  <div className="relative w-full h-full bg-zinc-950 overflow-y-auto overscroll-contain">
+                  <div className="relative w-full h-full bg-[#16040b] overflow-y-auto overscroll-contain">
                     <ProjectViewportMediaSkeleton
                       variant="storefront"
                       deviceMode="desktop"
@@ -583,7 +583,7 @@ export function ProjectPreviewShowcase({
                     </div>
                   </div>
                 ) : (
-                  <div className="relative w-full h-full bg-[#0a0a0d]">
+                  <div className="relative w-full h-full bg-[#16040b]">
                     <ProjectViewportMediaSkeleton
                       variant="storefront"
                       deviceMode="desktop"
@@ -615,7 +615,7 @@ export function ProjectPreviewShowcase({
             className={`relative flex flex-col overflow-hidden ${
               isRealMobile
                 ? "w-full h-full flex-1 rounded-none border-0 bg-black"
-                : "w-[360px] sm:w-[380px] h-full max-h-[648px] rounded-[48px] border-[10px] border-zinc-800 shadow-[0_25px_80px_rgba(0,0,0,0.98)] bg-black ring-1 ring-white/20"
+                : "w-[360px] sm:w-[380px] h-full max-h-[648px] rounded-[48px] border-[10px] border-[#380e1d] shadow-[0_25px_80px_rgba(10,1,5,0.96)] bg-[#16040b] ring-1 ring-[#F1C5C9]/28"
             }`}
           >
             {/* Dynamic Island / Status Bar (Only in desktop simulated iPhone view) */}
@@ -645,7 +645,7 @@ export function ProjectPreviewShowcase({
               {!showingStudioReel &&
                 (assetType === "internal_app" || assetType === "external_app") &&
                 (project.iframeBlocked ? (
-                  <div className="relative flex-1 w-full h-full bg-zinc-950 overflow-y-auto overscroll-contain scrollbar-none">
+                  <div className="relative flex-1 w-full h-full bg-[#16040b] overflow-y-auto overscroll-contain scrollbar-none">
                     <ProjectViewportMediaSkeleton
                       variant="storefront"
                       deviceMode="mobile"
@@ -676,7 +676,7 @@ export function ProjectPreviewShowcase({
                     </div>
                   </div>
                 ) : (
-                  <div className="relative flex-1 w-full h-full bg-[#0a0a0d]">
+                  <div className="relative flex-1 w-full h-full bg-[#16040b]">
                     <ProjectViewportMediaSkeleton
                       variant="storefront"
                       deviceMode="mobile"
@@ -704,7 +704,7 @@ export function ProjectPreviewShowcase({
 
               {/* Visual Showcase in Mobile */}
               {!showingStudioReel && assetType === "visual_showcase" && (
-                <div className="relative flex-1 w-full h-full overflow-y-auto overscroll-contain bg-zinc-950 p-2 scrollbar-none flex flex-col items-center justify-center">
+                <div className="relative flex-1 w-full h-full overflow-y-auto overscroll-contain bg-[#16040b] p-2 scrollbar-none flex flex-col items-center justify-center">
                   <ProjectViewportMediaSkeleton
                     variant="artwork"
                     deviceMode="mobile"
@@ -727,7 +727,7 @@ export function ProjectPreviewShowcase({
 
               {/* Canva Deck in Mobile */}
               {!showingStudioReel && assetType === "canva_deck" && (
-                <div className="relative flex-1 w-full h-full flex flex-col justify-between p-3 bg-zinc-950">
+                <div className="relative flex-1 w-full h-full flex flex-col justify-between p-3 bg-[#16040b]">
                   <ProjectViewportMediaSkeleton
                     variant="deck"
                     deviceMode="mobile"

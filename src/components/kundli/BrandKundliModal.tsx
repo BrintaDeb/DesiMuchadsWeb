@@ -165,17 +165,17 @@ export function BrandKundliModal({ isOpen, onClose, defaultService }: BrandKundl
       onClick={(e) => {
         if (e.target === e.currentTarget) resetForm();
       }}
-      className="fixed inset-0 z-[180] flex items-center justify-center p-3 sm:p-6 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] bg-black/90 sm:bg-black/85 sm:backdrop-blur-md animate-in fade-in duration-200 overscroll-contain"
+      className="fixed inset-0 z-[180] flex items-center justify-center p-3 sm:p-6 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] bg-[#140309]/92 sm:backdrop-blur-md animate-in fade-in duration-200 overscroll-contain"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-2xl max-h-[92dvh] overflow-y-auto overscroll-contain rounded-2xl sm:rounded-[0.25rem] bg-[#0c0c0b] border border-[rgba(232,232,227,0.2)] shadow-[0_35px_100px_rgba(0,0,0,0.98)] p-4 xs:p-5 sm:p-10 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] text-[#e8e8e3]"
+        className="relative w-full max-w-2xl max-h-[92dvh] overflow-y-auto overscroll-contain rounded-3xl bg-gradient-to-b from-[#2b0915] via-[#220610] to-[#18040b] border border-[#F1C5C9]/24 shadow-[0_35px_100px_rgba(10,1,5,0.96)] p-4 xs:p-5 sm:p-10 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] text-[#FFF6F7]"
       >
         {/* Close Button */}
         <button
           type="button"
           onClick={resetForm}
-          className="absolute top-4 right-4 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[0.2rem] border border-white/15 text-zinc-400 hover:text-white hover:border-white/40 transition-colors cursor-pointer"
+          className="absolute top-4 right-4 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-[#3a0d1d] border border-[#F1C5C9]/20 text-[#F1C5C9] hover:bg-[#F1C5C9] hover:text-[#240711] transition-colors cursor-pointer"
           aria-label="Close dialog"
         >
           <X className="w-4 h-4" />
@@ -184,11 +184,11 @@ export function BrandKundliModal({ isOpen, onClose, defaultService }: BrandKundl
         {!isSubmitted ? (
           <div>
             {/* Modal Header & Progress */}
-            <div className="text-left mb-8 border-b border-white/10 pb-6">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-zinc-400 font-bold block mb-2">
+            <div className="text-left mb-8 border-b border-[#F1C5C9]/16 pb-6 pr-12">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-[#C8E61C] font-bold block mb-2">
                 BRAND DIAGNOSTIC [ STEP 0{step} / 03 ]
               </span>
-              <h3 id="auditModalTitle" className="font-display font-black text-2xl sm:text-3xl text-white uppercase tracking-tight">
+              <h3 id="auditModalTitle" className="font-display font-black text-2xl sm:text-3xl text-[#FFF6F7] uppercase tracking-tight">
                 {step === 1 && "Select Growth Disciplines"}
                 {step === 2 && "Monthly Marketing Allocation"}
                 {step === 3 && "Dispatch Contact Coordinates"}
@@ -199,11 +199,11 @@ export function BrandKundliModal({ isOpen, onClose, defaultService }: BrandKundl
                 {[1, 2, 3].map((s) => (
                   <div
                     key={s}
-                    className={`h-1 rounded-[0.1rem] transition-all duration-300 ${step === s
-                      ? "w-10 bg-white"
+                    className={`h-1.5 rounded-full transition-all duration-300 ${step === s
+                      ? "w-10 bg-[#C8E61C]"
                       : step > s
-                        ? "w-5 bg-zinc-500"
-                        : "w-5 bg-white/10"
+                        ? "w-5 bg-[#F1C5C9]/75"
+                        : "w-5 bg-[#F1C5C9]/16"
                       }`}
                   />
                 ))}
@@ -213,7 +213,7 @@ export function BrandKundliModal({ isOpen, onClose, defaultService }: BrandKundl
             {/* STEP 1: Service Selection */}
             {step === 1 && (
               <div className="space-y-4">
-                <p className="text-xs font-mono text-zinc-400 mb-4">
+                <p className="text-xs font-mono text-[#F1C5C9]/78 mb-4">
                   Select one or more capabilities you want to deploy for your brand:
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -225,17 +225,17 @@ export function BrandKundliModal({ isOpen, onClose, defaultService }: BrandKundl
                         key={srv.id}
                         type="button"
                         onClick={() => toggleService(srv.id)}
-                        className={`p-4 rounded-[0.2rem] border text-left flex items-center justify-between transition-all ${isSelected
-                          ? "border-white bg-white/10 shadow-md"
-                          : "bg-[#121211] border-white/10 hover:border-white/30"
+                        className={`p-4 rounded-2xl border text-left flex items-center justify-between transition-colors cursor-pointer ${isSelected
+                          ? "border-[#C8E61C] bg-[#3f1021] shadow-md"
+                          : "bg-[#310a18]/80 border-[#F1C5C9]/16 hover:border-[#F1C5C9]/45"
                           }`}
                       >
                         <div className="flex items-center gap-3">
-                          <Icon className="w-4 h-4 text-white" />
-                          <span className="text-xs font-mono font-medium text-white">{srv.label}</span>
+                          <Icon className={`w-4 h-4 ${isSelected ? "text-[#C8E61C]" : "text-[#F1C5C9]"}`} />
+                          <span className="text-xs font-mono font-medium text-[#FFF6F7]">{srv.label}</span>
                         </div>
                         {isSelected && (
-                          <div className="w-4 h-4 rounded-[0.2rem] bg-white text-black flex items-center justify-center shrink-0">
+                          <div className="w-5 h-5 rounded-md bg-[#C8E61C] text-[#240711] flex items-center justify-center shrink-0">
                             <Check className="w-3 h-3 stroke-[3]" />
                           </div>
                         )}
@@ -260,7 +260,7 @@ export function BrandKundliModal({ isOpen, onClose, defaultService }: BrandKundl
             {/* STEP 2: Budget Tiers */}
             {step === 2 && (
               <div className="space-y-4">
-                <p className="text-xs font-mono text-zinc-400 mb-4">
+                <p className="text-xs font-mono text-[#F1C5C9]/78 mb-4">
                   What is your monthly performance marketing or media budget?
                 </p>
                 <div className="space-y-2.5">
@@ -274,21 +274,21 @@ export function BrandKundliModal({ isOpen, onClose, defaultService }: BrandKundl
                           sound.playPluck(160);
                           setSelectedBudget(b.id);
                         }}
-                        className={`w-full p-4 rounded-[0.2rem] border text-left flex items-center justify-between transition-all ${isSelected
-                          ? "border-white bg-white/10 shadow-md"
-                          : "bg-[#121211] border-white/10 hover:border-white/30"
+                        className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-colors cursor-pointer ${isSelected
+                          ? "border-[#C8E61C] bg-[#3f1021] shadow-md"
+                          : "bg-[#310a18]/80 border-[#F1C5C9]/16 hover:border-[#F1C5C9]/45"
                           }`}
                       >
                         <div>
-                          <div className="font-mono text-xs font-bold text-white uppercase">
+                          <div className="font-mono text-xs font-bold text-[#FFF6F7] uppercase">
                             {b.label}
                           </div>
-                          <div className="font-mono text-[11px] text-zinc-500">
+                          <div className="font-mono text-[11px] text-[#F1C5C9]/65">
                             {b.sub}
                           </div>
                         </div>
                         {isSelected && (
-                          <div className="w-4 h-4 rounded-[0.2rem] bg-white text-black flex items-center justify-center">
+                          <div className="w-5 h-5 rounded-md bg-[#C8E61C] text-[#240711] flex items-center justify-center">
                             <Check className="w-3 h-3 stroke-[3]" />
                           </div>
                         )}
@@ -340,13 +340,13 @@ export function BrandKundliModal({ isOpen, onClose, defaultService }: BrandKundl
                       onChange={(e) =>
                         setFormData({ ...formData, name: e.target.value })
                       }
-                      className="w-full px-4 py-3 rounded-[0.2rem] bg-[#141412] border border-white/15 text-xs font-mono focus:outline-none focus:border-white text-white placeholder-zinc-500"
+                      className="w-full px-4 py-3 rounded-xl bg-[#310a18] border border-[#F1C5C9]/20 text-xs font-mono focus:outline-none focus:border-[#C8E61C] text-[#FFF6F7] placeholder-[#F1C5C9]/45"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="kundli-brand"
-                      className="font-mono text-xs text-zinc-400 uppercase tracking-wider block mb-1.5"
+                      className="font-mono text-xs text-[#F1C5C9]/75 uppercase tracking-wider block mb-1.5"
                     >
                       Brand / Company Name
                     </label>
@@ -359,7 +359,7 @@ export function BrandKundliModal({ isOpen, onClose, defaultService }: BrandKundl
                       onChange={(e) =>
                         setFormData({ ...formData, brandName: e.target.value })
                       }
-                      className="w-full px-4 py-3 rounded-[0.2rem] bg-[#141412] border border-white/15 text-xs font-mono focus:outline-none focus:border-white text-white placeholder-zinc-500"
+                      className="w-full px-4 py-3 rounded-xl bg-[#310a18] border border-[#F1C5C9]/20 text-xs font-mono focus:outline-none focus:border-[#C8E61C] text-[#FFF6F7] placeholder-[#F1C5C9]/45"
                     />
                   </div>
                 </div>
@@ -368,7 +368,7 @@ export function BrandKundliModal({ isOpen, onClose, defaultService }: BrandKundl
                   <div>
                     <label
                       htmlFor="kundli-url"
-                      className="font-mono text-xs text-zinc-400 uppercase tracking-wider block mb-1.5"
+                      className="font-mono text-xs text-[#F1C5C9]/75 uppercase tracking-wider block mb-1.5"
                     >
                       Website URL or Store Link
                     </label>
@@ -382,13 +382,13 @@ export function BrandKundliModal({ isOpen, onClose, defaultService }: BrandKundl
                       onChange={(e) =>
                         setFormData({ ...formData, brandUrl: e.target.value })
                       }
-                      className="w-full px-4 py-3 rounded-[0.2rem] bg-[#141412] border border-white/15 text-xs font-mono focus:outline-none focus:border-white text-white placeholder-zinc-500"
+                      className="w-full px-4 py-3 rounded-xl bg-[#310a18] border border-[#F1C5C9]/20 text-xs font-mono focus:outline-none focus:border-[#C8E61C] text-[#FFF6F7] placeholder-[#F1C5C9]/45"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="kundli-whatsapp"
-                      className="font-mono text-xs text-zinc-400 uppercase tracking-wider block mb-1.5"
+                      className="font-mono text-xs text-[#F1C5C9]/75 uppercase tracking-wider block mb-1.5"
                     >
                       WhatsApp Number (for Instant Report) *
                     </label>
@@ -402,7 +402,7 @@ export function BrandKundliModal({ isOpen, onClose, defaultService }: BrandKundl
                       onChange={(e) =>
                         setFormData({ ...formData, whatsapp: e.target.value })
                       }
-                      className="w-full px-4 py-3 rounded-[0.2rem] bg-[#141412] border border-white/15 text-xs font-mono focus:outline-none focus:border-white text-white placeholder-zinc-500"
+                      className="w-full px-4 py-3 rounded-xl bg-[#310a18] border border-[#F1C5C9]/20 text-xs font-mono focus:outline-none focus:border-[#C8E61C] text-[#FFF6F7] placeholder-[#F1C5C9]/45"
                     />
                   </div>
                 </div>
@@ -458,11 +458,11 @@ export function BrandKundliModal({ isOpen, onClose, defaultService }: BrandKundl
             </p>
 
             {/* Instant Strategy Session Booking Card */}
-            <div className="mb-6 p-5 rounded-[0.25rem] bg-[#121211] border border-white/15 text-left max-w-lg mx-auto shadow-2xl">
-              <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-4 font-mono">
+            <div className="mb-6 p-5 rounded-2xl bg-[#310a18]/90 border border-[#F1C5C9]/20 text-left max-w-lg mx-auto shadow-2xl">
+              <div className="flex items-center justify-between pb-3 border-b border-[#F1C5C9]/14 mb-4 font-mono">
                 <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-[#F3E5AB]" />
-                  <span className="text-xs uppercase tracking-wider text-white font-bold">
+                  <Calendar className="w-4 h-4 text-[#C8E61C]" />
+                  <span className="text-xs uppercase tracking-wider text-[#FFF6F7] font-bold">
                     Schedule 20-Min Strategy Session
                   </span>
                 </div>

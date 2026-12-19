@@ -4,7 +4,6 @@ import React, { useState, useEffect, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { motion, useReducedMotion } from "framer-motion";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
-import { CustomCursor } from "@/components/common/CustomCursor";
 import { SutraProgressMeter } from "@/components/common/SutraProgressMeter";
 import { Preloader } from "@/components/preloader/Preloader";
 import { shouldBypassPreloader } from "@/components/preloader/preloaderTimeline";
@@ -14,12 +13,12 @@ import { ClientsTrustStrip } from "@/components/clients/ClientsTrustStrip";
 import { Footer } from "@/components/footer/Footer";
 import { ProposalFloatingBar } from "@/components/proposal/ProposalFloatingBar";
 import { SectionDivider } from "@/components/common/SectionDivider";
-import { StardustCursorTrail } from "@/components/common/StardustCursorTrail";
 import { BreydaqsButton } from "@/components/common/BreydaqsButton";
 import { WorkAutoCarousel } from "@/components/work/WorkAutoCarousel";
 import { ServicesSlideCarousel } from "@/components/services/ServicesSlideCarousel";
 import { AGENCY_PROJECTS, ProjectItem } from "@/data/projectsData";
 import { AGENCY_SERVICES } from "@/data/servicesData";
+import type { ProjectModalTab } from "@/lib/projectModalNav";
 import { sound } from "@/lib/sound";
 import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
 
@@ -27,8 +26,8 @@ const BrandKundliModal = dynamic(
   () => import("@/components/kundli/BrandKundliModal").then((m) => m.BrandKundliModal),
   { ssr: false }
 );
-const ProjectPreviewShowcase = dynamic(
-  () => import("@/components/casestudies/ProjectPreviewShowcase").then((m) => m.ProjectPreviewShowcase),
+const ProjectModalShell = dynamic(
+  () => import("@/components/casestudies/ProjectModalShell").then((m) => m.ProjectModalShell),
   { ssr: false }
 );
 const Two26ServicesRibbonSection = dynamic(
@@ -45,6 +44,7 @@ export default function Home() {
   const [preloaderDone, setPreloaderDone] = useState(false);
   const [isKundliOpen, setIsKundliOpen] = useState(false);
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
+  const [activeModalTab, setActiveModalTab] = useState<ProjectModalTab>("preview");
 
   useBodyScrollLock(Boolean(activeProject));
 
@@ -57,16 +57,11 @@ export default function Home() {
     }
   }, []);
 
-  useEffect(() => {
-    if (!activeProject) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setActiveProject(null);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeProject]);
+  const handleOpenProject = useCallback((proj: ProjectItem) => {
+    sound.playChime();
+    setActiveProject(proj);
+    setActiveModalTab("preview");
+  }, []);
 
   // Ensure direct section hash links (#work), ?autostart=1, or repeat same-session visits land immediately
   useEffect(() => {
@@ -107,9 +102,6 @@ export default function Home() {
 
   return (
     <SmoothScrollProvider>
-      {/* Custom dual cursor with 'INSPECT • EXPLORE' stamp */}
-      <CustomCursor />
-
       {/* Fixed right-edge scroll-linked progress meter */}
       <SutraProgressMeter />
 
@@ -130,19 +122,16 @@ export default function Home() {
           {/* Section 1: Bitwip-Inspired Kinetic Lockup + Moustache Drop Centerpiece */}
           <HeroSection
             onOpenKundli={() => setIsKundliOpen(true)}
-            onSelectProject={(proj) => {
-              sound.playChime();
-              setActiveProject(proj);
-            }}
+            onSelectProject={handleOpenProject}
             heroReady={preloaderDone}
           />
 
           {/* Section 2: Services Showcase */}
           <section id="services" className="relative w-full px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-12 sm:py-22 scroll-mt-24 overflow-hidden">
-            {/* Subtle Ambient Rose-Blush & Gold Velvet Stage Glow */}
+            {/* Subtle Ambient Rose-Blush & Gold Velvet Stage Glow (desktop only) */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[min(90vw,700px)] h-64 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(241,197,201,0.09)_0%,rgba(212,175,55,0.05)_48%,transparent_72%)] blur-3xl"
+              className="hidden sm:block pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[min(90vw,700px)] h-64 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(241,197,201,0.09)_0%,rgba(212,175,55,0.05)_48%,transparent_72%)] blur-3xl"
             />
 
             <motion.div
@@ -207,10 +196,7 @@ export default function Home() {
             <div className="w-full py-4">
               <WorkAutoCarousel
                 projects={AGENCY_PROJECTS}
-                onOpenPreview={(proj) => {
-                  sound.playChime();
-                  setActiveProject(proj);
-                }}
+                onOpenPreview={handleOpenProject}
               />
             </div>
           </section>
@@ -240,62 +226,22 @@ export default function Home() {
         <ProposalFloatingBar />
       </div>
 
-      {/* Global Interactive Project Preview Modal Shell */}
-      {activeProject && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="home-preview-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              sound.playPluck(120);
-              setActiveProject(null);
-            }
-          }}
-          className="fixed inset-0 z-[150] bg-black/90 backdrop-blur-xl flex items-center justify-center p-0 sm:p-4 md:p-6 animate-in fade-in duration-200 cursor-pointer"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-7xl h-[100dvh] sm:h-[90vh] flex flex-col rounded-none sm:rounded-2xl ios-glass-panel text-white overflow-hidden shadow-[0_35px_100px_rgba(0,0,0,0.98)] border-0 sm:border sm:border-white/20 cursor-default"
-          >
-            <div className="px-4 sm:px-6 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3 border-b border-white/15 bg-white/[0.04] backdrop-blur-md flex items-center justify-between gap-4 font-mono shrink-0">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span id="home-preview-title" className="font-display font-bold text-xs sm:text-sm uppercase tracking-[0.14em] text-white truncate">
-                  {activeProject.client}
-                </span>
-                <span aria-hidden="true" className="hidden sm:inline text-white/25">
-                  &middot;
-                </span>
-                <span className="hidden sm:inline-block text-[11px] uppercase tracking-[0.18em] text-[#F3E5AB]/80 shrink-0">
-                  {activeProject.category}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveProject(null)}
-                className="px-3.5 min-h-[44px] min-w-[44px] rounded-lg bg-white/10 hover:bg-[#F3E5AB] hover:text-[#09090b] active:scale-[0.98] transition-all text-xs font-mono tracking-[0.12em] cursor-pointer shrink-0 touch-manipulation"
-              >
-                CLOSE ✕
-              </button>
-            </div>
-            <div className="flex-1 overflow-hidden">
-              <ProjectPreviewShowcase
-                project={activeProject}
-                onClose={() => setActiveProject(null)}
-              />
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Global Interactive Project Preview & Strategic Dossier Modal */}
+      <ProjectModalShell
+        projects={AGENCY_PROJECTS}
+        activeProject={activeProject}
+        activeTab={activeModalTab}
+        onChangeTab={setActiveModalTab}
+        onSelectProject={(proj) => setActiveProject(proj)}
+        onClose={() => setActiveProject(null)}
+        ariaLabelledBy="home-preview-title"
+      />
 
       {/* Free Brand Growth Audit 3-Step Wizard Modal */}
       <BrandKundliModal
         isOpen={isKundliOpen}
         onClose={() => setIsKundliOpen(false)}
       />
-
-      {/* Liquid Platinum Stardust Particle Cursor Trail */}
-      <StardustCursorTrail />
     </SmoothScrollProvider>
   );
 }

@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import {
   Search,
-  Sparkles,
   ArrowRight,
   ExternalLink,
   Eye,
@@ -21,9 +20,10 @@ import { Footer } from "@/components/footer/Footer";
 import { BrandKundliModal } from "@/components/kundli/BrandKundliModal";
 import { SectionDivider } from "@/components/common/SectionDivider";
 import { SpotlightCard } from "@/components/common/SpotlightCard";
-import { ProjectPreviewShowcase } from "@/components/casestudies/ProjectPreviewShowcase";
+import { ProjectModalShell } from "@/components/casestudies/ProjectModalShell";
 import { WorkAutoCarousel } from "@/components/work/WorkAutoCarousel";
 import { AGENCY_PROJECTS, ProjectItem } from "@/data/projectsData";
+import type { ProjectModalTab } from "@/lib/projectModalNav";
 import { sound } from "@/lib/sound";
 import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
 
@@ -122,22 +122,11 @@ export default function WorkPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
-  const [activeModalTab, setActiveModalTab] = useState<"preview" | "theory">("preview");
+  const [activeModalTab, setActiveModalTab] = useState<ProjectModalTab>("preview");
   const [viewMode, setViewMode] = useState<"carousel" | "grid" | "showcase">("carousel");
   const [hoveredProjectId, setHoveredProjectId] = useState<number | null>(null);
 
   useBodyScrollLock(Boolean(activeProject));
-
-  useEffect(() => {
-    if (!activeProject) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setActiveProject(null);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeProject]);
 
   const isDemoProject = (p: ProjectItem) => isDemoWork(p);
 
@@ -181,7 +170,7 @@ export default function WorkPage() {
       <main className="pt-20 sm:pt-28 md:pt-32 pb-20 max-w-full overflow-x-clip">
         {/* 1. Header Section */}
         <section className="relative px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto mb-10 sm:mb-16 overflow-hidden text-left">
-          <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[320px] sm:w-[700px] h-[250px] sm:h-[350px] bg-white/[0.03] blur-[100px] sm:blur-[120px] rounded-full pointer-events-none" />
+          <div className="hidden sm:block absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-[#F1C5C9]/[0.05] blur-[110px] rounded-full pointer-events-none" />
 
           {/* Breadcrumb */}
           <div className="relative z-10 flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-400 mb-5 sm:mb-6">
@@ -611,182 +600,16 @@ export default function WorkPage() {
         </section>
       </main>
 
-      {/* 6. Dual-Mode Lightbox Modal Shell (Preview vs Design Theory Dossier) */}
-      {activeProject && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${activeProject.client} project preview`}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              sound.playPluck(120);
-              setActiveProject(null);
-            }
-          }}
-          className="fixed inset-0 z-[150] bg-black/90 backdrop-blur-xl flex items-center justify-center p-0 sm:p-4 md:p-6 animate-in fade-in duration-200 cursor-pointer"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-7xl h-[100dvh] sm:h-[90vh] flex flex-col rounded-none sm:rounded-3xl ios-glass-panel text-white overflow-hidden shadow-[0_35px_100px_rgba(0,0,0,0.98)] border-0 sm:border sm:border-white/20 cursor-default"
-          >
-            {/* Modal Header Bar with Dual Tabs */}
-            <div className="px-3.5 sm:px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3 border-b border-white/15 bg-white/[0.04] backdrop-blur-md flex flex-wrap items-center justify-between gap-2 sm:gap-3 shrink-0">
-              <div className="flex items-center gap-2 min-w-0 max-w-[60vw] sm:max-w-none">
-                <button
-                  type="button"
-                  onClick={() => setActiveProject(null)}
-                  className="w-8 h-8 -m-1.5 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors cursor-pointer shrink-0 touch-manipulation"
-                  aria-label="Close Preview"
-                  title="Close Preview"
-                >
-                  <span className="w-3 h-3 rounded-full bg-[#FF5F56]" />
-                </button>
-                <span className="font-display font-black text-xs sm:text-sm uppercase tracking-wider text-white truncate">
-                  {activeProject.client}
-                </span>
-                <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-mono text-zinc-400 shrink-0">
-                  {activeProject.category}
-                </span>
-              </div>
-
-              {/* View Mode Switcher: Live View vs Design Theory Dossier */}
-              <div className="flex items-center gap-1.5 sm:gap-2 ml-auto">
-                <div className="flex items-center p-0.5 rounded-xl bg-black/60 border border-white/15">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      sound.playPluck(140);
-                      setActiveModalTab("preview");
-                    }}
-                    className={`px-2.5 sm:px-3 py-1.5 min-h-[36px] rounded-lg text-[11px] sm:text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 cursor-pointer touch-manipulation ${activeModalTab === "preview"
-                      ? "bg-white text-black shadow"
-                      : "text-zinc-400 hover:text-white"
-                      }`}
-                  >
-                    <Eye className="w-3.5 h-3.5" />
-                    <span className="sm:hidden">View</span>
-                    <span className="hidden sm:inline">Live View</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      sound.playPluck(160);
-                      setActiveModalTab("theory");
-                    }}
-                    className={`px-2.5 sm:px-3 py-1.5 min-h-[36px] rounded-lg text-[11px] sm:text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 cursor-pointer touch-manipulation ${activeModalTab === "theory"
-                      ? "bg-white text-black shadow"
-                      : "text-zinc-400 hover:text-white"
-                      }`}
-                  >
-                    <Compass className="w-3.5 h-3.5" />
-                    <span className="sm:hidden">Dossier</span>
-                    <span className="hidden sm:inline">Strategic Dossier</span>
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveProject(null)}
-                  className="p-2 px-3 min-h-[36px] rounded-lg bg-white/10 hover:bg-white hover:text-black transition-all text-xs font-mono cursor-pointer touch-manipulation"
-                >
-                  ✕
-                  <span className="hidden sm:inline ml-1">CLOSE</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Modal Body */}
-            <div className="flex-1 overflow-hidden">
-              {activeModalTab === "preview" ? (
-                <ProjectPreviewShowcase
-                  key={activeProject.id}
-                  project={activeProject}
-                  onClose={() => setActiveProject(null)}
-                />
-              ) : (
-                /* Design Theory & Strategic Dossier Tab */
-                <div className="h-full overflow-y-auto overscroll-contain p-6 sm:p-10 space-y-8 text-left bg-black/80 font-sans">
-                  {/* Top Header */}
-                  <div className="border-b border-white/10 pb-6 space-y-2">
-                    <h2 className="font-display font-black text-2xl sm:text-4xl uppercase text-white">
-                      {activeProject.client}
-                    </h2>
-                    <p className="text-sm text-zinc-300 font-sans max-w-3xl">
-                      {activeProject.desc}
-                    </p>
-                  </div>
-
-                  {/* 3 Classical Problem/Solution/Result Pillars */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="p-5 rounded-2xl bg-[#121211] border border-red-500/20 space-y-2">
-                      <span className="font-mono text-xs text-red-400 font-bold uppercase">
-                        01. THE BOTTLENECK (CHALLENGE)
-                      </span>
-                      <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed font-sans">
-                        {activeProject.mushkil}
-                      </p>
-                    </div>
-
-                    <div className="p-5 rounded-2xl bg-[#121211] border border-blue-500/20 space-y-2">
-                      <span className="font-mono text-xs text-blue-400 font-bold uppercase">
-                        02. THE PERFORMANCE FIX (STRATEGY)
-                      </span>
-                      <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed font-sans">
-                        {activeProject.jugaad}
-                      </p>
-                    </div>
-
-                    <div className="p-5 rounded-2xl bg-[#121211] border border-[#D4AF37]/25 space-y-2">
-                      <span className="font-mono text-xs text-[#F3E5AB] font-bold uppercase">
-                        03. THE MEASURED LIFT (OUTCOME)
-                      </span>
-                      <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed font-sans">
-                        {activeProject.nateeja}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Technologies & Deliverables */}
-                  <div className="p-6 rounded-2xl bg-white/[0.02] border border-white/10 space-y-3">
-                    <h3 className="font-display font-black text-sm text-white uppercase tracking-tight flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-white" />
-                      <span>Technologies &amp; Disciplines</span>
-                    </h3>
-
-                    <div className="flex flex-wrap gap-2">
-                      {activeProject.techStack.map((tech, tIdx) => (
-                        <span
-                          key={tIdx}
-                          className="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-mono text-zinc-300"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Testimonial Quote */}
-                  {activeProject.testimonial && (
-                    <div className="p-6 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2">
-                      <p className="text-sm sm:text-base text-zinc-200 italic font-sans leading-relaxed">
-                        &ldquo;{activeProject.testimonial.quote}&rdquo;
-                      </p>
-                      <div>
-                        <span className="font-display font-bold text-xs text-white uppercase block">
-                          {activeProject.testimonial.author}
-                        </span>
-                        <span className="text-[11px] font-mono text-zinc-500 block">
-                          {activeProject.testimonial.role}
-                        </span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      {/* 6. Shared Dual-Mode Lightbox Modal Shell (Preview vs Strategic Dossier + Prev/Next) */}
+      <ProjectModalShell
+        projects={filteredProjects.length > 0 ? filteredProjects : AGENCY_PROJECTS}
+        activeProject={activeProject}
+        activeTab={activeModalTab}
+        onChangeTab={setActiveModalTab}
+        onSelectProject={(proj) => setActiveProject(proj)}
+        onClose={() => setActiveProject(null)}
+        ariaLabelledBy="work-preview-title"
+      />
 
       <Footer onOpenKundli={() => setIsKundliOpen(true)} />
 

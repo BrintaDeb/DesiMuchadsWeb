@@ -33,7 +33,7 @@ export function ProjectViewportMediaSkeleton({
       data-testid="project-showcase-viewport-skeleton"
       data-variant={variant}
       data-visible={visible ? "true" : "false"}
-      className={`absolute inset-0 z-20 flex flex-col bg-[#0a0a0d] transition-opacity duration-300 ease-out ${
+      className={`absolute inset-0 z-20 flex flex-col bg-[#16040b] transition-opacity duration-300 ease-out ${
         visible ? "opacity-100" : "opacity-0 pointer-events-none"
       }`}
     >
@@ -206,14 +206,14 @@ export function ProjectPreviewShowcaseSkeleton({
         }`}
       >
         {!isMobile ? (
-          <div className="w-full h-full flex-1 min-h-0 rounded-2xl overflow-hidden border border-white/15 bg-zinc-950 shadow-[0_25px_70px_rgba(0,0,0,0.95)] relative flex flex-col">
+          <div className="w-full h-full flex-1 min-h-0 rounded-2xl overflow-hidden border border-[#F1C5C9]/20 bg-[#16040b] shadow-[0_25px_70px_rgba(12,1,6,0.92)] relative flex flex-col">
             {/* macOS Chrome Bar Skeleton */}
-            <div className="px-4 py-2 bg-zinc-900/90 border-b border-white/10 flex items-center justify-between shrink-0">
+            <div className="px-4 py-2 bg-[#260812] border-b border-[#F1C5C9]/15 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#F1C5C9]/20" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#F1C5C9]/20" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#F1C5C9]/20" />
                 </div>
                 <div className="h-3.5 w-32 rounded-md dm-skeleton-block" />
               </div>
@@ -221,7 +221,7 @@ export function ProjectPreviewShowcaseSkeleton({
               <div className="h-5 w-20 rounded-full dm-skeleton-block" />
             </div>
 
-            <div className="relative flex-1 w-full h-full min-h-0 overflow-hidden bg-[#0a0a0d]">
+            <div className="relative flex-1 w-full h-full min-h-0 overflow-hidden bg-[#16040b]">
               <ProjectViewportMediaSkeleton
                 variant={variant}
                 deviceMode="desktop"
@@ -230,7 +230,7 @@ export function ProjectPreviewShowcaseSkeleton({
             </div>
           </div>
         ) : (
-          <div className="relative flex flex-col overflow-hidden w-[360px] sm:w-[380px] h-[92%] max-h-[740px] rounded-[48px] border-[10px] border-zinc-800 shadow-[0_25px_80px_rgba(0,0,0,0.98)] bg-[#0a0a0d] ring-1 ring-white/20">
+          <div className="relative flex flex-col overflow-hidden w-[360px] sm:w-[380px] h-[92%] max-h-[740px] rounded-[48px] border-[10px] border-[#380e1d] shadow-[0_25px_80px_rgba(10,1,5,0.96)] bg-[#16040b] ring-1 ring-[#F1C5C9]/28">
             <div className="relative flex-1 w-full h-full min-h-0 pt-8 pb-2">
               <ProjectViewportMediaSkeleton
                 variant={variant}
@@ -238,7 +238,7 @@ export function ProjectPreviewShowcaseSkeleton({
                 visible={true}
               />
             </div>
-            <div className="w-32 h-1 bg-white/25 rounded-full mx-auto my-1.5 shrink-0" />
+            <div className="w-32 h-1 bg-[#F1C5C9]/30 rounded-full mx-auto my-1.5 shrink-0" />
           </div>
         )}
       </div>
@@ -263,7 +263,7 @@ export function WorkDetailPageSkeleton() {
       <div className="max-w-6xl mx-auto space-y-12">
         {/* Hero Card Skeleton */}
         <div className="space-y-4">
-          <div className="rounded-3xl p-6 sm:p-12 border border-white/10 bg-[#0d0d10]/70 space-y-6">
+          <div className="rounded-3xl p-6 sm:p-12 border border-white/10 bg-[#210610]/80 space-y-6">
             <div className="h-3.5 w-64 rounded-md dm-skeleton-block" />
             <div className="h-12 sm:h-16 w-3/4 max-w-2xl rounded-xl dm-skeleton-block" />
             <div className="space-y-2.5 max-w-3xl">
@@ -277,7 +277,7 @@ export function WorkDetailPageSkeleton() {
           </div>
 
           {/* 4-Column Executive Spec Strip Skeleton */}
-          <div className="rounded-2xl border border-white/10 bg-[#0d0d10]/70 grid grid-cols-2 lg:grid-cols-4 overflow-hidden">
+          <div className="rounded-2xl border border-white/10 bg-[#210610]/80 grid grid-cols-2 lg:grid-cols-4 overflow-hidden">
             {[0, 1, 2, 3].map((idx) => (
               <div key={idx} className="p-4 sm:p-6 border-r border-b border-white/[0.08] space-y-2">
                 <div className="h-2.5 w-24 rounded-md dm-skeleton-block" />
@@ -289,7 +289,7 @@ export function WorkDetailPageSkeleton() {
         </div>
 
         {/* Standalone ProjectPreviewShowcase Container Skeleton */}
-        <div className="rounded-3xl p-6 sm:p-10 border border-white/10 bg-[#0d0d10]/70 space-y-6">
+        <div className="rounded-3xl p-6 sm:p-10 border border-white/10 bg-[#210610]/80 space-y-6">
           <div className="flex items-center justify-between gap-4">
             <div className="h-8 w-72 rounded-lg dm-skeleton-block" />
             <div className="h-7 w-40 rounded-full dm-skeleton-block hidden sm:block" />
@@ -302,7 +302,7 @@ export function WorkDetailPageSkeleton() {
           {[0, 1, 2].map((i) => (
             <div
               key={i}
-              className="rounded-3xl p-8 border border-white/10 bg-[#0d0d10]/70 space-y-4"
+              className="rounded-3xl p-8 border border-white/10 bg-[#210610]/80 space-y-4"
             >
               <div className="w-10 h-10 rounded-xl dm-skeleton-block" />
               <div className="h-3.5 w-36 rounded-md dm-skeleton-block" />

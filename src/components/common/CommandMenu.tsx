@@ -212,15 +212,15 @@ export function CommandMenu({ isOpen, onClose, onOpenKundli }: CommandMenuProps)
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-[120] flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200 overscroll-contain"
+      className="fixed inset-0 z-[120] flex items-start justify-center pt-16 sm:pt-24 px-4 bg-[#140309]/88 sm:backdrop-blur-md animate-in fade-in duration-150 overscroll-contain"
     >
       <div
-        className="relative w-full max-w-2xl ios-glass-panel rounded-2xl shadow-[0_35px_100px_rgba(0,0,0,0.98)] overflow-hidden flex flex-col max-h-[85dvh] overscroll-contain"
+        className="relative w-full max-w-2xl bg-gradient-to-b from-[#2b0915] via-[#220610] to-[#18040b] border border-[#F1C5C9]/24 rounded-3xl shadow-[0_32px_96px_rgba(10,1,5,0.96)] overflow-hidden flex flex-col max-h-[85dvh] overscroll-contain"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input Bar */}
-        <div className="flex items-center gap-3 px-4 sm:px-5 py-3 sm:py-4 border-b border-white/10">
-          <Search className="w-5 h-5 text-white/50 shrink-0" />
+        <div className="flex items-center gap-3 px-4 sm:px-5 py-3 sm:py-4 border-b border-[#F1C5C9]/16 bg-[#2e0916]/60">
+          <Search className="w-5 h-5 text-[#F1C5C9]/70 shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -232,13 +232,13 @@ export function CommandMenu({ isOpen, onClose, onOpenKundli }: CommandMenuProps)
             }}
             onKeyDown={handleKeyNav}
             placeholder="Type a service, case study, live demo, or command..."
-            className="flex-1 bg-transparent text-sm sm:text-base text-white placeholder-zinc-500 outline-none font-sans min-h-[40px]"
+            className="flex-1 bg-transparent text-sm sm:text-base text-[#FFF6F7] placeholder-[#F1C5C9]/50 outline-none font-sans min-h-[40px]"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="text-zinc-500 hover:text-white text-xs px-2.5 py-1 min-h-[44px] flex items-center rounded cursor-pointer"
+              className="text-[#F1C5C9]/75 hover:text-white text-xs px-2.5 py-1 min-h-[44px] flex items-center rounded cursor-pointer"
             >
               Clear
             </button>
@@ -246,7 +246,7 @@ export function CommandMenu({ isOpen, onClose, onOpenKundli }: CommandMenuProps)
           <button
             type="button"
             onClick={onClose}
-            className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-zinc-400 hover:text-white hover:bg-white/10 transition-colors touch-hit-expand cursor-pointer"
+            className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#F1C5C9] hover:text-[#240711] hover:bg-[#F1C5C9] transition-colors touch-hit-expand cursor-pointer"
             aria-label="Close command palette"
           >
             <X className="w-5 h-5" />
@@ -254,9 +254,9 @@ export function CommandMenu({ isOpen, onClose, onOpenKundli }: CommandMenuProps)
         </div>
 
         {/* Results List */}
-        <div className="overflow-y-auto p-2 divide-y divide-white/[0.04]">
+        <div className="overflow-y-auto p-2 space-y-0.5">
           {filteredItems.length === 0 ? (
-            <div className="py-12 text-center text-zinc-500 text-sm">
+            <div className="py-12 text-center text-[#F1C5C9]/65 text-sm">
               No matching services, projects, or commands found for &ldquo;{query}&rdquo;.
             </div>
           ) : (
@@ -272,30 +272,32 @@ export function CommandMenu({ isOpen, onClose, onOpenKundli }: CommandMenuProps)
                     item.onSelect();
                   }}
                   onMouseEnter={() => setSelectedIndex(index)}
-                  className={`w-full text-left flex items-center justify-between p-3 rounded-xl cursor-pointer transition-all min-h-[44px] ${
-                    isSelected ? "bg-white/10 text-white" : "text-zinc-400 hover:text-white"
+                  className={`w-full text-left flex items-center justify-between p-3 rounded-2xl cursor-pointer transition-colors min-h-[44px] border ${
+                    isSelected
+                      ? "bg-[#3f1021] text-[#FFF6F7] border-[#C8E61C]/50"
+                      : "text-[#F1C5C9]/75 hover:text-white border-transparent hover:bg-[#310a18]/70"
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border ${
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border ${
                         isSelected
-                          ? "bg-white text-black border-white"
-                          : "bg-white/5 text-zinc-300 border-white/10"
+                          ? "bg-[#C8E61C] text-[#240711] border-[#C8E61C]"
+                          : "bg-[#330b19] text-[#F1C5C9] border-[#F1C5C9]/18"
                       }`}
                     >
                       <Icon className="w-4 h-4" />
                     </div>
                     <div className="truncate">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-white tracking-wide truncate">
+                        <span className="text-xs font-bold text-[#FFF6F7] tracking-wide truncate">
                           {item.title}
                         </span>
-                        <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-white/5 text-zinc-400 border border-white/10">
+                        <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-[#1a040c] text-[#F1C5C9]/80 border border-[#F1C5C9]/16">
                           {item.category}
                         </span>
                       </div>
-                      <p className="text-[11px] text-zinc-400 truncate mt-0.5">
+                      <p className="text-[11px] text-[#F1C5C9]/68 truncate mt-0.5">
                         {item.subtitle}
                       </p>
                     </div>
@@ -303,7 +305,7 @@ export function CommandMenu({ isOpen, onClose, onOpenKundli }: CommandMenuProps)
 
                   <ArrowRight
                     className={`w-4 h-4 shrink-0 transition-transform ${
-                      isSelected ? "translate-x-0.5 text-white" : "opacity-0"
+                      isSelected ? "translate-x-0.5 text-[#C8E61C]" : "opacity-0"
                     }`}
                   />
                 </button>
@@ -313,7 +315,7 @@ export function CommandMenu({ isOpen, onClose, onOpenKundli }: CommandMenuProps)
         </div>
 
         {/* Footer shortcuts helper */}
-        <div className="px-4 py-2.5 bg-black/40 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-zinc-400">
+        <div className="px-4 py-2.5 bg-[#18040b] border-t border-[#F1C5C9]/14 flex items-center justify-between text-[11px] font-mono text-[#F1C5C9]/68">
           <div className="flex items-center gap-3">
             <span>↑↓ Navigate</span>
             <span>↵ Select</span>
