@@ -4247,9 +4247,8 @@ export function DemoStorefrontClient({ config }: DemoStorefrontClientProps) {
             <div className="grid grid-cols-2 gap-4 text-[11px] text-zinc-300 pb-3 border-b border-white/10">
               <div>
                 <span className="text-zinc-500 block uppercase">Supplier Identity:</span>
-                <strong className="text-white">{config.brandName.toUpperCase()} INDIA PVT. LTD.</strong>
+                <strong className="text-white">{config.brandName.toUpperCase()}</strong>
                 <div>Merchant Portal · {config.domainUrl}</div>
-                <div>GSTIN: <span className="text-white font-bold">07AAEC{config.brandName.slice(0, 4).toUpperCase().replace(/[^A-Z]/g, "X")}1ZX</span></div>
                 <div>State: Delhi (Code: 07)</div>
               </div>
               <div>

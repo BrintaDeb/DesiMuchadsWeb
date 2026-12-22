@@ -315,7 +315,7 @@ export function Footer({ onOpenKundli, showStudioMap = true }: FooterProps) {
         {/* Bottom Credits & Copyright */}
         <div className="flex flex-col sm:flex-row items-center justify-between text-xs font-mono text-[#F1C5C9]/70 pt-8 gap-4">
           <div>
-            <span>© 2026 DESI MUCHADS DIGITAL LLP. ALL RIGHTS RESERVED.</span>
+            <span>© 2026 DESI MUCHADS. ALL RIGHTS RESERVED.</span>
           </div>
           <div>
             <span>BENGALURU (HQ) · NEW DELHI · MUMBAI</span>

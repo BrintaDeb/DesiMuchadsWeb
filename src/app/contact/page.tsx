@@ -806,7 +806,7 @@ export default function ContactPage() {
                 </p>
 
                 <div className="space-y-1.5 text-xs font-mono text-zinc-400">
-                  <p className="text-white font-bold">DESI MUCHADS DIGITAL LLP</p>
+                  <p className="text-white font-bold">DESI MUCHADS</p>
                   <p>Hosapalaya, Bengaluru, Karnataka 560068</p>
                   <p className="text-zinc-300">Mon &ndash; Sat, 10:00 AM &ndash; 08:30 PM IST</p>
                 </div>

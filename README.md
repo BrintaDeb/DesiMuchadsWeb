@@ -126,9 +126,6 @@ vercel --prod
 
 ---
 
-## 📜 Legal & Compliance
+## © Copyright
 
-- **Unit of**: Desi Muchads Digital LLP
-- **GSTIN**: 07AAECD5582M1ZX
-- **CIN**: U74999DL2024PTC412891
-- **Copyright**: © 2025 DESI MUCHADS DIGITAL LLP. All digital rights reserved.
+- **Copyright**: © 2026 DESI MUCHADS. All digital rights reserved.

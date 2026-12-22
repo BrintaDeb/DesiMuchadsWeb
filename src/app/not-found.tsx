@@ -70,7 +70,7 @@ export default function NotFound() {
 
       {/* Bottom Footer */}
       <footer className="max-w-7xl mx-auto w-full text-center text-xs font-mono text-zinc-500 z-10 pt-8 border-t border-white/10">
-        © 2026 DESI MUCHADS DIGITAL LLP · UNIT OF DESI MUCHADS DIGITAL AGENCY
+        © 2026 DESI MUCHADS · DIGITAL STUDIO
       </footer>
     </div>
   );

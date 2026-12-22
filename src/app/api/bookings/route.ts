@@ -57,7 +57,7 @@ function generateIcsContent(data: {
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Desi Muchads Digital LLP//Strategy Session//EN",
+    "PRODID:-//Desi Muchads//Strategy Session//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:REQUEST",
     "BEGIN:VEVENT",

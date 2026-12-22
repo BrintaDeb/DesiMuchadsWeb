@@ -31,7 +31,7 @@ export const STORY_MILESTONES: StoryMilestone[] = [
     statValue: "3 Founders",
     statLabel: "Direct Senior Execution",
     summary:
-      "Founded Desi Muchads Digital LLP in Bengaluru with a simple rule: senior founders build every campaign and every storefront directly—no junior handoffs, no bloated templates, and full contribution-margin accountability from day one.",
+      "Founded Desi Muchads in Bengaluru with a simple rule: senior founders build every campaign and every storefront directly—no junior handoffs, no bloated templates, and full contribution-margin accountability from day one.",
   },
   {
     chapter: "02",
@@ -354,7 +354,7 @@ export function InteractiveStoryTimeline() {
             Two Years of Compounding Craft.
           </h2>
           <p className="text-sm sm:text-base text-zinc-400 font-light font-sans leading-relaxed">
-            In two focused years since founding Desi Muchads Digital LLP in Bengaluru, we grew from a three-founder boutique desk into a multi-city performance and engineering studio trusted by 33+ D2C, luxury, and hospitality brands.
+            In two focused years since founding Desi Muchads in Bengaluru, we grew from a three-founder boutique desk into a multi-city performance and engineering studio trusted by 33+ D2C, luxury, and hospitality brands.
           </p>
         </div>
 
