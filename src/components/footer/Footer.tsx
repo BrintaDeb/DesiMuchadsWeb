@@ -7,6 +7,8 @@ import { BreydaqsButton } from "@/components/common/BreydaqsButton";
 import { MoustacheClock } from "@/components/common/MoustacheClock";
 import { MoustacheSlingshot } from "@/components/easteregg/MoustacheSlingshot";
 import { BengaluruStudioMap } from "@/components/footer/BengaluruStudioMap";
+import { FooterSnowPile } from "@/components/common/FooterSnowPile";
+import { LogoSnowOverlay } from "@/components/common/SnowDeposit";
 
 interface FooterProps {
   onOpenKundli?: () => void;
@@ -44,7 +46,7 @@ function IstLiveClock() {
 export function Footer({ onOpenKundli, showStudioMap = true }: FooterProps) {
 
   return (
-    <footer id="footer" className="relative bg-gradient-to-b from-transparent via-[#2b0915]/78 to-[#1c050d]/95 text-[#FFF5F6] pt-14 sm:pt-20 lg:pt-24 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] overflow-x-clip select-none font-display border-t border-[#F1C5C9]/18">
+    <footer id="footer" className="relative bg-gradient-to-b from-transparent via-[#2b0915]/78 to-[#1c050d]/95 text-[#FFF5F6] pt-14 sm:pt-20 lg:pt-24 pb-[calc(11.5rem+env(safe-area-inset-bottom,0px))] sm:pb-[calc(13.5rem+env(safe-area-inset-bottom,0px))] overflow-x-clip select-none font-display border-t border-[#F1C5C9]/18">
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Colossal Minimal Footer Callout */}
         <div className="mb-12 sm:mb-16 pb-10 sm:pb-14 border-b border-[#F1C5C9]/14 flex flex-col lg:flex-row items-start lg:items-end justify-between gap-8">
@@ -59,6 +61,7 @@ export function Footer({ onOpenKundli, showStudioMap = true }: FooterProps) {
             <BreydaqsButton
               href="tel:+919180252831"
               variant="white"
+              snowSide="right"
               className="py-3.5 px-7 text-xs sm:text-sm min-h-[46px]"
             >
               +91 91802 52831
@@ -69,6 +72,7 @@ export function Footer({ onOpenKundli, showStudioMap = true }: FooterProps) {
               target="_blank"
               rel="noopener noreferrer"
               variant="dark"
+              snowSide="right"
               className="py-3.5 px-7 text-xs sm:text-sm min-h-[46px]"
             >
               WHATSAPP
@@ -86,6 +90,10 @@ export function Footer({ onOpenKundli, showStudioMap = true }: FooterProps) {
                   src="/desi-muchads-cropped-logo.png"
                   alt="Desi Muchads Logo"
                   className="w-full h-full object-contain opacity-95"
+                />
+                <LogoSnowOverlay
+                  logoSrc="/desi-muchads-cropped-logo.png"
+                  side="right"
                 />
               </div>
               <div className="flex flex-col text-left">
@@ -313,7 +321,7 @@ export function Footer({ onOpenKundli, showStudioMap = true }: FooterProps) {
         </div>
 
         {/* Bottom Credits & Copyright */}
-        <div className="flex flex-col sm:flex-row items-center justify-between text-xs font-mono text-[#F1C5C9]/70 pt-8 gap-4">
+        <div className="relative z-30 flex flex-col sm:flex-row items-center justify-between text-xs font-mono text-[#F1C5C9]/82 pt-8 gap-4">
           <div>
             <span>© 2026 DESI MUCHADS. ALL RIGHTS RESERVED.</span>
           </div>
@@ -322,6 +330,9 @@ export function Footer({ onOpenKundli, showStudioMap = true }: FooterProps) {
           </div>
         </div>
       </div>
+
+      {/* Colossal Interactive Photorealistic Winter Snowbank Pile (until late Feb 2027) */}
+      <FooterSnowPile heightClassName="h-[116px] sm:h-[154px] lg:h-[188px]" />
     </footer>
   );
 }

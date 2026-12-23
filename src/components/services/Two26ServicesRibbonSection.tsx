@@ -842,7 +842,7 @@ export function Two26ServicesRibbonSection() {
       {/* Rides smoothly below the main Navbar without colliding with bottom HUD */}
       {/* ===================================================================== */}
       <div className="sticky top-[62px] sm:top-[70px] z-30 px-3 sm:px-6 lg:px-8 max-w-7xl mx-auto mb-4 pointer-events-none">
-        <div className="pointer-events-auto rounded-2xl bg-[#290814]/92 backdrop-blur-xl border border-[#F1C5C9]/24 shadow-[0_14px_40px_rgba(16,3,8,0.86),inset_0_1px_0_rgba(243,229,171,0.18)] p-2 sm:p-2.5 space-y-2">
+        <div className="dm-snow-box relative pointer-events-auto rounded-2xl bg-[#290814]/92 backdrop-blur-xl border border-[#F1C5C9]/24 shadow-[0_14px_40px_rgba(16,3,8,0.86),inset_0_1px_0_rgba(243,229,171,0.18)] p-2 sm:p-2.5 space-y-2">
           <div className="flex items-center justify-between gap-2">
             {/* Checkpoint Scrubber Rail (01 -> 08) */}
             <div

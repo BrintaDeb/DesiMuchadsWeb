@@ -56,7 +56,7 @@ export function HonorSealInteractive() {
         onPointerLeave={() => setSpot((prev) => ({ ...prev, active: false }))}
         data-testid="honor-seal-plate"
         data-imprint-count={imprints.length}
-        className="group relative h-[220px] sm:h-[250px] rounded-2xl bg-[#09090b]/85 border border-white/12 hover:border-[#F3E5AB]/40 overflow-hidden select-none cursor-crosshair transition-colors duration-300 shadow-[inset_0_1px_0_rgba(243,229,171,0.16)]"
+        className="dm-snow-box group relative h-[220px] sm:h-[250px] rounded-2xl bg-[#09090b]/85 border border-white/12 hover:border-[#F3E5AB]/40 overflow-hidden select-none cursor-crosshair transition-colors duration-300 shadow-[inset_0_1px_0_rgba(243,229,171,0.16)]"
       >
         {/* Subtle engraved architectural grid lines */}
         <svg

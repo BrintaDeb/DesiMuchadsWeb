@@ -32,6 +32,12 @@ import { SonicToggle } from "./SonicToggle";
 import { CommandMenu } from "../common/CommandMenu";
 import { BreydaqsButton } from "../common/BreydaqsButton";
 import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
+import {
+  CHRISTMAS_HOME_LOGO,
+  STANDARD_HOME_LOGO,
+} from "@/lib/christmasSeason";
+import { useChristmasSeasonActive } from "@/lib/useChristmasSeason";
+import { LogoSnowOverlay } from "../common/SnowDeposit";
 
 interface NavbarProps {
   onOpenKundli: () => void;
@@ -50,6 +56,8 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
   const [isCommandOpen, setIsCommandOpen] = useState(false);
   const [headerHeight, setHeaderHeight] = useState<number>(84);
   const [trackedPathname, setTrackedPathname] = useState(pathname);
+  const isChristmasLogo = useChristmasSeasonActive();
+  const homeLogo = isChristmasLogo ? CHRISTMAS_HOME_LOGO : STANDARD_HOME_LOGO;
 
   if (trackedPathname !== pathname) {
     setTrackedPathname(pathname);
@@ -229,8 +237,7 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
   const handleHeaderPointerMove = (e: React.MouseEvent<HTMLElement>) => {
     const el = dropdownRef.current;
     if (!el) return;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty("--nav-x", `${(e.clientX - rect.left).toFixed(1)}px`);
+    el.style.setProperty("--nav-x", `${e.clientX.toFixed(1)}px`);
   };
 
   return (
@@ -242,9 +249,9 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
         setHoveredNav(null);
         dropdownRef.current?.style.setProperty("--nav-x", "-500px");
       }}
-      className={`fixed top-0 inset-x-0 z-[100] transition-all duration-300 pt-[env(safe-area-inset-top,0px)] ${isScrolled
-        ? "bg-[#2b0915]/88 backdrop-blur-2xl shadow-[0_18px_50px_rgba(18,3,9,0.88),inset_0_-1px_0_rgba(241,197,201,0.16)] border-b border-[#F1C5C9]/[0.16]"
-        : "bg-[#2b0915]/74 backdrop-blur-xl shadow-[0_8px_32px_rgba(18,3,9,0.48)] border-b border-[#F1C5C9]/[0.12]"
+      className={`fixed top-0 inset-x-0 z-[100] transition-[background-color,border-color,box-shadow] duration-200 pt-[env(safe-area-inset-top,0px)] ${isScrolled
+        ? "bg-[#2b0915]/90 backdrop-blur-lg shadow-[0_14px_40px_rgba(18,3,9,0.82),inset_0_-1px_0_rgba(241,197,201,0.16)] border-b border-[#F1C5C9]/[0.16]"
+        : "bg-[#2b0915]/78 backdrop-blur-md shadow-[0_8px_28px_rgba(18,3,9,0.44)] border-b border-[#F1C5C9]/[0.12]"
         }`}
     >
       {/* Pointer-Reactive Ambient Blush & Gold Velvet Light Sweep */}
@@ -285,14 +292,29 @@ export function Navbar({ onOpenKundli }: NavbarProps) {
           onMouseEnter={() => sound.playPluck(180)}
           className="flex items-center gap-2.5 sm:gap-3 focus:outline-none group min-w-0 shrink"
         >
-          {/* Authentic White Moustache Logo with interactive spring tilt */}
-          <div className="relative w-8 h-4 sm:w-11 sm:h-6 flex items-center justify-center shrink-0 transition-transform duration-300 ease-out group-hover:scale-110 group-hover:-rotate-3">
+          {/* Home Moustache Logo (switches to cleaned Christmas edition until 30 Dec 2026 1:00 AM IST) */}
+          <div
+            className={`relative flex items-center justify-center shrink-0 transition-transform duration-300 ease-out group-hover:scale-110 group-hover:-rotate-3 ${
+              homeLogo.isChristmas
+                ? "w-[44px] h-[18px] sm:w-[62px] sm:h-[24px]"
+                : "w-8 h-4 sm:w-11 sm:h-6"
+            }`}
+          >
             <img
-              src="/desi-muchads-cropped-logo.png"
-              srcSet="/desi-muchads-cropped-logo.png 1x, /desi-muchads-cropped-logo@2x.png 2x"
-              alt="Desi Muchads Official Logo"
-              className="w-full h-full object-contain filter drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)] drop-shadow-[0_0_10px_rgba(243,229,171,0.32)] transition-all group-hover:drop-shadow-[0_0_14px_rgba(243,229,171,0.75)]"
+              src={homeLogo.src}
+              srcSet={homeLogo.srcSet}
+              alt={homeLogo.alt}
+              data-christmas-logo={homeLogo.isChristmas ? "true" : "false"}
+              className={`w-full h-full object-contain filter transition-all ${
+                homeLogo.isChristmas
+                  ? "drop-shadow-[0_2px_8px_rgba(0,0,0,0.72)] drop-shadow-[0_0_8px_rgba(212,175,55,0.34)] group-hover:drop-shadow-[0_0_12px_rgba(212,175,55,0.68)]"
+                  : "drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)] drop-shadow-[0_0_10px_rgba(243,229,171,0.32)] group-hover:drop-shadow-[0_0_14px_rgba(243,229,171,0.75)]"
+              }`}
               loading="eager"
+            />
+            <LogoSnowOverlay
+              logoSrc={homeLogo.src}
+              side="right"
             />
           </div>
           <div className="flex flex-col text-left justify-center min-w-0">

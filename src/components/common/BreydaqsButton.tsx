@@ -6,6 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 import { sound } from "@/lib/sound";
 import { haptics } from "@/lib/haptics";
 import { MagneticWrapper } from "./MagneticWrapper";
+import { CornerSnowDrift } from "./SnowDeposit";
 
 interface BreydaqsButtonProps {
   children: string;
@@ -20,6 +21,7 @@ interface BreydaqsButtonProps {
   target?: string;
   rel?: string;
   enableMagnetic?: boolean;
+  snowSide?: "left" | "right" | "none";
 }
 
 export function BreydaqsButton({
@@ -35,6 +37,7 @@ export function BreydaqsButton({
   target,
   rel,
   enableMagnetic = true,
+  snowSide = "right",
 }: BreydaqsButtonProps) {
   const variantClass =
     variant === "white"
@@ -59,6 +62,14 @@ export function BreydaqsButton({
             {icon || <ArrowUpRight className="w-3.5 h-3.5" />}
           </span>
         </span>
+      )}
+
+      {snowSide !== "none" && (
+        <CornerSnowDrift
+          side={snowSide}
+          interactive={false}
+          className="w-11 sm:w-14 h-3.5 sm:h-4 opacity-90"
+        />
       )}
     </>
   );

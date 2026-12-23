@@ -77,6 +77,8 @@ export function CustomCursor() {
       }
     };
 
+    let lastHoverTarget: HTMLElement | null = null;
+
     const handleMouseMove = (e: MouseEvent) => {
       const x = e.clientX;
       const y = e.clientY;
@@ -113,7 +115,8 @@ export function CustomCursor() {
       lastMovePos.current = { x, y, hasValue: true };
 
       const target = e.target as HTMLElement | null;
-      if (!target) return;
+      if (!target || target === lastHoverTarget) return;
+      lastHoverTarget = target;
 
       let nextMode: CursorMode = "default";
 
@@ -155,6 +158,7 @@ export function CustomCursor() {
       isVisibleRef.current = false;
       setIsVisible(false);
       setIsPressed(false);
+      lastHoverTarget = null;
       lastMovePos.current.hasValue = false;
       disableNativeCursorHide();
     };
@@ -221,6 +225,7 @@ export function CustomCursor() {
     window.addEventListener("mousemove", onMoveWrapped, { passive: true });
     window.addEventListener("mousedown", handleMouseDown, { passive: true });
     window.addEventListener("mouseup", handleMouseUp, { passive: true });
+    window.addEventListener("blur", handleMouseLeave);
     document.addEventListener("mouseleave", handleMouseLeave);
     document.addEventListener("mouseenter", handleMouseEnter);
 
@@ -230,6 +235,7 @@ export function CustomCursor() {
       window.removeEventListener("mousemove", onMoveWrapped);
       window.removeEventListener("mousedown", handleMouseDown);
       window.removeEventListener("mouseup", handleMouseUp);
+      window.removeEventListener("blur", handleMouseLeave);
       document.removeEventListener("mouseleave", handleMouseLeave);
       document.removeEventListener("mouseenter", handleMouseEnter);
       if (animationFrameId) cancelAnimationFrame(animationFrameId);

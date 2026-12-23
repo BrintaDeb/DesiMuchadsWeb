@@ -6,6 +6,7 @@ import confetti from "canvas-confetti";
 import { sound } from "@/lib/sound";
 import { haptics } from "@/lib/haptics";
 import { BreydaqsButton } from "../common/BreydaqsButton";
+import { CornerSnowDrift, LogoSnowOverlay, WordSnowGlyph } from "../common/SnowDeposit";
 import { AGENCY_PROJECTS, ProjectItem } from "@/data/projectsData";
 
 interface HeroSectionProps {
@@ -412,6 +413,18 @@ function MoustacheDropStack({
             draggable={false}
             className="relative z-10 w-[78%] h-auto object-contain filter drop-shadow-[0_8px_22px_rgba(0,0,0,0.8)] drop-shadow-[0_0_16px_rgba(243,229,171,0.34)] group-hover/front:scale-105 transition-transform duration-300"
           />
+          {/* Exact silhouette snow clinging strictly to right windward curve of the moustache */}
+          <LogoSnowOverlay
+            logoSrc="/desi-muchads-cropped-logo@2x.png"
+            side="right"
+            className="inset-[11%]"
+          />
+          {/* Single-side curved snowdrift tucked flush inside card's top-right rounded corner */}
+          <CornerSnowDrift
+            side="right"
+            interactive
+            className="w-[46%] h-7 sm:h-9 opacity-92"
+          />
         </div>
       </div>
     </div>
@@ -522,15 +535,6 @@ export function HeroSection({
     if (!isDesktopPointer) return;
 
     const handleMove = (e: PointerEvent) => {
-      if (sectionRef.current) {
-        const rect = sectionRef.current.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          const px = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-          const py = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
-          sectionRef.current.style.setProperty("--hero-x", `${px.toFixed(1)}%`);
-          sectionRef.current.style.setProperty("--hero-y", `${py.toFixed(1)}%`);
-        }
-      }
       if (!headlineRef.current) return;
       const nx = (e.clientX / window.innerWidth - 0.5) * 2;
       const ny = (e.clientY / window.innerHeight - 0.5) * 2;
@@ -540,10 +544,6 @@ export function HeroSection({
     const handleLeave = () => {
       if (headlineRef.current) {
         headlineRef.current.style.transform = "perspective(1600px) rotateX(0deg) rotateY(0deg)";
-      }
-      if (sectionRef.current) {
-        sectionRef.current.style.setProperty("--hero-x", "50%");
-        sectionRef.current.style.setProperty("--hero-y", "42%");
       }
     };
 
@@ -565,16 +565,6 @@ export function HeroSection({
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_68%_56%_at_50%_48%,rgba(22,4,11,0.72)_0%,rgba(36,7,17,0.38)_54%,transparent_84%)]"
-      />
-
-      {/* Desktop Pointer-Tracked Rose-Silk & Gold Velvet Sheen Spotlight */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden lg:block absolute inset-0 transition-opacity duration-700"
-        style={{
-          background:
-            "radial-gradient(520px circle at var(--hero-x, 50%) var(--hero-y, 42%), rgba(241,197,201,0.13), rgba(212,175,55,0.06) 42%, transparent 72%)",
-        }}
       />
 
       {/* Architectural Poster Corner Brackets */}
@@ -648,7 +638,7 @@ export function HeroSection({
             aria-hidden="true"
             className="flex items-center justify-center gap-2.5 xs:gap-4 lg:gap-7 font-display font-black uppercase text-[clamp(1.95rem,9.8vw,4.25rem)] lg:text-[clamp(4.8rem,9.2vw,8.4rem)] leading-[0.84] tracking-[-0.03em] text-white whitespace-nowrap"
           >
-            {/* Left Word: TECH (with Cipher Glitch Hover) */}
+            {/* Left Word: TECH (shape-conforming snow on top-left shoulder only) */}
             <span
               onMouseEnter={triggerTechDecode}
               onClick={triggerTechDecode}
@@ -664,6 +654,13 @@ export function HeroSection({
                     } ${techCursorIdx === i ? "is-cursor" : ""}`}
                 >
                   {glyph}
+                  {i >= techGlyphs.length - 1 && (
+                    <WordSnowGlyph
+                      text={glyph}
+                      side="right"
+                      className="opacity-95"
+                    />
+                  )}
                 </span>
               ))}
             </span>
@@ -677,22 +674,34 @@ export function HeroSection({
               sizeClassName="hidden lg:inline-flex items-center justify-center w-[1.16em] h-[0.96em] mx-1"
             />
 
-            {/* Right Word: MEETS */}
+            {/* Right Word: MEETS (shape-conforming snow on top-right shoulder only) */}
             <span
               style={{ "--dm-rap": "0.52em" } as React.CSSProperties}
-              className={`inline-block bg-gradient-to-b from-white via-[#FFF2F3] to-[#F1C5C9] bg-clip-text text-transparent drop-shadow-[0_6px_24px_rgba(24,4,11,0.55)] ${heroReady ? "dm-mj-part-right" : ""}`}
+              className={`relative inline-block ${heroReady ? "dm-mj-part-right" : ""}`}
             >
-              MEETS
+              <span className="inline-block bg-gradient-to-b from-white via-[#FFF2F3] to-[#F1C5C9] bg-clip-text text-transparent drop-shadow-[0_6px_24px_rgba(24,4,11,0.55)]">
+                MEETS
+              </span>
+              <WordSnowGlyph
+                text="MEETS"
+                side="right"
+              />
             </span>
           </span>
 
           {/* Line 2: CREATIVITY + Clean Burgundy KA on Interactive Chartreuse Star */}
           <span className="mt-1.5 sm:mt-4 inline-flex items-center justify-center font-expressive font-black uppercase text-[clamp(1.75rem,8.8vw,3.9rem)] lg:text-[clamp(4.5rem,8.6vw,7.8rem)] leading-[0.88] tracking-[-0.02em] text-white whitespace-nowrap">
-            <span
-              aria-hidden="true"
-              className="bg-gradient-to-b from-white via-[#FFF2F3] to-[#F1C5C9] bg-clip-text text-transparent drop-shadow-[0_8px_28px_rgba(24,4,11,0.55)]"
-            >
-              CREATIVITY
+            <span className="relative inline-block">
+              <span
+                aria-hidden="true"
+                className="bg-gradient-to-b from-white via-[#FFF2F3] to-[#F1C5C9] bg-clip-text text-transparent drop-shadow-[0_8px_28px_rgba(24,4,11,0.55)]"
+              >
+                CREATIVITY
+              </span>
+              <WordSnowGlyph
+                text="CREATIVITY"
+                side="right"
+              />
             </span>
 
             <span className="relative inline-flex items-center justify-center ml-1.5 sm:ml-4">
@@ -766,6 +775,7 @@ export function HeroSection({
             <BreydaqsButton
               onClick={onOpenKundli}
               variant="white"
+              snowSide="right"
               className="w-full sm:w-auto py-3.5 px-2.5 sm:px-7 gap-1.5 sm:gap-2.5 text-[10.5px] xs:text-[11px] sm:text-sm tracking-[0.05em] sm:tracking-[0.09em] min-h-[48px] touch-manipulation"
             >
               REQUEST AUDIT
@@ -774,6 +784,7 @@ export function HeroSection({
             <BreydaqsButton
               href="#work"
               variant="dark"
+              snowSide="right"
               className="w-full sm:w-auto py-3.5 px-2.5 sm:px-7 gap-1.5 sm:gap-2.5 text-[10.5px] xs:text-[11px] sm:text-sm tracking-[0.05em] sm:tracking-[0.09em] min-h-[48px] touch-manipulation"
             >
               SELECTED WORK

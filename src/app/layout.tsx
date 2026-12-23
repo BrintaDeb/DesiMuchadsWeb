@@ -6,6 +6,8 @@ import { IndianArtBackgroundOverlay } from "@/components/common/IndianArtBackgro
 import { CustomCursor } from "@/components/common/CustomCursor";
 import { PwaRegistration } from "@/components/common/PwaRegistration";
 import { ApkInstallPopup } from "@/components/common/ApkInstallPopup";
+import { ChristmasSnowfall } from "@/components/common/ChristmasSnowfall";
+import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -490,11 +492,15 @@ export default function RootLayout({
             <ApkInstallPopup />
             {/* Authentic Cultural Indian Art Background across ALL pages & sections */}
             <IndianArtBackgroundOverlay />
-            {/* Global Morphing 8-Style Moustache Cursor on Desktop */}
+            {/* Light, realistic snowfall + interactive powder puffs until 20 Feb 2027 01:00 AM IST */}
+            <ChristmasSnowfall />
+            {/* Global Morphing Moustache Cursor on Desktop */}
             <CustomCursor />
-            <div className="relative w-full min-h-[100dvh]">
-              {children}
-            </div>
+            <SmoothScrollProvider>
+              <div className="relative w-full min-h-[100dvh]">
+                {children}
+              </div>
+            </SmoothScrollProvider>
           </AgencyProposalProvider>
         </ThemeProvider>
       </body>

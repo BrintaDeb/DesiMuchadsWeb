@@ -14,6 +14,8 @@ import {
   LoaderPhase,
 } from "./preloaderTimeline";
 import { getBrowserPerformanceTier } from "@/lib/devicePerformance";
+import { LogoSnowOverlay } from "@/components/common/SnowDeposit";
+import { FooterSnowPile } from "@/components/common/FooterSnowPile";
 
 interface PreloaderProps {
   onComplete: () => void;
@@ -342,6 +344,13 @@ export function Preloader({ onComplete }: PreloaderProps) {
                   : "drop-shadow-[0_10px_28px_rgba(0,0,0,0.68)] drop-shadow-[0_0_16px_rgba(243,229,171,0.14)]"
               }`}
             />
+            {isRevealing && (
+              <LogoSnowOverlay
+                logoSrc="/desi-muchads-cropped-logo@2x.png"
+                side="right"
+                className="inset-x-[4.5%]"
+              />
+            )}
 
             {/* Single restrained studio specular sheen sweep once emblem resolves */}
             {!reducedMotion && isRevealing && (
@@ -376,7 +385,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
         </div>
 
         {/* Hairline 1px Compositor Progress Rule + Quiet Tabular Readout */}
-        <div className="mt-6 w-full">
+        <div className="relative mt-6 w-full">
           <div
             className={`relative h-[1px] w-full overflow-hidden ${
               isLight ? "bg-black/10" : "bg-white/[0.12]"
@@ -430,10 +439,16 @@ export function Preloader({ onComplete }: PreloaderProps) {
         Skip
       </button>
 
+      {/* Photorealistic Winter Snowbank Pile resting along bottom edge of loading screen */}
+      <FooterSnowPile
+        staticMode
+        heightClassName="h-[88px] sm:h-[124px] lg:h-[150px]"
+      />
+
       {/* Hairline Trailing Brass Edge as Curtain Lifts */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 bottom-0 h-[1px] ${
+        className={`pointer-events-none absolute inset-x-0 bottom-0 h-[1px] z-30 ${
           isLight
             ? "bg-gradient-to-r from-transparent via-[#8f6d24]/35 to-transparent"
             : "bg-gradient-to-r from-transparent via-[#D4AF37]/40 to-transparent"

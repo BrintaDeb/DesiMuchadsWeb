@@ -152,7 +152,7 @@ export function ClientsTrustStrip() {
               <article
                 key={client.name}
                 onMouseEnter={() => sound.playPluck(140 + idx * 10)}
-                className="snap-start shrink-0 w-[232px] sm:w-[272px] rounded-2xl p-5 sm:p-6 flex flex-col justify-between min-h-[158px] sm:min-h-[176px] border border-[#F1C5C9]/18 hover:border-[#C8E61C]/55 bg-[#20050f]/82 backdrop-blur-md shadow-[0_14px_34px_rgba(12,2,6,0.52),inset_0_1px_0_rgba(241,197,201,0.14)] hover:bg-gradient-to-b hover:from-[#5E1A2E]/78 hover:via-[#340a1a]/88 hover:to-[#1e050d]/92 transition-[border-color,background-color,transform] duration-200 group"
+                className="relative overflow-hidden snap-start shrink-0 w-[232px] sm:w-[272px] rounded-2xl p-5 sm:p-6 flex flex-col justify-between min-h-[158px] sm:min-h-[176px] border border-[#F1C5C9]/18 hover:border-[#C8E61C]/55 bg-[#20050f]/82 backdrop-blur-md shadow-[0_14px_34px_rgba(12,2,6,0.52),inset_0_1px_0_rgba(241,197,201,0.14)] hover:bg-gradient-to-b hover:from-[#5E1A2E]/78 hover:via-[#340a1a]/88 hover:to-[#1e050d]/92 transition-[border-color,background-color,transform] duration-200 group"
               >
                 <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.18em]">
                   <span className="text-[#F1C5C9]/75 tabular-nums font-semibold">

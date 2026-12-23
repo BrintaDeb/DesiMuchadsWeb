@@ -3,6 +3,8 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { RotateCcw, Sparkles } from "lucide-react";
 import { slingshotSound } from "@/lib/slingshotSound";
+import { WordSnowGlyph } from "@/components/common/SnowDeposit";
+import { emitSnowPuff } from "@/lib/christmasSeason";
 
 interface MoustacheSlingshotProps {
   onOpenKundli?: () => void;
@@ -226,6 +228,10 @@ export function MoustacheSlingshot({ onOpenKundli }: MoustacheSlingshotProps) {
     const fr = { sq: 0, sqv: 0, lean: 0, leanv: 0 };
     let bandWave = 0;
     let bandWaveT = 0;
+    // Ultra-realistic single windward right-side snow thickness (depletes when touched/fired, slowly regrows)
+    let prongSnow = 1;
+    let pouchSnow = 1;
+    let snowPuffCooldown = 0;
     const flyTrail: Array<{ x: number; y: number; r: number }> = [];
     const bits: Bit[] = [];
     const activeSkyCleanups = new Set<() => void>();
@@ -1014,6 +1020,22 @@ export function MoustacheSlingshot({ onOpenKundli }: MoustacheSlingshotProps) {
       fr.sqv += 7 * THEME.boing * power;
       fr.leanv += -ux * 3.2 * THEME.boing * power;
       burst(doll.x, doll.y, 16, ux, uy);
+      if (typeof document !== "undefined" && document.documentElement.dataset.winterSeason === "true" && root) {
+        const [, rTip] = tips();
+        const rect = root.getBoundingClientRect();
+        emitSnowPuff(rect.left + rTip.x, rect.top + rTip.y - S * 0.06, {
+          count: 14,
+          intensity: 1.3,
+          spreadX: 28,
+        });
+        emitSnowPuff(rect.left + doll.x + size * 0.22, rect.top + doll.y - size * 0.1, {
+          count: 10,
+          intensity: 1.15,
+          spreadX: 24,
+        });
+        prongSnow = Math.max(0.18, prongSnow - 0.62);
+        pouchSnow = Math.max(0.1, pouchSnow - 0.78);
+      }
 
       setLiveMsg("Launched moustache logo.");
       root?.classList.add("dm-ss-launched");
@@ -1035,6 +1057,10 @@ export function MoustacheSlingshot({ onOpenKundli }: MoustacheSlingshotProps) {
       hoverPulseT += dt;
       bandWaveT += dt;
       bandWave *= Math.pow(0.025, dt);
+      if (snowPuffCooldown > 0) snowPuffCooldown = Math.max(0, snowPuffCooldown - dt);
+      // Slowly replenish single-side windward snow as fresh flakes settle
+      prongSnow = Math.min(1, prongSnow + dt * 0.085);
+      pouchSnow = Math.min(1, pouchSnow + dt * 0.095);
       const wantHoverFx = hovered || doll.mode === "drag" ? 1 : 0;
       hoverAlpha += (wantHoverFx - hoverAlpha) * Math.min(1, dt * 11);
 
@@ -1209,6 +1235,56 @@ export function MoustacheSlingshot({ onOpenKundli }: MoustacheSlingshotProps) {
       const j = fx({ x: A.x, y: A.y + S * 0.46 });
       const [l, r] = tips();
       strokeLine([[b, j], [l, j, r]], S * 0.22, THEME.frame, THEME.frameOutline);
+
+      // Ultra-realistic SINGLE windward right-side snow cushion hugging the right golden fork tip only
+      if (ctx && typeof document !== "undefined" && document.documentElement.dataset.winterSeason === "true" && prongSnow > 0.08) {
+        const [, rTip] = tips();
+        const scaleAmt = 0.58 + prongSnow * 0.42;
+        const w = S * 0.128 * scaleAmt;
+        const h = S * 0.074 * (0.45 + prongSnow * 0.55);
+        ctx.save();
+        ctx.translate(rTip.x + S * 0.024, rTip.y - S * 0.056);
+        ctx.rotate(0.24);
+
+        // Ambient occlusion contact shadow resting directly on the brushed brass cap
+        ctx.beginPath();
+        ctx.ellipse(S * 0.005, h * 0.24, w * 0.88, h * 0.32, 0, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(34, 18, 8, ${(0.38 * prongSnow).toFixed(2)})`;
+        ctx.fill();
+
+        // Organic multi-curve wind-packed snow mound clinging strictly on the right outer shoulder
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.74, h * 0.24);
+        ctx.bezierCurveTo(-w * 0.48, -h * 0.76, w * 0.24, -h * 1.02, w * 0.70, -h * 0.42);
+        ctx.bezierCurveTo(w * 0.96, -h * 0.12, w * 1.0, h * 0.24, w * 0.78, h * 0.36);
+        ctx.quadraticCurveTo(w * 0.04, h * 0.52, -w * 0.74, h * 0.24);
+        ctx.closePath();
+
+        const g = ctx.createLinearGradient(0, -h, w * 0.18, h * 0.46);
+        g.addColorStop(0, "#ffffff");
+        g.addColorStop(0.4, "#eef5ff");
+        g.addColorStop(0.76, "#b4cce9");
+        g.addColorStop(1, "#84a2cf");
+        ctx.fillStyle = g;
+        ctx.fill();
+
+        // Delicate granular ice crystal micro-glints along the sunlit windward crest
+        ctx.fillStyle = "rgba(255,255,255,0.92)";
+        ctx.beginPath();
+        ctx.arc(w * 0.2, -h * 0.38, Math.max(0.65, S * 0.011), 0, Math.PI * 2);
+        ctx.arc(w * 0.52, -h * 0.1, Math.max(0.55, S * 0.008), 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp cool-white windward crest rim
+        ctx.strokeStyle = "rgba(255,255,255,0.88)";
+        ctx.lineWidth = Math.max(0.65, S * 0.01);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.38, -h * 0.22);
+        ctx.quadraticCurveTo(w * 0.16, -h * 0.72, w * 0.54, -h * 0.30);
+        ctx.stroke();
+        ctx.restore();
+      }
     }
 
     function band(from: { x: number; y: number }, w: number, dirSign = 1) {
@@ -1299,6 +1375,20 @@ export function MoustacheSlingshot({ onOpenKundli }: MoustacheSlingshotProps) {
       ctx.scale(1 + doll.sq, 1 - doll.sq * 0.9);
       ctx.rotate(doll.rot);
       drawLogoAt(ctx, size);
+      // Soft windward snow frost clinging strictly along the top-right curve of the moustache pouch
+      if (typeof document !== "undefined" && document.documentElement.dataset.winterSeason === "true" && pouchSnow > 0.06) {
+        ctx.save();
+        ctx.globalCompositeOperation = "source-atop";
+        ctx.globalAlpha = pouchSnow;
+        const g = ctx.createRadialGradient(size * 0.34, -size * 0.16, 1, size * 0.28, -size * 0.12, size * 0.28);
+        g.addColorStop(0, "rgba(255,255,255,0.95)");
+        g.addColorStop(0.45, "rgba(218,236,255,0.72)");
+        g.addColorStop(0.78, "rgba(146,180,228,0.22)");
+        g.addColorStop(1, "rgba(146,180,228,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(-size * 0.65, -size * 0.45, size * 1.3, size * 0.9);
+        ctx.restore();
+      }
       ctx.restore();
     }
 
@@ -1487,6 +1577,10 @@ export function MoustacheSlingshot({ onOpenKundli }: MoustacheSlingshotProps) {
         fr.sqv += 0.7;
         triggerPop(headlineRef.current);
         burst(doll.x, doll.y, 5, 0, -1, 0.45, 2.8);
+        if (document.documentElement.dataset.winterSeason === "true") {
+          const rect = root.getBoundingClientRect();
+          emitSnowPuff(rect.left + doll.x, rect.top + doll.y - 6, { count: 9, intensity: 0.95, spreadX: 28 });
+        }
         slingshotSound.hoverPluck(false);
       }
       wake();
@@ -1527,6 +1621,17 @@ export function MoustacheSlingshot({ onOpenKundli }: MoustacheSlingshotProps) {
         if (sweepDist > 22) {
           lastHoverPos = p;
           slingshotSound.hoverPluck(true);
+          if (document.documentElement.dataset.winterSeason === "true" && snowPuffCooldown <= 0) {
+            snowPuffCooldown = 0.22;
+            const rect = root.getBoundingClientRect();
+            const [, rTip] = tips();
+            emitSnowPuff(rect.left + rTip.x, rect.top + rTip.y - S * 0.05, {
+              count: 6,
+              intensity: 0.78,
+              spreadX: 18,
+            });
+            prongSnow = Math.max(0.28, prongSnow - 0.12);
+          }
         }
         wake();
         return;
@@ -1717,14 +1822,19 @@ export function MoustacheSlingshot({ onOpenKundli }: MoustacheSlingshotProps) {
             ref={headlineRef}
             className="inline-flex flex-nowrap items-baseline justify-center whitespace-nowrap text-[clamp(1.65rem,6.3vw,5.65rem)] font-display font-black tracking-[-0.02em] uppercase leading-[0.94]"
           >
-            <span className="text-zinc-400 hover:text-white transition-colors duration-300 pointer-events-auto">
+            <span className="relative inline-block text-zinc-400 hover:text-white transition-colors duration-300 pointer-events-auto">
               DESI
+              <WordSnowGlyph text="DESI" side="right" className="opacity-92" />
             </span>
-            <span className="bg-gradient-to-b from-white via-[#f7f4ec] to-[#d9d3c3] bg-clip-text text-transparent pointer-events-auto">
-              MUCH
+            <span className="relative inline-block pointer-events-auto">
+              <span className="bg-gradient-to-b from-white via-[#f7f4ec] to-[#d9d3c3] bg-clip-text text-transparent">
+                MUCH
+              </span>
+              <WordSnowGlyph text="MUCH" side="right" className="opacity-92" />
             </span>
-            <span className="text-[#F3E5AB]/90 hover:text-[#F3E5AB] transition-colors duration-300 pointer-events-auto">
+            <span className="relative inline-block text-[#F3E5AB]/90 hover:text-[#F3E5AB] transition-colors duration-300 pointer-events-auto">
               ADS
+              <WordSnowGlyph text="ADS" side="right" className="opacity-96" />
             </span>
           </h2>
           <p className="mt-2.5 sm:mt-3.5 text-[8.5px] sm:text-[11px] md:text-xs font-mono tracking-[0.2em] sm:tracking-[0.28em] text-zinc-400 uppercase font-medium">

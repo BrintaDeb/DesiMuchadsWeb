@@ -197,7 +197,7 @@ export default function WorkPage() {
 
         {/* 2. Filter, Instant Search & View Mode Switcher Toolbar */}
         <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto my-8 sm:my-12 text-left">
-          <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3.5 sm:gap-4 p-3.5 sm:p-4 rounded-2xl bg-[#2a0814]/88 backdrop-blur-xl border border-[#F1C5C9]/22 shadow-[0_18px_48px_rgba(16,3,8,0.75)]">
+          <div className="dm-snow-box relative flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3.5 sm:gap-4 p-3.5 sm:p-4 rounded-2xl bg-[#2a0814]/88 backdrop-blur-xl border border-[#F1C5C9]/22 shadow-[0_18px_48px_rgba(16,3,8,0.75)]">
             {/* Filter Pills */}
             <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-1.5 lg:pb-0 pr-8 scrollbar-none [mask-image:linear-gradient(to_right,black_88%,transparent)]">
               {FILTER_PILLS.map((pill) => (
@@ -335,7 +335,7 @@ export default function WorkPage() {
                   <SpotlightCard
                     key={proj.id}
                     isGlass={true}
-                    className="group relative rounded-2xl border border-white/10 hover:border-white/30 transition-all overflow-hidden flex flex-col justify-between shadow-lg hover:shadow-2xl"
+                    className="dm-snow-box group relative rounded-2xl border border-white/10 hover:border-white/30 transition-all overflow-hidden flex flex-col justify-between shadow-lg hover:shadow-2xl"
                   >
                     {/* Project Media Thumbnail */}
                     <div

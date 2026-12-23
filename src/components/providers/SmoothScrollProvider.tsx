@@ -9,7 +9,7 @@ export function SmoothScrollProvider({
   children: React.ReactNode;
 }) {
   useEffect(() => {
-    // Respect user's reduced-motion preference or native coarse-pointer mobile scrolling
+    // Respect reduced-motion & keep native hardware 120Hz touch inertia on phones
     if (
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
       window.matchMedia("(pointer: coarse)").matches
@@ -18,11 +18,14 @@ export function SmoothScrollProvider({
     }
 
     const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      // Fast-paced silky momentum tuned for snappy browsing
+      duration: 0.76,
+      wheelMultiplier: 1.12,
+      easing: (t) => 1 - Math.pow(1 - t, 3.2),
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
+      syncTouch: false,
     });
 
     const win = window as unknown as { __dmLenis?: Lenis };
@@ -46,4 +49,3 @@ export function SmoothScrollProvider({
 
   return <>{children}</>;
 }
-

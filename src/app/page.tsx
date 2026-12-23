@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { motion, useReducedMotion } from "framer-motion";
-import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { SutraProgressMeter } from "@/components/common/SutraProgressMeter";
 import { Preloader } from "@/components/preloader/Preloader";
 import { shouldBypassPreloader } from "@/components/preloader/preloaderTimeline";
@@ -101,7 +100,7 @@ export default function Home() {
       };
 
   return (
-    <SmoothScrollProvider>
+    <>
       {/* Fixed right-edge scroll-linked progress meter */}
       <SutraProgressMeter />
 
@@ -242,6 +241,6 @@ export default function Home() {
         isOpen={isKundliOpen}
         onClose={() => setIsKundliOpen(false)}
       />
-    </SmoothScrollProvider>
+    </>
   );
 }
